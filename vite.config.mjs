@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { visualizer } from 'rollup-plugin-visualizer'
+import { stagingFirebaseWebConfig } from './api/_lib/firebaseStaging.mjs'
 
 // ANALYZE=1 npm run build writes dist/stats.html (treemap) and dist/stats.json (raw sizes, gzip)
 const analyze = process.env.ANALYZE
@@ -15,6 +16,7 @@ const analyze = process.env.ANALYZE
 // loaded first and the plugin imported afterwards.
 export default defineConfig(async ({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
+  const stagingConfig = stagingFirebaseWebConfig({ ...process.env, ...env })
   if (env.VITE_SITE_URL) process.env.VITE_SITE_URL ??= env.VITE_SITE_URL
   const { default: seo } = await import('./scripts/vite-plugin-seo.mjs')
   return {
@@ -22,6 +24,7 @@ export default defineConfig(async ({ mode }) => {
     // __DEV__: dev server only, so utils/xp exposes __emitXpClaimed to preview the rewards
     // __PREVIEW_TOOLS__: everywhere but the production deployment, so utils/testMode.js can unlock the cosmetics to try them
     define: {
+      __FIREBASE_STAGING_CONFIG__: JSON.stringify(stagingConfig),
       __DEV__: JSON.stringify(mode === 'development'),
       __USE_EMULATORS__: JSON.stringify(process.env.VITE_USE_EMULATORS === '1'),
       __PREVIEW_TOOLS__: JSON.stringify(process.env.VERCEL_ENV !== 'production'),

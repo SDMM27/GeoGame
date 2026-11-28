@@ -1,6 +1,7 @@
 // GET /api/weekly-top, called once a day by Vercel Cron (see "crons" in vercel.json) with
 // Authorization: Bearer <CRON_SECRET>. Recomputes the top of the week (see _lib/weeklyTop.mjs).
 // Env as for api/cleanup-expired: CRON_SECRET, FIREBASE_SERVICE_ACCOUNT (or the emulator host).
+import { firebaseServiceAccount } from './_lib/firebaseStaging.mjs'
 import { cert, getApps, initializeApp } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
 
@@ -10,7 +11,7 @@ import { refreshWeeklyTop } from './_lib/weeklyTop.mjs'
 function adminApp() {
   if (getApps().length) return getApps()[0]
   if (process.env.FIRESTORE_EMULATOR_HOST) return initializeApp({ projectId: process.env.GCLOUD_PROJECT ?? 'geogame-sdmm' })
-  return initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) })
+  return initializeApp({ credential: cert(firebaseServiceAccount()) })
 }
 
 export default async function handler(req, res) {

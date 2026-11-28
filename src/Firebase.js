@@ -2,10 +2,11 @@ import { initializeApp } from "firebase/app";
 import {getFirestore, initializeFirestore, connectFirestoreEmulator, persistentLocalCache, persistentMultipleTabManager} from 'firebase/firestore';
 import { startAppCheck } from './appCheck';
 import { APP_CHECK_SITE_KEY } from './appCheckKey';
+import { stagingFirebaseConfig } from './firebaseDeployment';
 import { canUsePersistentCache } from './utils/firestoreCache';
 
 // Firebase web configuration (public identifiers, not secrets: access is enforced by firestore.rules and App Check)
-const firebaseConfig = {
+const firebaseConfig = stagingFirebaseConfig ?? {
   apiKey: "AIzaSyAe2bQDVUJUX9wicXL_BvSF8SQKj0xlTWQ",
   authDomain: "geogame-sdmm.firebaseapp.com",
   projectId: "geogame-sdmm",

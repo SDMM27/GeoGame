@@ -6,7 +6,9 @@ import { stagingFirebaseConfig } from './firebaseDeployment';
 import { canUsePersistentCache } from './utils/firestoreCache';
 
 // Firebase web configuration (public identifiers, not secrets: access is enforced by firestore.rules and App Check)
-const firebaseConfig = stagingFirebaseConfig ?? {
+const firebaseConfig = typeof __FIREBASE_STAGING_ENABLED__ !== 'undefined' && __FIREBASE_STAGING_ENABLED__
+  ? stagingFirebaseConfig
+  : {
   apiKey: "AIzaSyAe2bQDVUJUX9wicXL_BvSF8SQKj0xlTWQ",
   authDomain: "geogame-sdmm.firebaseapp.com",
   projectId: "geogame-sdmm",

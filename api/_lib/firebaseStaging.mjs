@@ -27,7 +27,13 @@ export function firebaseServiceAccount(env = process.env) {
   ) {
     throw new Error('FIREBASE_SERVICE_ACCOUNT must belong to the GeoGame staging project')
   }
-  return account
+  // Pass only the fields that were checked: firebase-admin prefers camelCase aliases if they are present.
+  return {
+    project_id: account.project_id,
+    client_email: account.client_email,
+    private_key: account.private_key,
+    private_key_id: account.private_key_id,
+  }
 }
 
 export function firebaseWebApiKey(env, defaultKey) {
@@ -41,7 +47,7 @@ export function firebaseWebApiKey(env, defaultKey) {
 
 export function stagingFirebaseWebConfig(env = process.env) {
   if (!isFirebaseStaging(env)) return null
-  if (env.VERCEL_ENV && (env.VERCEL_ENV !== 'preview' || env.VERCEL_GIT_COMMIT_REF !== 'dev')) {
+  if ((env.VERCEL === '1' || env.VERCEL_ENV) && (env.VERCEL_ENV !== 'preview' || env.VERCEL_GIT_COMMIT_REF !== 'dev')) {
     throw new Error('Firebase staging is allowed only on the Vercel dev preview')
   }
   if (env.VITE_USE_EMULATORS === '1' || env.FIRESTORE_EMULATOR_HOST || env.FIREBASE_AUTH_EMULATOR_HOST) {

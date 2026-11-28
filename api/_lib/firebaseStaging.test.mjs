@@ -16,6 +16,7 @@ const account = {
   project_id: 'geogame-sdmm-staging',
   client_email: 'test@geogame-sdmm-staging.iam.gserviceaccount.com',
   private_key: 'unused test fixture',
+  private_key_id: 'test-key-id',
 }
 
 const staging = {
@@ -46,6 +47,7 @@ describe('GeoGame Firebase staging', () => {
 
   it.each([
     { VERCEL_ENV: 'production' },
+    { VERCEL: '1', VERCEL_ENV: undefined },
     { VERCEL_GIT_COMMIT_REF: 'other-preview' },
     { VITE_USE_EMULATORS: '1' },
     { FIREBASE_AUTH_EMULATOR_HOST: '127.0.0.1:9099' },
@@ -57,6 +59,12 @@ describe('GeoGame Firebase staging', () => {
     { FIREBASE_SERVICE_ACCOUNT: JSON.stringify({ ...account, client_email: 'test@geogame-sdmm.iam.gserviceaccount.com' }) },
   ])('rejects a mismatched configuration %j', (override) => {
     expect(() => stagingFirebaseWebConfig({ ...staging, ...override })).toThrow()
+  })
+
+  it('passes only verified service-account fields to the SDK in staging', () => {
+    const extraAliases = { projectId: 'other-project', clientEmail: 'other', privateKey: 'other' }
+    const env = { ...staging, FIREBASE_SERVICE_ACCOUNT: JSON.stringify({ ...account, ...extraAliases }) }
+    expect(firebaseServiceAccount(env)).toEqual(account)
   })
 
   it('also rejects mismatched Auth credentials at runtime', () => {

@@ -10,6 +10,8 @@ import { getFocusCountry } from '../../utils/borderGuessMap'
 import { getSmallCountryCircleDescriptors } from '../../utils/largestLandmass'
 import { NON_CLICKABLE_MAP_AREAS } from '../../utils/mapInteraction'
 import { MAP_COLORS } from '../../utils/mapColors'
+import { useTranslation } from 'react-i18next'
+import { useMapKeyboardNav } from '../../hooks/useMapKeyboardNav'
 import 'leaflet/dist/leaflet.css'
 
 const STYLE = { fillColor: MAP_COLORS.land, fillOpacity: 0.55, color: MAP_COLORS.stroke, weight: 1 }
@@ -86,6 +88,17 @@ export default function PlacementMap({ answer, wrong, resolved, found, onPick })
 
   const shifted = useMemo(() => getShiftedFeatures(), [])
 
+  // Keyboard play (RGAA): the arrows move from country to country, Enter answers
+  const { t, i18n } = useTranslation()
+  const { announcement } = useMapKeyboardNav({
+    map,
+    enabled: !resolved,
+    onSelect: (name) => { if (!resolvedRef.current) pickRef.current(name) },
+    isTried: (name) => wrong.includes(name),
+    t,
+    language: i18n.language,
+  })
+
   return (
     <div className="cod-map">
       <MapContainer
@@ -96,6 +109,7 @@ export default function PlacementMap({ answer, wrong, resolved, found, onPick })
         maxZoom={9}
         zoomSnap={0.5}
         worldCopyJump
+        keyboard={false}
         attributionControl={false}
         style={{ width: '100%', height: '100%' }}
         ref={setMap}
@@ -106,6 +120,7 @@ export default function PlacementMap({ answer, wrong, resolved, found, onPick })
         <GeoJSON data={shifted.right} style={geoStyle} onEachFeature={onEachFeature} />
         <SmallCountryDots styleOf={styleOf} onPick={onPick} disabled={resolved} />
       </MapContainer>
+      <p className="gg-sr-only" aria-live="polite">{announcement}</p>
     </div>
   )
 }

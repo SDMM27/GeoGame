@@ -169,7 +169,8 @@
     "create_game": "Crear la partida",
     "join": "Unirse",
     "hide_history": "Ocultar el historial",
-    "show_full_history": "Ver todo el historial"
+    "show_full_history": "Ver todo el historial",
+    "close": "Cerrar"
   },
   "difficulties": {
     "Facile": "Fácil",
@@ -411,7 +412,9 @@
     "title": "Puntuaciones",
     "no_ascension_scores": "No hay puntuaciones de Ascensión para este filtro.",
     "ascension_title": "Puntuaciones de Ascensión",
-    "preset": "Configuración"
+    "preset": "Configuración",
+    "filter_continent": "Continente",
+    "filter_difficulty": "Dificultad"
   },
   "leaderboard": {
     "title": "Clasificación del día",
@@ -424,7 +427,8 @@
     "attempted_countries": "Países propuestos",
     "played_order": "Orden jugado",
     "answers_locked": "🔒 Completa el desafío del día para ver las respuestas de los demás jugadores.",
-    "answers_locked_signed_out": "🔒 Inicia sesión y completa el desafío del día para ver las respuestas de los demás jugadores."
+    "answers_locked_signed_out": "🔒 Inicia sesión y completa el desafío del día para ver las respuestas de los demás jugadores.",
+    "details": "Detalles de {{name}}"
   },
   "multiplayer": {
     "title": "Multijugador",
@@ -1823,6 +1827,7 @@
     "hint_one": "{{continent}}, {{count}} frontera terrestre",
     "hint_other": "{{continent}}, {{count}} fronteras terrestres",
     "hint_no_border": "{{continent}}, sin frontera terrestre",
-    "known": "{{name}}, ya colocado"
+    "known": "{{name}}, ya colocado",
+    "tried": "{{hint}}, ya probado"
   }
 }

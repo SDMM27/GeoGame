@@ -172,6 +172,8 @@ export default function VoyageVoyagePage() {
   return (
     <div className="voyage-page">
       <NavBar />
+      <main className="gg-main-contents">
+        <h1 className="gg-sr-only">{t('games.voyage_voyage.title')}</h1>
 
       {mode === 'daily' && (
         <ChallengeBanner
@@ -420,6 +422,7 @@ export default function VoyageVoyagePage() {
       )}
 
       <ToastContainer enableMultiContainer containerId="topRightToast" position="top-right" autoClose={1800} theme="dark" hideProgressBar />
+      </main>
     </div>
   )
 }

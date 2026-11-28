@@ -17,6 +17,7 @@ import { FitCountryBounds, GuessHistory } from '../BorderGuessPage'
 import SmallCountryCircles from '../game/SmallCountryCircles'
 import { HOVER_STYLE, MAP_COLORS } from '../../utils/mapColors'
 import GameEmblem from '../../components/GameEmblem'
+import { useMapKeyboardNav } from '../../hooks/useMapKeyboardNav'
 import '../BorderGuessPage.css'
 import '../QuizPage.css'
 
@@ -41,7 +42,7 @@ const MAP_RIGHT = { fillColor: MAP_COLORS.right, color: MAP_COLORS.right, weight
 const MAP_MISSED = { fillColor: MAP_COLORS.missed, color: MAP_COLORS.missed, weight: 2, fillOpacity: 0.6 }
 
 export function PlacementRound({ survival }) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { round, wrongPicks, outcome, clickCountry } = survival
   const [map, setMap] = useState(null)
   const [renderer] = useState(createAppFillRenderer)
@@ -66,6 +67,16 @@ export function PlacementRound({ survival }) {
   useEffect(() => {
     geoJsonRef.current?.getLayers().forEach((layer) => layer.setStyle(styleOf(layer.feature.properties.ADMIN)))
   }, [wrongPicks, outcome, target]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Keyboard play (RGAA): the arrows move from country to country, Enter answers
+  const { announcement } = useMapKeyboardNav({
+    map,
+    // Kept on between rounds so the focus stays on the map; a pick after the outcome is ignored by the game
+    onSelect: (name) => stateRef.current.clickCountry(name),
+    isTried: (name) => stateRef.current.wrongPicks.includes(name),
+    t,
+    language: i18n.language,
+  })
 
   // A new country: back to the world view. A missed one: show where it was.
   useEffect(() => {
@@ -93,6 +104,7 @@ export function PlacementRound({ survival }) {
         scrollWheelZoom
         zoomControl={false}
         doubleClickZoom={false}
+        keyboard={false}
         attributionControl={false}
         style={{ position: 'absolute', inset: 0 }}
         whenReady={({ target: leafletMap }) => {
@@ -120,6 +132,7 @@ export function PlacementRound({ survival }) {
           shownCountriesRef={shownRef}
         />
       </MapContainer>
+      <p className="gg-sr-only" aria-live="polite">{announcement}</p>
     </div>
   )
 }

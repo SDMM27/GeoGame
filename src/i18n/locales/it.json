@@ -169,7 +169,8 @@
     "create_game": "Crea la partita",
     "join": "Entra",
     "hide_history": "Nascondi la cronologia",
-    "show_full_history": "Mostra tutta la cronologia"
+    "show_full_history": "Mostra tutta la cronologia",
+    "close": "Chiudi"
   },
   "difficulties": {
     "Facile": "Facile",
@@ -411,7 +412,9 @@
     "title": "Punteggi",
     "no_ascension_scores": "Nessun punteggio Ascesa per questo filtro.",
     "ascension_title": "Punteggi Ascesa",
-    "preset": "Impostazione"
+    "preset": "Impostazione",
+    "filter_continent": "Continente",
+    "filter_difficulty": "Difficoltà"
   },
   "leaderboard": {
     "title": "Classifica del giorno",
@@ -424,7 +427,8 @@
     "attempted_countries": "Paesi proposti",
     "played_order": "Ordine giocato",
     "answers_locked": "🔒 Completa la sfida del giorno per vedere le risposte degli altri giocatori.",
-    "answers_locked_signed_out": "🔒 Accedi e completa la sfida del giorno per vedere le risposte degli altri giocatori."
+    "answers_locked_signed_out": "🔒 Accedi e completa la sfida del giorno per vedere le risposte degli altri giocatori.",
+    "details": "Dettagli di {{name}}"
   },
   "multiplayer": {
     "title": "Multigiocatore",
@@ -1823,6 +1827,7 @@
     "hint_one": "{{continent}}, {{count}} confine terrestre",
     "hint_other": "{{continent}}, {{count}} confini terrestri",
     "hint_no_border": "{{continent}}, nessun confine terrestre",
-    "known": "{{name}}, già posizionato"
+    "known": "{{name}}, già posizionato",
+    "tried": "{{hint}}, già provato"
   }
 }

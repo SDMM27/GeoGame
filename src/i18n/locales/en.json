@@ -169,7 +169,8 @@
     "create_game": "Create game",
     "join": "Join",
     "hide_history": "Hide history",
-    "show_full_history": "Show full history"
+    "show_full_history": "Show full history",
+    "close": "Close"
   },
   "difficulties": {
     "Facile": "Easy",
@@ -411,7 +412,9 @@
     "title": "Scoreboard",
     "no_ascension_scores": "No Ascension scores for this filter.",
     "ascension_title": "Ascension scoreboard",
-    "preset": "Preset"
+    "preset": "Preset",
+    "filter_continent": "Continent",
+    "filter_difficulty": "Difficulty"
   },
   "leaderboard": {
     "title": "Daily leaderboard",
@@ -424,7 +427,8 @@
     "attempted_countries": "Countries attempted",
     "played_order": "Order played",
     "answers_locked": "🔒 Complete today's challenge to see other players' answers.",
-    "answers_locked_signed_out": "🔒 Sign in and complete today's challenge to see other players' answers."
+    "answers_locked_signed_out": "🔒 Sign in and complete today's challenge to see other players' answers.",
+    "details": "Details for {{name}}"
   },
   "multiplayer": {
     "title": "Multiplayer",
@@ -1823,6 +1827,7 @@
     "hint_one": "{{continent}}, {{count}} land border",
     "hint_other": "{{continent}}, {{count}} land borders",
     "hint_no_border": "{{continent}}, no land border",
-    "known": "{{name}}, already placed"
+    "known": "{{name}}, already placed",
+    "tried": "{{hint}}, already tried"
   }
 }

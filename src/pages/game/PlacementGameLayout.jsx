@@ -98,8 +98,7 @@ export default function PlacementGameLayout({ difficulty, isTraining, isAscensio
     enabled: gameType !== GAME_TYPES.HARDCORE && !!onCountryNameClick,
     continent,
     onSelect: onCountryNameClick,
-    foundCountriesRef,
-    shownCountriesRef,
+    isKnown: (name) => !!(foundCountriesRef?.current.has(name) || shownCountriesRef?.current.has(name)),
     t,
     language: i18n.language,
   })
@@ -120,7 +119,7 @@ export default function PlacementGameLayout({ difficulty, isTraining, isAscensio
     : null
 
   return (
-    <div className="game-page">
+    <main className="game-page">
       {isAscension && (
         <PhaseIndicator
           currentPhase={currentPhase}
@@ -259,6 +258,6 @@ export default function PlacementGameLayout({ difficulty, isTraining, isAscensio
           />
         )}
       </MapContainer>
-    </div>
+    </main>
   )
 }

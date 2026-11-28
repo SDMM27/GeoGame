@@ -75,6 +75,7 @@ export default function Scoreboard({ defaultGame = GAME_TYPES.PLACEMENT, contine
         {continentMode ? (
           <select
             className="scoreboard-select"
+            aria-label={t('scoreboard.filter_continent')}
             value={selectedContinent}
             onChange={(event) => setSelectedContinent(event.target.value)}
           >
@@ -86,6 +87,7 @@ export default function Scoreboard({ defaultGame = GAME_TYPES.PLACEMENT, contine
         ) : (
           <select
             className="scoreboard-select"
+            aria-label={t('scoreboard.filter_difficulty')}
             value={selectedDifficulty}
             onChange={(event) => setSelectedDifficulty(event.target.value)}
           >

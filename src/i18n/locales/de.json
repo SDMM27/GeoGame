@@ -169,7 +169,8 @@
     "create_game": "Spiel erstellen",
     "join": "Beitreten",
     "hide_history": "Verlauf ausblenden",
-    "show_full_history": "Ganzen Verlauf anzeigen"
+    "show_full_history": "Ganzen Verlauf anzeigen",
+    "close": "Schließen"
   },
   "difficulties": {
     "Facile": "Leicht",
@@ -411,7 +412,9 @@
     "title": "Bestenliste",
     "no_ascension_scores": "Keine Aufstieg-Punktzahlen für diesen Filter.",
     "ascension_title": "Aufstieg-Bestenliste",
-    "preset": "Voreinstellung"
+    "preset": "Voreinstellung",
+    "filter_continent": "Kontinent",
+    "filter_difficulty": "Schwierigkeit"
   },
   "leaderboard": {
     "title": "Rangliste des Tages",
@@ -424,7 +427,8 @@
     "attempted_countries": "Getippte Länder",
     "played_order": "Gespielte Reihenfolge",
     "answers_locked": "🔒 Schließe die Tagesherausforderung ab, um die Antworten der anderen Spieler zu sehen.",
-    "answers_locked_signed_out": "🔒 Melde dich an und schließe die Tagesherausforderung ab, um die Antworten der anderen Spieler zu sehen."
+    "answers_locked_signed_out": "🔒 Melde dich an und schließe die Tagesherausforderung ab, um die Antworten der anderen Spieler zu sehen.",
+    "details": "Details zu {{name}}"
   },
   "multiplayer": {
     "title": "Mehrspieler",
@@ -1823,6 +1827,7 @@
     "hint_one": "{{continent}}, {{count}} Landgrenze",
     "hint_other": "{{continent}}, {{count}} Landgrenzen",
     "hint_no_border": "{{continent}}, keine Landgrenze",
-    "known": "{{name}}, bereits platziert"
+    "known": "{{name}}, bereits platziert",
+    "tried": "{{hint}}, schon versucht"
   }
 }

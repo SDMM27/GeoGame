@@ -1,9 +1,10 @@
 // Own profile: a dialog to pick the avatar frame and the username color (see utils/decorations.js).
-import React, { useEffect, useId, useMemo, useState } from 'react'
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useDecoration } from '../../hooks/useDecoration'
 import { useXp } from '../../hooks/useXp'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { DEFAULT_DECORATION, FRAMES, NAME_COLORS, avatarFlagName, decorationStyle, isUnlocked, previewAvatarFlag, saveAvatarFlag, saveDecoration } from '../../utils/decorations'
 import { HISTORICAL_FLAGS } from '../../data/historicalFlags'
 import { FLAG_POOL } from '../../utils/flagCollectionData'
@@ -42,6 +43,8 @@ function PickerDialog({ account, onClose }) {
   const { t, i18n } = useTranslation()
   const language = i18n?.language
   const titleId = useId()
+  const dialogRef = useRef(null)
+  useDialogFocus(dialogRef)
   const saved = useDecoration(account.uid)
   const level = useXp(account.uid)?.level ?? 1
   const [choice, setChoice] = useState(null)
@@ -128,7 +131,7 @@ function PickerDialog({ account, onClose }) {
 
   return createPortal(
     <div className="profile-detail-backdrop" onClick={onClose}>
-      <div className="profile-detail decoration-picker" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(event) => event.stopPropagation()}>
+      <div className="profile-detail decoration-picker" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(event) => event.stopPropagation()}>
         <div className="profile-detail-header">
           <strong id={titleId}>{t('decorations.title')}</strong>
           <button type="button" className="profile-detail-close" onClick={onClose} aria-label={t('decorations.close')}>

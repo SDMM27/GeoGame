@@ -1,7 +1,7 @@
 // World map drawn with Skia. Pinch/pan on the UI thread, tap hit-testing on paths.
 // Exposes a Leaflet-like handle (setView, flyTo, fitBounds, getLayers, setStyle) so the
 // website's game hooks (../src/hooks) drive it unchanged.
-import { Canvas, Circle, Group, Path, Skia, type SkPath } from '@shopify/react-native-skia'
+import { Circle, Group, Path, Skia, type SkPath } from '@shopify/react-native-skia'
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Platform, StyleSheet, View, type LayoutChangeEvent } from 'react-native'
@@ -10,6 +10,7 @@ import { Easing, cancelAnimation, useDerivedValue, useSharedValue, withTiming, t
 import { scheduleOnRN } from 'react-native-worklets'
 
 import { makeStyles, useColors, type Palette } from '@/theme'
+import { MapCanvas } from './MapCanvas'
 import {
   BASE_ZOOM,
   WORLD_SIZE,
@@ -684,12 +685,12 @@ export const WorldMap = forwardRef<WorldMapHandle, Props>(function WorldMap(
         onLayout={onLayout}
         // Web: data-geomap, where public/index.html keeps Safari's page zoom out of the map's pinch
         {...({ dataSet: { geomap: '' } } as object)}>
-        <Canvas style={StyleSheet.absoluteFill}>
+        <MapCanvas style={StyleSheet.absoluteFill}>
           <Group transform={transform}>
             {scene}
             <Group transform={[{ translateX: WORLD_SIZE }]}>{scene}</Group>
           </Group>
-        </Canvas>
+        </MapCanvas>
       </View>
     </GestureDetector>
   )

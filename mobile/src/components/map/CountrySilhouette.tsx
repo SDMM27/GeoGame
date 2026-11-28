@@ -1,5 +1,5 @@
 // Draws a single country's outline, framed to fill its box (Border Guess).
-import { Canvas, Path, Skia } from '@shopify/react-native-skia'
+import { Path, Skia } from '@shopify/react-native-skia'
 import { geoMercator, geoPath } from 'd3-geo'
 import type { Geometry } from 'geojson'
 import { useMemo, useState } from 'react'
@@ -10,6 +10,7 @@ import { getFocusCountry } from '@shared/utils/borderGuessMap'
 
 import silhouettes from '@/assets/data/silhouettes.json'
 import { useColors } from '@/theme'
+import { MapCanvas } from './MapCanvas'
 import type { CountryFeature } from './geometry'
 
 const PADDING = 20
@@ -67,10 +68,10 @@ export function CountrySilhouette({
       style={style}
       onLayout={onLayout}>
       {path && (
-        <Canvas style={{ flex: 1 }}>
+        <MapCanvas style={{ flex: 1 }}>
           <Path path={path} color={`${ink}33`} />
           <Path path={path} color={ink} style="stroke" strokeWidth={2} strokeJoin="round" />
-        </Canvas>
+        </MapCanvas>
       )}
     </View>
   )

@@ -251,7 +251,9 @@
     "right_click": "Права кнопка",
     "move_map": "Перемістити карту",
     "wheel": "Коліщатко",
-    "zoom": "Збільшити / Зменшити"
+    "zoom": "Збільшити / Зменшити",
+    "arrows_enter": "Стрілки · Enter",
+    "keyboard_select": "Вибрати країну з клавіатури"
   },
   "game_over": {
     "completed": "✓ Завершено!",
@@ -1877,5 +1879,14 @@
   },
   "route_fallback": {
     "boarding": "Триває посадка"
+  },
+  "map_keyboard": {
+    "label": "Мапа: стрілки — змінити країну, Enter — відповісти, + і - — масштаб",
+    "hint_one": "{{continent}}, {{count}} сухопутний кордон",
+    "hint_few": "{{continent}}, {{count}} сухопутні кордони",
+    "hint_many": "{{continent}}, {{count}} сухопутних кордонів",
+    "hint_other": "{{continent}}, {{count}} сухопутного кордону",
+    "hint_no_border": "{{continent}}, без сухопутних кордонів",
+    "known": "{{name}}, вже позначена"
   }
 }

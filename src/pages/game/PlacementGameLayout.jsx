@@ -17,6 +17,7 @@ import ShareScoreButton from '../../components/ShareScoreButton'
 import SmallCountryCircles from './SmallCountryCircles'
 import { HARDCORE_COUNTRY_STYLE, MAP_COLORS } from '../../utils/mapColors'
 import { usePlacementClues } from '../../utils/placementClues'
+import { useMapKeyboardNav } from '../../hooks/useMapKeyboardNav'
 
 const GEO_STYLE = { fillColor: 'transparent', color: MAP_COLORS.stroke, fillOpacity: 1, weight: 1 }
 
@@ -90,6 +91,18 @@ export default function PlacementGameLayout({ difficulty, isTraining, isAscensio
   const onEachFeature = useMemo(() => (feature, layer) => {
     layer.on({ click: onCountryClick, mouseover: onMouseOver, mouseout: onCountryMouseOut })
   }, [onCountryClick, onMouseOver, onCountryMouseOut])
+
+  // Keyboard play (RGAA): not in Hardcore, whose cursor outline would show the borders it hides
+  const { announcement } = useMapKeyboardNav({
+    map: mapRef,
+    enabled: gameType !== GAME_TYPES.HARDCORE && !!onCountryNameClick,
+    continent,
+    onSelect: onCountryNameClick,
+    foundCountriesRef,
+    shownCountriesRef,
+    t,
+    language: i18n.language,
+  })
 
   const progressPct = stats.total ? (stats.found / stats.total) * 100 : 0
 
@@ -165,7 +178,11 @@ export default function PlacementGameLayout({ difficulty, isTraining, isAscensio
       <div className="controls-hint">
         <div className="controls-hint-row"><span className="controls-key">{t('controls.left_click')}</span><span className="controls-desc">{t('controls.select_country')}</span></div>
         <div className="controls-hint-row"><span className="controls-key">{t('controls.wheel')}</span><span className="controls-desc">{t('controls.zoom')}</span></div>
+        {gameType !== GAME_TYPES.HARDCORE && (
+          <div className="controls-hint-row"><span className="controls-key">{t('controls.arrows_enter')}</span><span className="controls-desc">{t('controls.keyboard_select')}</span></div>
+        )}
       </div>
+      <p className="gg-sr-only" aria-live="polite">{announcement}</p>
 
       <div className="hud-actions">
         {!onGameFinished && <button className="hud-btn hud-btn--home" onClick={goHome}>{t('buttons.home')}</button>}
@@ -217,7 +234,7 @@ export default function PlacementGameLayout({ difficulty, isTraining, isAscensio
 
       <MapContainer
         className="map-night" renderer={renderer}
-        center={[20, 0]} zoom={3} zoomSnap={0.25} scrollWheelZoom zoomControl={false}
+        center={[20, 0]} zoom={3} zoomSnap={0.25} scrollWheelZoom zoomControl={false} keyboard={false}
         doubleClickZoom={false} attributionControl={false}
         style={{ width: '100%', height: '100vh' }}
         whenReady={({ target }) => {

@@ -251,7 +251,9 @@
     "right_click": "Clic derecho",
     "move_map": "Mover el mapa",
     "wheel": "Rueda del ratón",
-    "zoom": "Acercar / alejar"
+    "zoom": "Acercar / alejar",
+    "arrows_enter": "Flechas · Intro",
+    "keyboard_select": "Elegir un país con el teclado"
   },
   "game_over": {
     "completed": "✓ ¡Terminado!",
@@ -1815,5 +1817,12 @@
   },
   "route_fallback": {
     "boarding": "Embarque en curso"
+  },
+  "map_keyboard": {
+    "label": "Mapa: flechas para cambiar de país, Intro para responder, + y - para hacer zoom",
+    "hint_one": "{{continent}}, {{count}} frontera terrestre",
+    "hint_other": "{{continent}}, {{count}} fronteras terrestres",
+    "hint_no_border": "{{continent}}, sin frontera terrestre",
+    "known": "{{name}}, ya colocado"
   }
 }

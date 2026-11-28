@@ -251,7 +251,9 @@
     "right_click": "Rechtsklick",
     "move_map": "Karte verschieben",
     "wheel": "Mausrad",
-    "zoom": "Hinein- / herauszoomen"
+    "zoom": "Hinein- / herauszoomen",
+    "arrows_enter": "Pfeile · Enter",
+    "keyboard_select": "Land mit der Tastatur wählen"
   },
   "game_over": {
     "completed": "✓ Geschafft!",
@@ -1815,5 +1817,12 @@
   },
   "route_fallback": {
     "boarding": "Boarding läuft"
+  },
+  "map_keyboard": {
+    "label": "Karte: Pfeiltasten wechseln das Land, Enter antwortet, + und - zoomen",
+    "hint_one": "{{continent}}, {{count}} Landgrenze",
+    "hint_other": "{{continent}}, {{count}} Landgrenzen",
+    "hint_no_border": "{{continent}}, keine Landgrenze",
+    "known": "{{name}}, bereits platziert"
   }
 }

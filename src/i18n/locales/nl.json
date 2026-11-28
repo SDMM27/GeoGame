@@ -251,7 +251,9 @@
     "right_click": "Rechtermuisklik",
     "move_map": "Verplaats de kaart",
     "wheel": "Scrollwiel",
-    "zoom": "In- / uitzoomen"
+    "zoom": "In- / uitzoomen",
+    "arrows_enter": "Pijlen · Enter",
+    "keyboard_select": "Kies een land met het toetsenbord"
   },
   "game_over": {
     "completed": "✓ Klaar!",
@@ -1815,5 +1817,12 @@
   },
   "route_fallback": {
     "boarding": "Instappen bezig"
+  },
+  "map_keyboard": {
+    "label": "Kaart: pijltjes om van land te wisselen, Enter om te antwoorden, + en - om te zoomen",
+    "hint_one": "{{continent}}, {{count}} landgrens",
+    "hint_other": "{{continent}}, {{count}} landgrenzen",
+    "hint_no_border": "{{continent}}, geen landgrens",
+    "known": "{{name}}, al geplaatst"
   }
 }

@@ -1,10 +1,11 @@
 // Player profile sections computed from the game history: stats, daily streak, achievements, history, per game.
-import React, { useEffect, useId, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useDecoration } from '../../hooks/useDecoration'
 import { useBadges } from '../../hooks/useBadges'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { usePlayerProfile } from '../../hooks/usePlayerProfile'
 import { TIER_COLORS } from '../../utils/achievements'
 import { badgeSummary, readBadges } from '../../utils/badges'
@@ -241,6 +242,8 @@ function GameRow({ game }) {
 function GameDetail({ game, meta, onClose }) {
   const { t, i18n } = useTranslation()
   const titleId = useId()
+  const dialogRef = useRef(null)
+  useDialogFocus(dialogRef)
 
   useEffect(() => {
     const onKey = (event) => event.key === 'Escape' && onClose()
@@ -250,7 +253,7 @@ function GameDetail({ game, meta, onClose }) {
 
   return createPortal(
     <div className="profile-detail-backdrop" onClick={onClose}>
-      <div className="profile-detail" role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(event) => event.stopPropagation()}>
+      <div className="profile-detail" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby={titleId} onClick={(event) => event.stopPropagation()}>
         <div className="profile-detail-header">
           <GameEmblem game={game.gameType} size={38} />
           <div className="profile-game-main">

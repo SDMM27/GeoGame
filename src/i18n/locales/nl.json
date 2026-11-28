@@ -169,7 +169,8 @@
     "create_game": "Spel maken",
     "join": "Meedoen",
     "hide_history": "Geschiedenis verbergen",
-    "show_full_history": "Volledige geschiedenis tonen"
+    "show_full_history": "Volledige geschiedenis tonen",
+    "close": "Sluiten"
   },
   "difficulties": {
     "Facile": "Makkelijk",
@@ -409,7 +410,9 @@
     "title": "Scorebord",
     "no_ascension_scores": "Geen Ascension-scores voor dit filter.",
     "ascension_title": "Ascension-scorebord",
-    "preset": "Preset"
+    "preset": "Preset",
+    "filter_continent": "Continent",
+    "filter_difficulty": "Moeilijkheid"
   },
   "leaderboard": {
     "title": "Dagelijkse ranglijst",
@@ -422,7 +425,8 @@
     "attempted_countries": "Geprobeerde landen",
     "played_order": "Speelvolgorde",
     "answers_locked": "🔒 Voltooi de dagelijkse uitdaging om de antwoorden van andere spelers te zien.",
-    "answers_locked_signed_out": "🔒 Log in en voltooi de dagelijkse uitdaging om de antwoorden van andere spelers te zien."
+    "answers_locked_signed_out": "🔒 Log in en voltooi de dagelijkse uitdaging om de antwoorden van andere spelers te zien.",
+    "details": "Details van {{name}}"
   },
   "multiplayer": {
     "title": "Multiplayer",

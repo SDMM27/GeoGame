@@ -55,6 +55,7 @@ export default function FriendCandidates({ players, account, friendships, onMess
             <span
               className={`friends-reward${player.rank <= 3 ? ' friends-reward--podium' : ''}`}
               title={t('league.win_reward', { count: player.reward })}
+              role="img"
               aria-label={t('league.win_reward', { count: player.reward })}
             >
               <span aria-hidden="true">🚩 +{player.reward}</span>

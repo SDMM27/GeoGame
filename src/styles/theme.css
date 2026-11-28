@@ -302,6 +302,11 @@ select {
   display: none !important;
 }
 
+/* A <main> landmark that adds no box: the page keeps its layout */
+.gg-main-contents {
+  display: contents;
+}
+
 /* Read by screen readers, not shown */
 .gg-sr-only {
   position: absolute;

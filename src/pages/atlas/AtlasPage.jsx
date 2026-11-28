@@ -185,7 +185,7 @@ export default function AtlasPage() {
   return (
     <div className="atlas-page">
       <NavBar />
-      <div className="atlas-body">
+      <main className="atlas-body">
         <div className="atlas-map">
           <MapContainer
             className="map-night"
@@ -238,7 +238,7 @@ export default function AtlasPage() {
             onBack={backMetric ? () => { setRanking(backMetric); setBackMetric(null) } : null}
           />
         )}
-      </div>
+      </main>
     </div>
   )
 }

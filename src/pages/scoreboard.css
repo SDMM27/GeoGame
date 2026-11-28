@@ -322,6 +322,9 @@
 }
 .scoreboard-table > .scoreboard-row:hover { background: var(--sd-surface-2); }
 .scoreboard-table > .scoreboard-row--top { background: var(--gg-accent-soft); }
+/* The muted grey is under 4.5:1 on the podium tint */
+.scoreboard-table > .scoreboard-row--top .scoreboard-time,
+.scoreboard-table > .scoreboard-row--top .scoreboard-difficulty { color: var(--sd-ink); }
 .scoreboard-note { max-width: 720px; }
 @media (max-width: 520px) {
   .scoreboard-filters { padding: 10px; }

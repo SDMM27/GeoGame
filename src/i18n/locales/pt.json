@@ -169,7 +169,8 @@
     "create_game": "Criar a partida",
     "join": "Entrar",
     "hide_history": "Ocultar o histórico",
-    "show_full_history": "Ver todo o histórico"
+    "show_full_history": "Ver todo o histórico",
+    "close": "Fechar"
   },
   "difficulties": {
     "Facile": "Fácil",
@@ -409,7 +410,9 @@
     "title": "Pontuações",
     "no_ascension_scores": "Nenhuma pontuação de Ascensão para este filtro.",
     "ascension_title": "Pontuações da Ascensão",
-    "preset": "Configuração"
+    "preset": "Configuração",
+    "filter_continent": "Continente",
+    "filter_difficulty": "Dificuldade"
   },
   "leaderboard": {
     "title": "Ranking do dia",
@@ -422,7 +425,8 @@
     "attempted_countries": "Países tentados",
     "played_order": "Ordem jogada",
     "answers_locked": "🔒 Conclua o desafio do dia para ver as respostas dos outros jogadores.",
-    "answers_locked_signed_out": "🔒 Entre e conclua o desafio do dia para ver as respostas dos outros jogadores."
+    "answers_locked_signed_out": "🔒 Entre e conclua o desafio do dia para ver as respostas dos outros jogadores.",
+    "details": "Detalhes de {{name}}"
   },
   "multiplayer": {
     "title": "Multijogador",

@@ -294,7 +294,7 @@ export default function CountryCluePage() {
             </div>
           </div>
 
-          <aside className="country-clue-panel country-clue-panel--side">
+          <div className="country-clue-panel country-clue-panel--side">
             <div className={`country-clue-result${isSolved ? ' country-clue-result--win' : isLost ? ' country-clue-result--lose' : ''}`}>
               {isSolved && (
                 <>
@@ -350,7 +350,7 @@ export default function CountryCluePage() {
                 </button>
               )}
             </div>
-          </aside>
+          </div>
         </section>
       </main>
 

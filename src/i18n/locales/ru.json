@@ -252,9 +252,7 @@
     "right_click": "Правая кнопка",
     "move_map": "Переместить карту",
     "wheel": "Колёсико",
-    "zoom": "Увеличить / Уменьшить",
-    "arrows_enter": "Стрелки · Enter",
-    "keyboard_select": "Выбрать страну с клавиатуры"
+    "zoom": "Увеличить / Уменьшить"
   },
   "game_over": {
     "completed": "✓ Завершено!",
@@ -1883,15 +1881,5 @@
   },
   "route_fallback": {
     "boarding": "Идёт посадка"
-  },
-  "map_keyboard": {
-    "label": "Карта: стрелки — сменить страну, Enter — ответить, + и - — масштаб",
-    "hint_one": "{{continent}}, {{count}} сухопутная граница",
-    "hint_few": "{{continent}}, {{count}} сухопутные границы",
-    "hint_many": "{{continent}}, {{count}} сухопутных границ",
-    "hint_other": "{{continent}}, {{count}} сухопутной границы",
-    "hint_no_border": "{{continent}}, без сухопутных границ",
-    "known": "{{name}}, уже отмечена",
-    "tried": "{{hint}}, уже пробовали"
   }
 }

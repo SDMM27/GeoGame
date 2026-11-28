@@ -252,9 +252,7 @@
     "right_click": "Right click",
     "move_map": "Move the map",
     "wheel": "Scroll wheel",
-    "zoom": "Zoom in / out",
-    "arrows_enter": "Arrows · Enter",
-    "keyboard_select": "Pick a country with the keyboard"
+    "zoom": "Zoom in / out"
   },
   "game_over": {
     "completed": "✓ Done!",
@@ -1821,13 +1819,5 @@
   },
   "route_fallback": {
     "boarding": "Now boarding"
-  },
-  "map_keyboard": {
-    "label": "Map: arrows to change country, Enter to answer, + and - to zoom",
-    "hint_one": "{{continent}}, {{count}} land border",
-    "hint_other": "{{continent}}, {{count}} land borders",
-    "hint_no_border": "{{continent}}, no land border",
-    "known": "{{name}}, already placed",
-    "tried": "{{hint}}, already tried"
   }
 }

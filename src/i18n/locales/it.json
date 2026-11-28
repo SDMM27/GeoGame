@@ -252,9 +252,7 @@
     "right_click": "Clic destro",
     "move_map": "Sposta la mappa",
     "wheel": "Rotellina",
-    "zoom": "Ingrandisci / riduci",
-    "arrows_enter": "Frecce · Invio",
-    "keyboard_select": "Scegli un paese con la tastiera"
+    "zoom": "Ingrandisci / riduci"
   },
   "game_over": {
     "completed": "✓ Fatto!",
@@ -1821,13 +1819,5 @@
   },
   "route_fallback": {
     "boarding": "Imbarco in corso"
-  },
-  "map_keyboard": {
-    "label": "Mappa: frecce per cambiare paese, Invio per rispondere, + e - per lo zoom",
-    "hint_one": "{{continent}}, {{count}} confine terrestre",
-    "hint_other": "{{continent}}, {{count}} confini terrestri",
-    "hint_no_border": "{{continent}}, nessun confine terrestre",
-    "known": "{{name}}, già posizionato",
-    "tried": "{{hint}}, già provato"
   }
 }

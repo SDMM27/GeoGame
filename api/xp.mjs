@@ -2,6 +2,7 @@
 // Pays the signed-in player the XP of their missions and games, flag fragments included (see _lib/xp.mjs).
 // Called from the site and the app. Env: FIREBASE_SERVICE_ACCOUNT as for api/invite-push. Against the emulators,
 // FIRESTORE_EMULATOR_HOST / FIREBASE_AUTH_EMULATOR_HOST replace the key.
+import { firebaseServiceAccount } from './_lib/firebaseStaging.mjs'
 import { cert, getApps, initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { Timestamp, getFirestore } from 'firebase-admin/firestore'
@@ -11,7 +12,7 @@ import { handleXp } from './_lib/xp.mjs'
 function adminApp() {
   if (getApps().length) return getApps()[0]
   if (process.env.FIRESTORE_EMULATOR_HOST) return initializeApp({ projectId: process.env.GCLOUD_PROJECT ?? 'geogame-sdmm' })
-  return initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) })
+  return initializeApp({ credential: cert(firebaseServiceAccount()) })
 }
 
 export default async function handler(req, res) {

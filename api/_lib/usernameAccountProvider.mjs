@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto'
+import { firebaseWebApiKey } from './firebaseStaging.mjs'
 
 import { WEB_API_KEY } from './migrateSession.mjs'
 import { usernameCredentialUid } from './usernameCredentialUid.mjs'
@@ -20,7 +21,7 @@ export function identityToolkitUrl(env, action) {
   const host = env.FIREBASE_AUTH_EMULATOR_HOST
     ? `http://${env.FIREBASE_AUTH_EMULATOR_HOST}/identitytoolkit.googleapis.com`
     : 'https://identitytoolkit.googleapis.com'
-  const key = encodeURIComponent(env.FIREBASE_WEB_API_KEY || WEB_API_KEY)
+  const key = encodeURIComponent(firebaseWebApiKey(env, WEB_API_KEY))
   return `${host}/v1/accounts:${action}?key=${key}`
 }
 

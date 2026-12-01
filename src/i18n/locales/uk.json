@@ -331,7 +331,16 @@
     "legend_green": "Найкоротший шлях",
     "legend_yellow": "Обхід",
     "legend_red": "Не з'єднано",
-    "legend_hint": "Підказка"
+    "legend_hint": "Підказка",
+    "reveal_next": "🐱 Здаюся",
+    "reveal_next_title": "Додає наступну країну до маршруту (−1 бал)",
+    "give_up": "Здатися",
+    "confirm_give_up": "Здатися? Маршрут буде показано, а гра принесе 0 балів.",
+    "gave_up": "Подорож перервано",
+    "revealed_count_one": "{{count}} країну підказано",
+    "revealed_count_other": "{{count}} країн підказано",
+    "revealed_count_few": "{{count}} країни підказані",
+    "revealed_count_many": "{{count}} країн підказано"
   },
   "ranking": {
     "title": "Country Ranking",

@@ -114,6 +114,10 @@ export default function VoyageScreen() {
     revealedISOs,
     showInitials,
     useHint: takeHint,
+    revealedCount,
+    gaveUp,
+    revealNext,
+    giveUp,
     submitGuess,
     resetGame,
     dailyKey,
@@ -135,7 +139,9 @@ export default function VoyageScreen() {
   const wrongs = wrongGuesses as CountryFeature[]
   const unguessed = unguessedOptimalPath as CountryFeature[]
   const stepsUsed = chain.length - 1
-  const isPerfect = isGameOver && stepsUsed === optimalLength
+  const isPerfect = isGameOver && !gaveUp && revealedCount === 0 && stepsUsed === optimalLength
+  // A country given by "I give up on this one" counts as an error on the daily leaderboard.
+  const errorsCount = wrongs.length + revealedCount
   const hintFeatures = unguessed.filter((feature) => (revealedISOs as Set<string | undefined>).has(feature.properties.ISO_A2))
   const stepsLabel = (count: number) => (count === 1 ? t('units.step_one') : t('units.step_other'))
   const errorsLabel = (count: number) => (count === 1 ? t('units.error_one') : t('units.error_other'))
@@ -181,13 +187,25 @@ export default function VoyageScreen() {
     })
   }
 
+  const onGiveUp = () => {
+    confirmAction({
+      title: t('voyage_voyage.confirm_give_up'),
+      confirmLabel: clean(t('voyage_voyage.give_up')),
+      cancelLabel: t('mobile.game.cancel'),
+      destructive: true,
+      onConfirm: giveUp,
+    })
+  }
+
   const HINTS: { type: 'next' | 'all' | 'initials'; label: string; enabled: boolean }[] = [
     { type: 'next', label: clean(t('buttons.next_country_hint')), enabled: unguessed.length > 0 },
     { type: 'all', label: clean(t('buttons.all_countries_hint')), enabled: hintsUsed.includes('next') && unguessed.length > 0 },
     { type: 'initials', label: clean(t('buttons.initials_hint')), enabled: hintsUsed.includes('all') },
   ]
 
-  const resultTitle = isPerfect
+  const resultTitle = gaveUp
+    ? t('voyage_voyage.gave_up')
+    : isPerfect
     ? t('voyage_voyage.perfect_path')
     : `${t('voyage_voyage.arrived_in')} ${stepsUsed} ${stepsLabel(stepsUsed)}`
 
@@ -305,6 +323,23 @@ export default function VoyageScreen() {
                   )
                 })}
               </View>
+              <View style={styles.hints}>
+                <Touchable
+                  accessibilityRole="button"
+                  accessibilityHint={clean(t('voyage_voyage.reveal_next_title'))}
+                  onPress={revealNext}
+                  disabled={unguessed.length === 0}
+                  style={[styles.hint, unguessed.length === 0 && { opacity: 0.4 }]}>
+                  <Text variant="bodyStrong" style={{ fontSize: 13, textAlign: 'center' }} numberOfLines={2}>
+                    {clean(t('voyage_voyage.reveal_next'))}
+                  </Text>
+                </Touchable>
+                <Touchable accessibilityRole="button" onPress={onGiveUp} style={styles.hint}>
+                  <Text variant="bodyStrong" color={colors.danger} style={{ fontSize: 13, textAlign: 'center' }} numberOfLines={2}>
+                    {clean(t('voyage_voyage.give_up'))}
+                  </Text>
+                </Touchable>
+              </View>
               {!isDaily && (
                 <Button
                   label={clean(t('buttons.new_path'))}
@@ -325,6 +360,7 @@ export default function VoyageScreen() {
                 </Text>
                 <Text variant="caption">
                   {clean(t('labels.score'))} {score?.toFixed(1)} · {clean(t('labels.optimal'))} {optimalLength} · {wrongs.length} {errorsLabel(wrongs.length)}
+                  {revealedCount > 0 ? ` · ${t('voyage_voyage.revealed_count', { count: revealedCount })}` : ''}
                 </Text>
               </View>
               {!isPerfect && <OptimalPath path={optimalPath as CountryFeature[]} chain={chain} />}
@@ -364,30 +400,30 @@ export default function VoyageScreen() {
           stats={[
             { label: stepsLabel(stepsUsed), value: `${stepsUsed}` },
             { label: clean(t('labels.optimal')).replace(/\s*:$/, ''), value: `${optimalLength}` },
-            { label: errorsLabel(wrongs.length), value: `${wrongs.length}`, color: wrongs.length ? colors.danger : undefined },
+            { label: errorsLabel(errorsCount), value: `${errorsCount}`, color: errorsCount ? colors.danger : undefined },
           ]}
           record={{
             gameType: GAME_TYPES.VOYAGE_VOYAGE,
             mode: 'daily',
             dailyKey,
             score,
-            solved: true,
+            solved: !gaveUp,
             attempts: stepsUsed,
             optimal: optimalLength,
-            errors: wrongs.length,
+            errors: errorsCount,
             hints: hintsUsed.length,
           }}
-          save={{
+          save={gaveUp ? null : {
             kind: 'daily',
             gameType: GAME_TYPES.VOYAGE_VOYAGE,
             dailyKey,
             attempts: stepsUsed,
-            elapsedTime: wrongs.length,
+            elapsedTime: errorsCount,
             guesses: chain.map((feature) => feature.properties.ADMIN),
             hints: hintsUsed.length,
             formatSecondary: (count) => `${count ?? 0} ${errorsLabel(count ?? 0)}`,
           }}
-          share={{
+          share={gaveUp ? null : {
             gameType: 'VOYAGE_VOYAGE',
             difficulty: 'Daily',
             scoreLabel: t('units.pts').toLocaleUpperCase(),

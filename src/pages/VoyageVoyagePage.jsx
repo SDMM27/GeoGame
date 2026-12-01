@@ -65,6 +65,10 @@ export default function VoyageVoyagePage() {
     revealedISOs,
     showInitials,
     useHint,
+    revealedCount,
+    gaveUp,
+    revealNext,
+    giveUp,
     submitGuess,
     resetGame,
     dailyKey,
@@ -81,6 +85,8 @@ export default function VoyageVoyagePage() {
   ) ?? []
 
   const stepsUsed = validatedChain.length - 1
+  // Un pays donné par « langue au chat » compte comme une erreur au classement du jour.
+  const errorsCount = wrongGuesses.length + revealedCount
 
   const handleInputChange = (e) => {
     const value = e.target.value
@@ -138,7 +144,7 @@ export default function VoyageVoyagePage() {
     if (isGameOver) setShowModal(true)
   }, [isGameOver])
 
-  const isPerfect = isGameOver && stepsUsed === optimalLength
+  const isPerfect = isGameOver && !gaveUp && revealedCount === 0 && stepsUsed === optimalLength
 
   useRecordGame(
     isGameOver && mode === 'daily' && score != null
@@ -147,10 +153,10 @@ export default function VoyageVoyagePage() {
           mode: 'daily',
           dailyKey,
           score,
-          solved: true,
+          solved: !gaveUp,
           attempts: stepsUsed,
           optimal: optimalLength,
-          errors: wrongGuesses.length,
+          errors: errorsCount,
           hints: hintsUsed.length,
         }
       : null
@@ -179,7 +185,7 @@ export default function VoyageVoyagePage() {
         <ChallengeBanner
           gameType="VOYAGE_VOYAGE"
           dailyKey={dailyKey}
-          result={isGameOver && score != null ? { score, solved: true } : null}
+          result={isGameOver && score != null ? { score, solved: !gaveUp } : null}
         />
       )}
 
@@ -305,6 +311,20 @@ export default function VoyageVoyagePage() {
             >
               {t('buttons.initials_hint')}
             </button>
+            <button
+              className="voyage-hint-btn"
+              disabled={unguessedOptimalPath.length === 0}
+              onClick={revealNext}
+              title={t('voyage_voyage.reveal_next_title')}
+            >
+              {t('voyage_voyage.reveal_next')}
+            </button>
+            <button
+              className="voyage-hint-btn voyage-give-up-btn"
+              onClick={() => { if (window.confirm(t('voyage_voyage.confirm_give_up'))) giveUp() }}
+            >
+              {t('voyage_voyage.give_up')}
+            </button>
           </div>
           <form className="voyage-input-row" onSubmit={handleSubmit}>
             <input
@@ -351,11 +371,16 @@ export default function VoyageVoyagePage() {
             <EndStamp />
             <p className="gg-kicker">{t('carnet_games.kicker_end')}</p>
 
-            {isPerfect
+            {gaveUp
+              ? <p className="voyage-modal-title">{t('voyage_voyage.gave_up')}</p>
+              : isPerfect
               ? <p className="voyage-result-perfect">{t('voyage_voyage.perfect_path')}</p>
               : <p className="voyage-modal-title">{t('voyage_voyage.arrived_in')} <strong>{stepsUsed}</strong> {stepsUsed === 1 ? t('units.step_one') : t('units.step_other')} ({t('labels.optimal')} {optimalLength})</p>
             }
-            <p className="voyage-modal-sub">{t('labels.score')} <strong>{score?.toFixed(1)}</strong> · {wrongGuesses.length === 1 ? t('units.error_one') : t('units.error_other')} : {wrongGuesses.length}</p>
+            <p className="voyage-modal-sub">
+              {t('labels.score')} <strong>{score?.toFixed(1)}</strong> · {wrongGuesses.length === 1 ? t('units.error_one') : t('units.error_other')} : {wrongGuesses.length}
+              {revealedCount > 0 && <> · {t('voyage_voyage.revealed_count', { count: revealedCount })}</>}
+            </p>
 
             {!isPerfect && optimalPath.length > 0 && (
               <div className="voyage-optimal">
@@ -382,11 +407,11 @@ export default function VoyageVoyagePage() {
               <ChallengeBanner
                 gameType="VOYAGE_VOYAGE"
                 dailyKey={dailyKey}
-                result={score != null ? { score, solved: true } : null}
+                result={score != null ? { score, solved: !gaveUp } : null}
               />
             )}
 
-            <ShareScoreButton
+            {!gaveUp && <ShareScoreButton
               score={score ?? 0}
               gameType="VOYAGE_VOYAGE"
               difficulty={mode === 'daily' ? 'Daily' : 'Infini'}
@@ -394,19 +419,19 @@ export default function VoyageVoyagePage() {
               details={t('share.details_voyage', { steps: stepsUsed, optimal: optimalLength })}
               challenge={mode === 'daily' ? { route: '/voyage-voyage', dailyKey } : null}
               nudge={mode === 'daily'}
-            />
+            />}
 
             {mode === 'daily' && (
               <>
-                <DailyForm
+                {!gaveUp && <DailyForm
                   attempts={stepsUsed}
-                  elapsedTime={wrongGuesses.length}
+                  elapsedTime={errorsCount}
                   guesses={validatedChain.map(f => f.properties.ADMIN)}
                   gameType={GAME_TYPES.VOYAGE_VOYAGE}
                   dailyKey={dailyKey}
-                  statText={`${stepsUsed} ${stepsUsed === 1 ? t('units.step_one') : t('units.step_other')} · ${wrongGuesses.length} ${wrongGuesses.length === 1 ? t('units.error_one') : t('units.error_other')} · ${t('quiz.hints_count', { count: hintsUsed.length })}`}
+                  statText={`${stepsUsed} ${stepsUsed === 1 ? t('units.step_one') : t('units.step_other')} · ${errorsCount} ${errorsCount === 1 ? t('units.error_one') : t('units.error_other')} · ${t('quiz.hints_count', { count: hintsUsed.length })}`}
                   hints={hintsUsed.length}
-                />
+                />}
                 <DailyLeaderboard
                   gameType={GAME_TYPES.VOYAGE_VOYAGE}
                   dailyKey={dailyKey}

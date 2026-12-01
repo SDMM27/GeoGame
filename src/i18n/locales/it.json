@@ -331,7 +331,14 @@
     "legend_green": "Percorso più breve",
     "legend_yellow": "Deviazione",
     "legend_red": "Non collegato",
-    "legend_hint": "Indizio"
+    "legend_hint": "Indizio",
+    "reveal_next": "🐱 Mi arrendo",
+    "reveal_next_title": "Aggiunge il prossimo paese al tuo percorso (−1 punto)",
+    "give_up": "Arrendersi",
+    "confirm_give_up": "Abbandonare questo viaggio? Il percorso verrà rivelato e la partita varrà 0 punti.",
+    "gave_up": "Viaggio abbandonato",
+    "revealed_count_one": "{{count}} paese rivelato",
+    "revealed_count_other": "{{count}} paesi rivelati"
   },
   "ranking": {
     "title": "Country Ranking",

@@ -331,7 +331,14 @@
     "legend_green": "Shortest route",
     "legend_yellow": "Detour",
     "legend_red": "Not connected",
-    "legend_hint": "Hint"
+    "legend_hint": "Hint",
+    "reveal_next": "🐱 I give up on this one",
+    "reveal_next_title": "Adds the next country to your route (−1 point)",
+    "give_up": "Give up",
+    "confirm_give_up": "Give up this trip? The route will be revealed and the game will score 0.",
+    "gave_up": "Trip abandoned",
+    "revealed_count_one": "{{count}} country given",
+    "revealed_count_other": "{{count}} countries given"
   },
   "ranking": {
     "title": "Country Ranking",

@@ -331,7 +331,16 @@
     "legend_green": "Кратчайший путь",
     "legend_yellow": "Крюк",
     "legend_red": "Не связано",
-    "legend_hint": "Подсказка"
+    "legend_hint": "Подсказка",
+    "reveal_next": "🐱 Сдаюсь",
+    "reveal_next_title": "Добавляет следующую страну к маршруту (−1 очко)",
+    "give_up": "Сдаться",
+    "confirm_give_up": "Сдаться? Маршрут будет показан, а игра принесёт 0 очков.",
+    "gave_up": "Путешествие прервано",
+    "revealed_count_one": "{{count}} страна подсказана",
+    "revealed_count_other": "{{count}} стран подсказано",
+    "revealed_count_few": "{{count}} страны подсказаны",
+    "revealed_count_many": "{{count}} стран подсказано"
   },
   "ranking": {
     "title": "Country Ranking",

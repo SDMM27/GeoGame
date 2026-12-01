@@ -330,6 +330,12 @@
   text-decoration: line-through;
 }
 
+/* Abandon : rangé à droite des indices, plus discret. */
+.voyage-give-up-btn {
+  margin-left: auto;
+  color: var(--sd-muted);
+}
+
 .voyage-hint-icon {
   font-size: 0.95em;
 }

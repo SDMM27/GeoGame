@@ -1799,9 +1799,12 @@
       "parchment": "Pergamino",
       "tropical": "Tropical",
       "glacier": "Glaciar",
+      "terminator": "Día y noche",
       "volcano": "Volcán",
+      "sky": "Cielo de casa",
       "neon": "Neón",
       "aurora": "Aurora",
+      "sunlit": "Luz real",
       "gold": "Oro",
       "disco": "Bola de discoteca"
     },

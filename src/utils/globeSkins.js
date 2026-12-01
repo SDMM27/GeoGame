@@ -67,6 +67,24 @@ export const GLOBE_SKINS = [
     swatch: ['#8DC6EA', '#FFFFFF'],
   },
   {
+    // `sun`: the day/night skins (sunlight.js). `terminator`: the real day/night line with twilight bands and city
+    // lights; `sky`: the whole palette follows the sun's height where the player is (the palette here is noon's);
+    // `sunlit`: the sphere lit by the sun like a planet, with a glint on the ocean.
+    id: 'terminator',
+    sun: 'terminator',
+    fixedPalette: true,
+    accent: {
+      dark: { accent: '#FFC861', strong: '#FFD27A', ink: '#2A1C02' },
+      light: { accent: '#9A5B00', strong: '#7E4A00', ink: '#FFFFFF' },
+    },
+    unlock: atLevel(10),
+    palette: {
+      ocean: '#1B2A4D', oceanDeep: '#0E1630', land: '#9AA9CC', landEdge: 'rgba(11,16,32,0.5)',
+      graticule: 'rgba(154,169,204,0.18)', reticle: '#EAF0FF', reticleHalo: '#0E1630',
+    },
+    swatch: ['#0E1630', '#FFC861'],
+  },
+  {
     id: 'volcano',
     accent: {
       dark: { accent: '#FF9F1C', strong: '#FFB650', ink: '#2A1400' },
@@ -78,6 +96,21 @@ export const GLOBE_SKINS = [
       graticule: 'rgba(255,107,61,0.2)', reticle: '#FFE066', reticleHalo: '#120505',
     },
     swatch: ['#2A0F0F', '#FF6B3D'],
+  },
+  {
+    id: 'sky',
+    sun: 'sky',
+    fixedPalette: true,
+    accent: {
+      dark: { accent: '#FF9E7A', strong: '#FFB599', ink: '#3A1408' },
+      light: { accent: '#B8461F', strong: '#9A3A18', ink: '#FFFFFF' },
+    },
+    unlock: atLevel(14),
+    palette: {
+      ocean: '#4CB6F0', oceanDeep: '#1A6FC0', land: '#FFF7D1', landEdge: 'rgba(20,80,138,0.6)',
+      graticule: 'rgba(255,255,255,0.22)', reticle: '#0B2440', reticleHalo: '#FFFFFF',
+    },
+    swatch: ['#F19A7D', '#4A2446'],
   },
   {
     id: 'neon',
@@ -104,6 +137,21 @@ export const GLOBE_SKINS = [
       graticule: 'rgba(61,220,151,0.22)', reticle: '#3DDC97', reticleHalo: '#050B1A',
     },
     swatch: ['#0B1D3A', '#B57BFF'],
+  },
+  {
+    id: 'sunlit',
+    sun: 'sunlit',
+    fixedPalette: true,
+    accent: {
+      dark: { accent: '#6FB4FF', strong: '#9BCBFF', ink: '#04203F' },
+      light: { accent: '#1F63B5', strong: '#174F92', ink: '#FFFFFF' },
+    },
+    unlock: atLevel(25),
+    palette: {
+      ocean: '#1F5FA8', oceanDeep: '#0B2F63', land: '#6FA86A', landEdge: 'rgba(20,50,25,0.45)',
+      graticule: 'rgba(255,255,255,0.06)', reticle: '#FFFFFF', reticleHalo: '#04122B',
+    },
+    swatch: ['#0B2F63', '#6FA86A'],
   },
   {
     id: 'gold',

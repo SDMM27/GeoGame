@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from 'node:fs'
+import path from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   EASTER_EGG_SCORE,
@@ -29,6 +31,14 @@ describe('globe skins', () => {
       expect(Object.keys(skin.palette).sort()).toEqual(
         ['graticule', 'land', 'landEdge', 'ocean', 'oceanDeep', 'reticle', 'reticleHalo'].sort()
       )
+    }
+  })
+
+  it('names every skin in every language', () => {
+    const dir = path.resolve(__dirname, '../i18n/locales')
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+      const names = JSON.parse(readFileSync(path.join(dir, file), 'utf8')).globe.skin
+      for (const skin of GLOBE_SKINS) expect(names[skin.id], `${file}: globe.skin.${skin.id}`).toBeTruthy()
     }
   })
 

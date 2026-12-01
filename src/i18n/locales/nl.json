@@ -1799,9 +1799,12 @@
       "parchment": "Perkament",
       "tropical": "Tropisch",
       "glacier": "Gletsjer",
+      "terminator": "Dag & nacht",
       "volcano": "Vulkaan",
+      "sky": "Eigen lucht",
       "neon": "Neon",
       "aurora": "Aurora",
+      "sunlit": "Echt licht",
       "gold": "Goud",
       "disco": "Discobal"
     },

@@ -331,7 +331,14 @@
     "legend_green": "Rota mais curta",
     "legend_yellow": "Desvio",
     "legend_red": "Não conectado",
-    "legend_hint": "Dica"
+    "legend_hint": "Dica",
+    "reveal_next": "🐱 Diz-me o próximo",
+    "reveal_next_title": "Adiciona o próximo país à tua rota (−1 ponto)",
+    "give_up": "Desistir",
+    "confirm_give_up": "Desistir desta viagem? A rota será revelada e a partida valerá 0 pontos.",
+    "gave_up": "Viagem abandonada",
+    "revealed_count_one": "{{count}} país revelado",
+    "revealed_count_other": "{{count}} países revelados"
   },
   "ranking": {
     "title": "Country Ranking",

@@ -7,6 +7,7 @@ import {
   computeScore,
   selectRandomPair,
   getDailyPair,
+  findMissingCountries,
   selectBalancedPair,
   BALANCED_DAILY_SINCE,
 } from './voyageVoyageUtils'
@@ -108,6 +109,12 @@ describe('computeScore', () => {
     expect(computeScore(3, 5, 0)).toBe(1)
   })
 
+  it('un pays révélé coûte un point', () => {
+    // 6 - 3 - 0 - 2 = 1 ; 8 - 4 - 0 - 1 = 3
+    expect(computeScore(3, 3, 0, 2)).toBe(1)
+    expect(computeScore(4, 4, 0, 1)).toBe(3)
+  })
+
   it('score minimum est toujours 1', () => {
     expect(computeScore(2, 10, 20)).toBe(1)
   })
@@ -161,6 +168,37 @@ describe('getDailyPair', () => {
     expect(pair2.optimalLength).toBeGreaterThanOrEqual(3)
     // The dates produce different seeds, so pairs should differ with high probability
     // (though not guaranteed with a very small graph)
+  })
+})
+
+describe('findMissingCountries', () => {
+  // Deux routes de même longueur de S à T : par X ou par Y.
+  const twoRoutes = {
+    S: ['X1', 'Y1'],
+    X1: ['S', 'X2'],
+    X2: ['X1', 'X3'],
+    X3: ['X2', 'T'],
+    Y1: ['S', 'Y2'],
+    Y2: ['Y1', 'Y3'],
+    Y3: ['Y2', 'T'],
+    T: ['X3', 'Y3'],
+  }
+
+  it("suit la route choisie par le joueur, pas l'autre chemin optimal", () => {
+    expect(findMissingCountries(['S', 'Y1', 'Y2'], 'S', 'T', twoRoutes)).toEqual(['Y3'])
+  })
+
+  it("comble le trou entre le départ et les pays trouvés près de l'arrivée", () => {
+    expect(findMissingCountries(['S', 'Y3'], 'S', 'T', twoRoutes)).toEqual(['Y1', 'Y2'])
+  })
+
+  it("donne un plus court chemin quand rien n'est trouvé", () => {
+    expect(findMissingCountries(['S'], 'S', 'T', twoRoutes)).toHaveLength(3)
+  })
+
+  it('renvoie [] quand la route est complète ou impossible', () => {
+    expect(findMissingCountries(['S', 'X1', 'X2', 'X3'], 'S', 'T', twoRoutes)).toEqual([])
+    expect(findMissingCountries(['A'], 'A', 'F', testBorders)).toEqual([])
   })
 })
 

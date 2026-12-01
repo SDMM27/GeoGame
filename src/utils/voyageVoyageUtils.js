@@ -92,10 +92,11 @@ export function getEligibleCountries(borders) {
 
 /**
  * Calcule le score final.
- * score = max(1, optimalLength × 2 - stepsUsed - wrongGuesses × 0.5)
+ * score = max(1, optimalLength × 2 - stepsUsed - wrongGuesses × 0.5 - revealed)
+ * (revealed : pays donnés par « Dis-moi le suivant », un point chacun)
  */
-export function computeScore(optimalLength, stepsUsed, wrongGuessCount) {
-  return Math.max(1, optimalLength * 2 - stepsUsed - wrongGuessCount * 0.5)
+export function computeScore(optimalLength, stepsUsed, wrongGuessCount, revealedCount = 0) {
+  return Math.max(1, optimalLength * 2 - stepsUsed - wrongGuessCount * 0.5 - revealedCount)
 }
 
 /**
@@ -165,4 +166,38 @@ export function getDailyPair(borders, dateString, continentOf = null) {
   const rng = mulberry32(dateToSeed(dateString))
   if (continentOf && dateString >= BALANCED_DAILY_SINCE) return selectBalancedPair(borders, continentOf, 3, rng)
   return selectRandomPair(borders, 3, rng)
+}
+
+/**
+ * Pays qui manquent pour relier le départ à l'arrivée, compte tenu de ceux déjà trouvés.
+ * Plus court chemin où traverser un pays déjà trouvé (ou l'arrivée) ne coûte rien : il part des pays
+ * reliés au départ et va vers l'arrivée, en réutilisant les pays trouvés plus loin sur la route.
+ * Les indices suivent donc la route du joueur, pas le chemin optimal tiré en début de partie.
+ * @param {string[]} chainISOs - Pays trouvés (hors erreurs), départ compris
+ * @returns {string[]} Pays manquants, du côté du départ vers l'arrivée ([] si la route est complète)
+ */
+export function findMissingCountries(chainISOs, startISO, targetISO, borders) {
+  const known = new Set([...chainISOs, startISO, targetISO])
+  const cost = { [startISO]: 0 }
+  const prev = {}
+  const deque = [startISO]
+  while (deque.length) {
+    const cur = deque.shift()
+    if (cur === targetISO) break
+    for (const nb of (borders[cur] ?? [])) {
+      const step = known.has(nb) ? 0 : 1
+      const next = cost[cur] + step
+      if (nb in cost && cost[nb] <= next) continue
+      cost[nb] = next
+      prev[nb] = cur
+      if (step === 0) deque.unshift(nb)
+      else deque.push(nb)
+    }
+  }
+  if (!(targetISO in cost)) return []
+  const missing = []
+  for (let iso = prev[targetISO]; iso && iso !== startISO; iso = prev[iso]) {
+    if (!known.has(iso)) missing.unshift(iso)
+  }
+  return missing
 }

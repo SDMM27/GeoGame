@@ -331,7 +331,14 @@
     "legend_green": "Kortste route",
     "legend_yellow": "Omweg",
     "legend_red": "Niet verbonden",
-    "legend_hint": "Hint"
+    "legend_hint": "Hint",
+    "reveal_next": "🐱 Verklap de volgende",
+    "reveal_next_title": "Voegt het volgende land toe aan je route (−1 punt)",
+    "give_up": "Opgeven",
+    "confirm_give_up": "Deze reis opgeven? De route wordt getoond en het spel telt 0 punten.",
+    "gave_up": "Reis opgegeven",
+    "revealed_count_one": "{{count}} land gegeven",
+    "revealed_count_other": "{{count}} landen gegeven"
   },
   "ranking": {
     "title": "Landenranglijst",

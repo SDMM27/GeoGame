@@ -1,8 +1,12 @@
+import { skyPaletteAt } from '@shared/utils/sunlight'
+
 import type { GlobePalette, GlobeSkin } from '@/hooks/useActiveGlobeSkin'
 import type { Theme } from '@/theme'
 
-export function resolveGlobePalette(skin: GlobeSkin, colors: Theme['colors'], scheme: Theme['scheme']): GlobePalette {
+// `now`: the sky skin's palette follows the sun's height where the player is.
+export function resolveGlobePalette(skin: GlobeSkin, colors: Theme['colors'], scheme: Theme['scheme'], now = new Date()): GlobePalette {
   const { palette } = skin
+  if (skin.sun === 'sky') return skyPaletteAt(now)
   if (palette && skin.fixedPalette) return palette
 
   return {

@@ -2,9 +2,10 @@
 // stopovers, dashed great-circle routes, a plane flying Paris → Tokyo, and the « Find: <city> » mini-game (spin the
 // globe until the city sits in the reticle). Under reduced motion mountCanvas draws one still frame, redrawn when the
 // player drags: no spin, no plane, no dash animation, but the game still works by hand.
-import { geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath } from 'd3-geo'
+import { geoCircle, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath, geoRotation } from 'd3-geo'
 import { alpha, mono } from '@sdmm/design/js'
 import { discoFrameTime, discoRgb } from '../../utils/globeSkins'
+import { CITY_LIGHTS, antipode, cityLightLevels, skyPaletteAt, subsolarPoint } from '../../utils/sunlight'
 
 export const CITIES = [
   { code: 'TYO', key: 'tokyo', at: [139.7, 35.7] },
@@ -44,6 +45,41 @@ const wrap = (deg) => ((((deg + 180) % 360) + 360) % 360) - 180
 
 const readVar = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
 
+// The day/night skins (globeSkins `sun`). Twilight bands of the terminator skin: [radius around the night point, fill]
+// — a warm golden hour, then the night darkening by steps (civil, nautical, astronomical twilight).
+const TWILIGHT = [[97, 'rgba(255,170,90,0.16)'], [90, 'rgba(3,6,18,0.28)'], [84, 'rgba(3,6,18,0.18)'], [78, 'rgba(3,6,18,0.14)'], [72, 'rgba(3,6,18,0.1)']]
+const SUNLIT_BUFFER = 220 // px: the per-pixel light of the sunlit skin is computed at most this wide, then scaled up
+const RAD = Math.PI / 180
+
+// The sunlit skin's shadow, glint and terminator rim, pixel by pixel, into an n×n ImageData. `sun` is the unit
+// vector towards the sun in view space (x right, y up, z towards the viewer).
+function paintSunlight(image, n, sun) {
+  const d = image.data
+  d.fill(0)
+  const half = [sun[0], sun[1], sun[2] + 1]
+  const len = Math.hypot(...half)
+  for (let y = 0; y < n; y++) {
+    const ny = -(y + 0.5 - n / 2) / (n / 2)
+    for (let x = 0; x < n; x++) {
+      const nx = (x + 0.5 - n / 2) / (n / 2)
+      const q = nx * nx + ny * ny
+      if (q > 1) continue
+      const nz = Math.sqrt(1 - q)
+      const dot = nx * sun[0] + ny * sun[1] + nz * sun[2]
+      const k = (y * n + x) * 4
+      const t = Math.max(0, Math.min(1, (dot + 0.12) / 0.3))
+      const lit = t * t * (3 - 2 * t)
+      const glint = Math.pow(Math.max(0, (nx * half[0] + ny * half[1] + nz * half[2]) / len), 60) * lit
+      if (glint > 0.02) {
+        d[k] = 255; d[k + 1] = 245; d[k + 2] = 220; d[k + 3] = Math.min(140, glint * 160)
+      } else {
+        const rim = Math.max(0, 1 - Math.abs(dot + 0.02) / 0.08) * 0.35
+        d[k] = 2 + rim * 200; d[k + 1] = 5 + rim * 90; d[k + 2] = 16 + rim * 30; d[k + 3] = (1 - lit) * 215 + 18 * (1 - nz)
+      }
+    }
+  }
+}
+
 /**
  * @param land GeoJSON of the land
  * @param events { onTarget(index), onFound(index, score) }: the DOM overlay (chip, score) follows them
@@ -66,6 +102,8 @@ export function createGlobeScene(land, events) {
   let skin = null // a globeSkins entry with a palette, or null for the theme's own colors
   let party = 0 // seconds left of the easter egg's celebration
   let latest = null // the mountCanvas state, to recolor when the skin changes
+  let skyMinute = -1 // the minute the sky skin's palette was last mixed for
+  let sunlitBuffer = null // { canvas, image, n } for the sunlit skin
 
   const readColors = (s) => {
     latest = s
@@ -89,6 +127,7 @@ export function createGlobeScene(land, events) {
     colors.reticleHalo = colors.oceanDeep
     if (skin?.fixedPalette) {
       Object.assign(colors, skin.palette)
+      skyMinute = -1 // the sky skin mixes its own palette again on the next frame
     } else if (skin?.palette) {
       // Skinned land keeps a coastline that contrasts with the site's ocean.
       const { land, reticle, reticleHalo } = skin.palette
@@ -151,6 +190,48 @@ export function createGlobeScene(land, events) {
     }
   }
 
+  const drawTerminator = (ctx, path, sun) => {
+    const night = antipode(sun)
+    ctx.save(); ctx.beginPath(); path(sphere); ctx.clip()
+    for (const [radius, fill] of TWILIGHT) {
+      ctx.beginPath(); path(geoCircle().center(night).radius(radius)()); ctx.fillStyle = fill; ctx.fill()
+    }
+    ctx.restore()
+    // The sun's glow where it stands overhead, when on this side
+    if (geoDistance(sun, [view.lon, view.lat]) < Math.PI / 2) {
+      const [x, y] = projection(sun)
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, 22)
+      glow.addColorStop(0, 'rgba(255,210,122,0.85)'); glow.addColorStop(0.3, 'rgba(255,210,122,0.35)'); glow.addColorStop(1, 'rgba(255,210,122,0)')
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill()
+    }
+  }
+
+  const drawSunlit = (ctx, cx, cy, r, sun) => {
+    const n = Math.min(SUNLIT_BUFFER, Math.ceil(r * 2))
+    if (sunlitBuffer?.n !== n) {
+      const canvas = document.createElement('canvas')
+      canvas.width = n; canvas.height = n
+      sunlitBuffer = { canvas, n, image: canvas.getContext('2d').createImageData(n, n) }
+    }
+    const [l, p] = geoRotation(projection.rotate())(sun)
+    paintSunlight(sunlitBuffer.image, n, [Math.cos(p * RAD) * Math.sin(l * RAD), Math.sin(p * RAD), Math.cos(p * RAD) * Math.cos(l * RAD)])
+    sunlitBuffer.canvas.getContext('2d').putImageData(sunlitBuffer.image, 0, 0)
+    ctx.drawImage(sunlitBuffer.canvas, cx - r, cy - r, r * 2, r * 2)
+  }
+
+  const drawCityLights = (ctx, sun, threshold) => {
+    const levels = cityLightLevels(sun, threshold)
+    CITY_LIGHTS.forEach((at, i) => {
+      const k = levels[i]
+      if (!k || geoDistance(at, [view.lon, view.lat]) > Math.PI / 2 - 0.05) return
+      const [x, y] = projection(at)
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, 7)
+      glow.addColorStop(0, `rgba(255,200,97,${0.9 * k})`); glow.addColorStop(1, 'rgba(255,200,97,0)')
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill()
+      ctx.fillStyle = `rgba(255,246,216,${k})`; ctx.beginPath(); ctx.arc(x, y, 1.2, 0, Math.PI * 2); ctx.fill()
+    })
+  }
+
   const draw = (s) => {
     const { ctx, w, h } = s
     const size = Math.min(w, h)
@@ -160,6 +241,12 @@ export function createGlobeScene(land, events) {
     projection.scale(r).translate([cx, cy]).rotate([-view.lon, -view.lat])
     const path = geoPath(projection, ctx)
     ctx.clearRect(0, 0, w, h)
+    const now = new Date()
+    const sun = skin?.sun ? subsolarPoint(now) : null
+    if (skin?.sun === 'sky' && Math.floor(now.getTime() / 6e4) !== skyMinute) {
+      skyMinute = Math.floor(now.getTime() / 6e4)
+      Object.assign(colors, skyPaletteAt(now))
+    }
 
     // Halo, then the shaded ocean
     const halo = ctx.createRadialGradient(cx, cy, r * 0.95, cx, cy, r * 1.22)
@@ -180,6 +267,9 @@ export function createGlobeScene(land, events) {
     ctx.fillStyle = disco ? `rgb(${Math.round(dr * 255)}, ${Math.round(dg * 255)}, ${Math.round(db * 255)})` : colors.land
     ctx.fill()
     ctx.lineWidth = 0.7; ctx.strokeStyle = colors.landEdge; ctx.stroke()
+    if (skin?.sun === 'terminator') drawTerminator(ctx, path, sun)
+    if (skin?.sun === 'sunlit') drawSunlit(ctx, cx, cy, r, sun)
+    if (skin?.sun === 'terminator' || skin?.sun === 'sunlit') drawCityLights(ctx, sun, skin.sun === 'sunlit' ? -3 : -4)
 
     // Routes: dashes that run along the arcs
     ctx.save()

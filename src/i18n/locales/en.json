@@ -1469,8 +1469,10 @@
       "ocean": "Ocean",
       "jungle": "Jungle",
       "volcano": "Volcano",
+      "sky": "Home sky",
       "sunrise": "Sunrise",
       "glacier": "Glacier",
+      "terminator": "Day & Night",
       "amethyst": "Amethyst",
       "ruby": "Ruby",
       "emerald": "Emerald",
@@ -1802,6 +1804,7 @@
       "volcano": "Volcano",
       "neon": "Neon",
       "aurora": "Aurora",
+      "sunlit": "Sunlight",
       "gold": "Gold",
       "disco": "Disco ball"
     },

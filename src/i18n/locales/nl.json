@@ -1469,8 +1469,10 @@
       "ocean": "Oceaan",
       "jungle": "Jungle",
       "volcano": "Vulkaan",
+      "sky": "Eigen lucht",
       "sunrise": "Zonsopgang",
       "glacier": "Gletsjer",
+      "terminator": "Dag & nacht",
       "amethyst": "Amethist",
       "ruby": "Robijn",
       "emerald": "Smaragd",
@@ -1802,6 +1804,7 @@
       "volcano": "Vulkaan",
       "neon": "Neon",
       "aurora": "Aurora",
+      "sunlit": "Echt licht",
       "gold": "Goud",
       "disco": "Discobal"
     },

@@ -1469,8 +1469,10 @@
       "ocean": "Océan",
       "jungle": "Jungle",
       "volcano": "Volcan",
+      "sky": "Ciel de chez toi",
       "sunrise": "Aurore",
       "glacier": "Glacier",
+      "terminator": "Terminateur",
       "amethyst": "Améthyste",
       "ruby": "Rubis",
       "emerald": "Émeraude",
@@ -1802,6 +1804,7 @@
       "volcano": "Volcan",
       "neon": "Néon",
       "aurora": "Aurore",
+      "sunlit": "Lumière réelle",
       "gold": "Or",
       "disco": "Boule disco"
     },

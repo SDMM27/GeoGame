@@ -166,7 +166,7 @@ export function VoyageMap({ start, target, guesses, hints, interactive, style, o
   // Hints are not framed: a huge country (Russia, Canada) would take over the view.
   const frame = (animate: boolean) => {
     const framedNames = [...colored].filter(([, color]) => color !== 'hint' && color !== 'red').map(([name]) => name)
-    mapRef.current?.fitCountries(framedNames, { animate, maxZoom: 5 })
+    mapRef.current?.fitCountries(framedNames, { animate, maxZoom: 5, trimHuge: true })
   }
 
   useEffect(() => {

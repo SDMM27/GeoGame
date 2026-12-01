@@ -1799,9 +1799,12 @@
       "parchment": "Parchemin",
       "tropical": "Tropical",
       "glacier": "Glacier",
+      "terminator": "Terminateur",
       "volcano": "Volcan",
+      "sky": "Ciel de chez toi",
       "neon": "Néon",
       "aurora": "Aurore",
+      "sunlit": "Lumière réelle",
       "gold": "Or",
       "disco": "Boule disco"
     },

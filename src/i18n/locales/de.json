@@ -1799,9 +1799,12 @@
       "parchment": "Pergament",
       "tropical": "Tropisch",
       "glacier": "Gletscher",
+      "terminator": "Tag & Nacht",
       "volcano": "Vulkan",
+      "sky": "Himmel daheim",
       "neon": "Neon",
       "aurora": "Polarlicht",
+      "sunlit": "Echtes Licht",
       "gold": "Gold",
       "disco": "Discokugel"
     },

@@ -4,6 +4,7 @@
 // only routes and city markers project vectors on UI. JS only hears discrete events.
 import {
   Canvas,
+  BlurMask,
   Circle,
   DashPathEffect,
   FillType,
@@ -43,11 +44,13 @@ import type { useActiveGlobeSkin } from '@/hooks/useActiveGlobeSkin'
 import { fonts, makeStyles, radius, space, useTheme } from '@/theme'
 
 import { CITY_VECTORS, FLIGHT_PATH, GRATICULE, LAND, ROUTES_ACCENT, ROUTES_ACCENT2 } from './globeGeometry'
-import { createPathRing, finishFramePath, framePath } from './framePaths'
+import { createPathRing, finishFramePath, framePath, type PathRing } from './framePaths'
 import { GlobeSkinPicker } from './GlobeSkinPicker'
 import { resolveGlobePalette } from './globePalette'
 import { GLOBE_LAND_SHADER } from './globeShader'
-import { appendLines, appendRings, rotate, sampleAt, toScreen, viewBasis } from './globeMath'
+import { GLOBE_SUN_SHADER } from './globeSunShader'
+import { appendLines, appendRings, rotate, sampleAt, toScreen, toVector, viewBasis } from './globeMath'
+import { CITY_LIGHTS, cityLightLevels, subsolarPoint, sunVector } from '@shared/utils/sunlight'
 import {
   CITIES,
   EVENT_FOUND,
@@ -65,6 +68,8 @@ import {
 
 const MAX_SIZE = 340
 const LAND_EFFECT = Skia.RuntimeEffect.Make(GLOBE_LAND_SHADER)
+const SUN_EFFECT = Skia.RuntimeEffect.Make(GLOBE_SUN_SHADER)
+const SUN_MODE = { terminator: 1, sunlit: 2 } as const
 const EMPTY_PATH = Skia.Path.Make()
 
 // The globe's colors come from the theme, like the web's --gg-globe-* tokens: light land on navy in the dark theme,
@@ -170,7 +175,28 @@ export function FlightGlobe({
   const styles = useStyles()
   const { skin, choice, level, secret } = globeSkin
   const disco = skin.id === SECRET_SKIN
-  const look = useMemo(() => resolveGlobePalette(skin, colors, scheme), [skin, colors, scheme])
+  // The day/night skins follow the clock: the sun moves a quarter of a degree a minute
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    if (!skin.sun) return
+    const tick = () => setNow(new Date())
+    const first = setTimeout(tick, 0) // a skin put on later starts from the current time
+    const timer = setInterval(tick, 60_000)
+    return () => {
+      clearTimeout(first)
+      clearInterval(timer)
+    }
+  }, [skin.sun])
+  const look = useMemo(() => resolveGlobePalette(skin, colors, scheme, now), [skin, colors, scheme, now])
+  const sunMode = skin.sun === 'terminator' || skin.sun === 'sunlit' ? SUN_MODE[skin.sun] : 0
+  const sun = useMemo(() => subsolarPoint(now), [now])
+  const sunDirection = useMemo(() => sunVector(sun), [sun])
+  // Unit vectors of the cities lit at night, flattened (x, y, z, x, y, z…)
+  const lights = useMemo(() => {
+    if (!sunMode) return [] as number[]
+    const levels: number[] = cityLightLevels(sun, sunMode === SUN_MODE.sunlit ? -3 : -4)
+    return (CITY_LIGHTS as [number, number][]).flatMap(([lon, lat], i) => (levels[i] > 0.25 ? toVector(lon, lat) : []))
+  }, [sun, sunMode])
   const ink: Ink = useMemo(
     () => ({ accent: colors.accent, muted: colors.textMuted, text: look.reticle, halo: look.reticleHalo }),
     [colors, look]
@@ -209,6 +235,11 @@ export function FlightGlobe({
     center: [c, c], radius: r,
     east: basis.value.slice(0, 3), north: basis.value.slice(3, 6), forward: basis.value.slice(6, 9),
     landColor: landPaint.value, edgeColor, gridColor,
+  }))
+  const sunUniforms = useDerivedValue(() => ({
+    center: [c, c], radius: r,
+    east: basis.value.slice(0, 3), north: basis.value.slice(3, 6), forward: basis.value.slice(6, 9),
+    sun: sunDirection, mode: sunMode,
   }))
   // The party's progress, 0 -> 1 (-1 when there is none): the confetti only moves when it changes
   const partyProgress = useDerivedValue(() => (state.value.party > 0 ? 1 - state.value.party / PARTY_SECONDS : -1))
@@ -335,7 +366,10 @@ export function FlightGlobe({
 
   // Shared ownership prevents worklets from capturing a frozen JS-side ring.
   const [initialRings] = useState(
-    () => ({ land: createPathRing(), graticule: createPathRing(), routesAccent: createPathRing(), routesAccent2: createPathRing() }),
+    () => ({
+      land: createPathRing(), graticule: createPathRing(), routesAccent: createPathRing(), routesAccent2: createPathRing(),
+      lightGlow: createPathRing(), lightCore: createPathRing(),
+    }),
   )
   const rings = useSharedValue(initialRings)
   const landPath = useDerivedValue<SkPath>(() => {
@@ -362,6 +396,20 @@ export function FlightGlobe({
     appendLines(path, routesAccent2, basis.value, c, c, r)
     return finishFramePath(rings.value.routesAccent2)
   })
+  // City lights on the night side (day/night skins): a soft glow and a bright core per city
+  const lightPath = (ring: PathRing, radius: number) => {
+    'worklet'
+    const path = framePath(ring)
+    for (let i = 0; i < lights.length; i += 3) {
+      const v = rotate(basis.value, lights[i], lights[i + 1], lights[i + 2])
+      if (v[2] < 0.05) continue
+      const [x, y] = toScreen(v[0], v[1], v[2], c, c, r)
+      path.addCircle(x, y, radius)
+    }
+    return finishFramePath(ring)
+  }
+  const lightGlowPath = useDerivedValue<SkPath>(() => (lights.length ? lightPath(rings.value.lightGlow, 4) : EMPTY_PATH))
+  const lightCorePath = useDerivedValue<SkPath>(() => (lights.length ? lightPath(rings.value.lightCore, 1.3) : EMPTY_PATH))
   // Routes: dashes that run along the arcs
   const dashPhase = useDerivedValue(() => (((-state.value.clock * 20) % 10) + 10) % 10)
 
@@ -435,6 +483,19 @@ export function FlightGlobe({
                 <>
                   <Path path={landPath} color={landPaint} />
                   <Path path={landPath} style="stroke" strokeWidth={0.7} color={look.landEdge} />
+                </>
+              )}
+              {sunMode > 0 && SUN_EFFECT && (
+                <Circle cx={c} cy={c} r={r}>
+                  <Shader source={SUN_EFFECT} uniforms={sunUniforms} />
+                </Circle>
+              )}
+              {sunMode > 0 && (
+                <>
+                  <Path path={lightGlowPath} color="rgba(255,200,97,0.7)">
+                    <BlurMask blur={3} style="normal" />
+                  </Path>
+                  <Path path={lightCorePath} color="#FFF6D8" />
                 </>
               )}
               <Circle cx={c} cy={c} r={r} style="stroke" strokeWidth={1.2} color={colors.borderStrong} />

@@ -325,7 +325,13 @@
     "infinite_description": "Новий маршрут у кожній грі, без обмежень.",
     "confirm_new_path": "Відмовитися від цього шляху й створити новий?",
     "perfect_path": "Ідеально! Знайдено оптимальний шлях",
-    "arrived_in": "Прибули за"
+    "arrived_in": "Прибули за",
+    "legend_start": "Старт",
+    "legend_target": "Фініш",
+    "legend_green": "Найкоротший шлях",
+    "legend_yellow": "Обхід",
+    "legend_red": "Не з'єднано",
+    "legend_hint": "Підказка"
   },
   "ranking": {
     "title": "Country Ranking",

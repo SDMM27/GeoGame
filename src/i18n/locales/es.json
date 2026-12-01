@@ -325,7 +325,13 @@
     "infinite_description": "Un recorrido nuevo en cada partida, sin límite.",
     "confirm_new_path": "¿Abandonar este recorrido y generar uno nuevo?",
     "perfect_path": "¡Perfecto! Camino óptimo encontrado",
-    "arrived_in": "Llegada en"
+    "arrived_in": "Llegada en",
+    "legend_start": "Salida",
+    "legend_target": "Llegada",
+    "legend_green": "Ruta más corta",
+    "legend_yellow": "Desvío",
+    "legend_red": "No conectado",
+    "legend_hint": "Pista"
   },
   "ranking": {
     "title": "Country Ranking",

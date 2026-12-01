@@ -325,7 +325,13 @@
     "infinite_description": "Une nouvelle route à chaque partie, sans limite.",
     "confirm_new_path": "Abandonner ce chemin et en générer un nouveau ?",
     "perfect_path": "Parfait ! Chemin optimal trouvé",
-    "arrived_in": "Arrivé en"
+    "arrived_in": "Arrivé en",
+    "legend_start": "Départ",
+    "legend_target": "Arrivée",
+    "legend_green": "Chemin le plus court",
+    "legend_yellow": "Détour",
+    "legend_red": "Non relié",
+    "legend_hint": "Indice"
   },
   "ranking": {
     "title": "Country Ranking",

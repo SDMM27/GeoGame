@@ -325,7 +325,13 @@
     "infinite_description": "A new route each game, without limit.",
     "confirm_new_path": "Abandon this path and generate a new one?",
     "perfect_path": "Perfect! Optimal path found",
-    "arrived_in": "Arrived in"
+    "arrived_in": "Arrived in",
+    "legend_start": "Start",
+    "legend_target": "Destination",
+    "legend_green": "Shortest route",
+    "legend_yellow": "Detour",
+    "legend_red": "Not connected",
+    "legend_hint": "Hint"
   },
   "ranking": {
     "title": "Country Ranking",

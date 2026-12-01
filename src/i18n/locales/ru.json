@@ -325,7 +325,13 @@
     "infinite_description": "Новый маршрут в каждой игре, без ограничений.",
     "confirm_new_path": "Отказаться от этого пути и создать новый?",
     "perfect_path": "Идеально! Найден оптимальный путь",
-    "arrived_in": "Прибыли за"
+    "arrived_in": "Прибыли за",
+    "legend_start": "Старт",
+    "legend_target": "Финиш",
+    "legend_green": "Кратчайший путь",
+    "legend_yellow": "Крюк",
+    "legend_red": "Не связано",
+    "legend_hint": "Подсказка"
   },
   "ranking": {
     "title": "Country Ranking",

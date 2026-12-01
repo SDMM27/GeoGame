@@ -169,7 +169,8 @@
     "create_game": "Create game",
     "join": "Join",
     "hide_history": "Hide history",
-    "show_full_history": "Show full history"
+    "show_full_history": "Show full history",
+    "close": "Close"
   },
   "difficulties": {
     "Facile": "Easy",
@@ -324,7 +325,13 @@
     "infinite_description": "A new route each game, without limit.",
     "confirm_new_path": "Abandon this path and generate a new one?",
     "perfect_path": "Perfect! Optimal path found",
-    "arrived_in": "Arrived in"
+    "arrived_in": "Arrived in",
+    "legend_start": "Start",
+    "legend_target": "Destination",
+    "legend_green": "Shortest route",
+    "legend_yellow": "Detour",
+    "legend_red": "Not connected",
+    "legend_hint": "Hint"
   },
   "ranking": {
     "title": "Country Ranking",
@@ -409,7 +416,9 @@
     "title": "Scoreboard",
     "no_ascension_scores": "No Ascension scores for this filter.",
     "ascension_title": "Ascension scoreboard",
-    "preset": "Preset"
+    "preset": "Preset",
+    "filter_continent": "Continent",
+    "filter_difficulty": "Difficulty"
   },
   "leaderboard": {
     "title": "Daily leaderboard",
@@ -422,7 +431,8 @@
     "attempted_countries": "Countries attempted",
     "played_order": "Order played",
     "answers_locked": "🔒 Complete today's challenge to see other players' answers.",
-    "answers_locked_signed_out": "🔒 Sign in and complete today's challenge to see other players' answers."
+    "answers_locked_signed_out": "🔒 Sign in and complete today's challenge to see other players' answers.",
+    "details": "Details for {{name}}"
   },
   "multiplayer": {
     "title": "Multiplayer",

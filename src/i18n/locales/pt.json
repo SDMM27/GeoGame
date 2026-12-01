@@ -169,7 +169,8 @@
     "create_game": "Criar a partida",
     "join": "Entrar",
     "hide_history": "Ocultar o histórico",
-    "show_full_history": "Ver todo o histórico"
+    "show_full_history": "Ver todo o histórico",
+    "close": "Fechar"
   },
   "difficulties": {
     "Facile": "Fácil",
@@ -324,7 +325,13 @@
     "infinite_description": "Um percurso novo a cada partida, sem limite.",
     "confirm_new_path": "Abandonar este percurso e gerar um novo?",
     "perfect_path": "Perfeito! Caminho ideal encontrado",
-    "arrived_in": "Chegada em"
+    "arrived_in": "Chegada em",
+    "legend_start": "Partida",
+    "legend_target": "Chegada",
+    "legend_green": "Rota mais curta",
+    "legend_yellow": "Desvio",
+    "legend_red": "Não conectado",
+    "legend_hint": "Dica"
   },
   "ranking": {
     "title": "Country Ranking",
@@ -409,7 +416,9 @@
     "title": "Pontuações",
     "no_ascension_scores": "Nenhuma pontuação de Ascensão para este filtro.",
     "ascension_title": "Pontuações da Ascensão",
-    "preset": "Configuração"
+    "preset": "Configuração",
+    "filter_continent": "Continente",
+    "filter_difficulty": "Dificuldade"
   },
   "leaderboard": {
     "title": "Ranking do dia",
@@ -422,7 +431,8 @@
     "attempted_countries": "Países tentados",
     "played_order": "Ordem jogada",
     "answers_locked": "🔒 Conclua o desafio do dia para ver as respostas dos outros jogadores.",
-    "answers_locked_signed_out": "🔒 Entre e conclua o desafio do dia para ver as respostas dos outros jogadores."
+    "answers_locked_signed_out": "🔒 Entre e conclua o desafio do dia para ver as respostas dos outros jogadores.",
+    "details": "Detalhes de {{name}}"
   },
   "multiplayer": {
     "title": "Multijogador",

@@ -167,7 +167,7 @@ export default function RankingGamePage() {
   return (
     <div className="ranking-game-page">
       <NavBar />
-      <div className="ranking-game-main">
+      <main className="ranking-game-main">
         <GameFlightTag game={GAME_TYPES.RANKING} className="game-flight-tag--board" />
         <p className="gg-kicker">{t(isSubmitted ? 'carnet_games.kicker_end' : mode === 'daily' ? 'carnet_games.kicker_daily' : 'carnet_games.kicker_free')}</p>
         <h1 className="ranking-game-title">{t('ranking.title')}</h1>
@@ -428,7 +428,7 @@ export default function RankingGamePage() {
             )}
           </>
         )}
-      </div>
+      </main>
     </div>
   )
 }

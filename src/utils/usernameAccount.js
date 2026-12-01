@@ -1,4 +1,5 @@
 import { signInWithCustomToken, signInWithEmailAndPassword, signOut } from 'firebase/auth'
+import { stagingFirebaseConfig } from '../firebaseDeployment'
 
 export { USERNAME_PASSWORD_MIN, USERNAME_PASSWORD_MAX } from './usernamePasswordLimits.mjs'
 
@@ -19,9 +20,9 @@ export class UsernameAccountError extends Error {
   }
 }
 
-// Branch previews use the shared Firebase project, but its server credentials stay in production.
+// Branch previews without staging credentials use the shared Firebase project and production API.
 export function usernameAccountApiOrigin(hostname = globalThis.location?.hostname) {
-  return SITE_PREVIEW_HOST.test(hostname) ? SITE_ORIGIN : ''
+  return !stagingFirebaseConfig && SITE_PREVIEW_HOST.test(hostname) ? SITE_ORIGIN : ''
 }
 
 export async function usernameAccountAvailable(apiOrigin = usernameAccountApiOrigin()) {

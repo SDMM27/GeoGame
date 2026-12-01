@@ -1,7 +1,9 @@
 import { Fragment, useEffect } from 'react'
 import { MapContainer, GeoJSON, Polyline, CircleMarker, Tooltip, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
+import { useTranslation } from 'react-i18next'
 import { MAP_COLORS } from '../utils/mapColors'
+import { lightMapColor } from './map/mapTheme'
 
 function getFeatureBBox(feature) {
   const geom = feature?.geometry
@@ -39,6 +41,30 @@ function getCountryStyle(color) {
   if (color === 'hint') return { fillColor: VOYAGE_COLORS.hint, fillOpacity: 0.08, color: '#EEF1F8', weight: 1.5, dashArray: '5 5' }
   if (VOYAGE_COLORS[color]) return { fillColor: VOYAGE_COLORS[color], fillOpacity: color === 'red' ? 0.4 : 0.55, color: VOYAGE_COLORS[color], weight: 2 }
   return { fillColor: '#2A3E66', fillOpacity: 0.1, color: MAP_COLORS.stroke, weight: 0.5 }
+}
+
+const LEGEND = ['start', 'target', 'green', 'yellow', 'red']
+
+// What each color means, over the bottom of the map. The hint swatch only shows once a hint revealed countries.
+function MapLegend({ showHint }) {
+  const { t } = useTranslation()
+  return (
+    <ul className="voyage-map-legend">
+      {(showHint ? [...LEGEND, 'hint'] : LEGEND).map(color => {
+        // Both themes' colors, picked in CSS: the legend follows a theme switch without re-rendering
+        const swatch = { '--swatch-dark': VOYAGE_COLORS[color], '--swatch-light': lightMapColor(VOYAGE_COLORS[color]) }
+        return (
+          <li key={color}>
+            <span
+              className={`voyage-map-legend-swatch${color === 'hint' ? ' voyage-map-legend-swatch--hint' : ''}`}
+              style={swatch}
+            />
+            {t(`voyage_voyage.legend_${color}`)}
+          </li>
+        )
+      })}
+    </ul>
+  )
 }
 
 function Graticule() {
@@ -130,6 +156,7 @@ export default function VoyageVoyageMap({
   }
 
   return (
+    <div className="voyage-map-wrap">
     <MapContainer
       className="map-night"
       style={{ width: '100%', height: '100%' }}
@@ -181,5 +208,7 @@ export default function VoyageVoyageMap({
         )
       })}
     </MapContainer>
+    <MapLegend showHint={hintFeatures.length > 0} />
+    </div>
   )
 }

@@ -26,6 +26,8 @@ function ChallengeRow({ score, index, account, rounds, answers }) {
   return (
     <div className={`daily-lb__row${index < 3 ? ' daily-lb__row--top' : ''}${mineClass(score, account)}`}>
       <div className="daily-lb__row-main" onClick={() => setOpen((prev) => !prev)}>
+        {/* For the keyboard and screen readers: the click bubbles up to the row, which opens the details */}
+        <button type="button" className="gg-sr-only daily-lb__toggle" aria-expanded={open}>{t('leaderboard.details', { name: score.name ?? '' })}</button>
         <span className="daily-lb__rank"><RankBadge rank={index + 1} /></span>
         <span className="daily-lb__name"><PlayerName entry={score} account={account} reportIn="daily_scores" /></span>
         <span className="daily-lb__attempts">{score.score}/{CHALLENGE_ROUNDS}</span>

@@ -169,7 +169,8 @@
     "create_game": "Créer une partie",
     "join": "Rejoindre",
     "hide_history": "Masquer l'historique",
-    "show_full_history": "Voir tout l'historique"
+    "show_full_history": "Voir tout l'historique",
+    "close": "Fermer"
   },
   "difficulties": {
     "Facile": "Facile",
@@ -324,7 +325,13 @@
     "infinite_description": "Une nouvelle route à chaque partie, sans limite.",
     "confirm_new_path": "Abandonner ce chemin et en générer un nouveau ?",
     "perfect_path": "Parfait ! Chemin optimal trouvé",
-    "arrived_in": "Arrivé en"
+    "arrived_in": "Arrivé en",
+    "legend_start": "Départ",
+    "legend_target": "Arrivée",
+    "legend_green": "Chemin le plus court",
+    "legend_yellow": "Détour",
+    "legend_red": "Non relié",
+    "legend_hint": "Indice"
   },
   "ranking": {
     "title": "Country Ranking",
@@ -409,7 +416,9 @@
     "title": "Tableau des scores",
     "no_ascension_scores": "Aucun score Ascension pour ce filtre.",
     "ascension_title": "Tableau des scores Ascension",
-    "preset": "Preset"
+    "preset": "Preset",
+    "filter_continent": "Continent",
+    "filter_difficulty": "Difficulté"
   },
   "leaderboard": {
     "title": "Classement journalier",
@@ -422,7 +431,8 @@
     "attempted_countries": "Pays tentés",
     "played_order": "Classement joué",
     "answers_locked": "🔒 Termine le défi du jour pour voir les réponses des autres joueurs.",
-    "answers_locked_signed_out": "🔒 Connecte-toi et termine le défi du jour pour voir les réponses des autres joueurs."
+    "answers_locked_signed_out": "🔒 Connecte-toi et termine le défi du jour pour voir les réponses des autres joueurs.",
+    "details": "Détails de {{name}}"
   },
   "multiplayer": {
     "title": "Multijoueur",

@@ -169,7 +169,8 @@
     "create_game": "Spiel erstellen",
     "join": "Beitreten",
     "hide_history": "Verlauf ausblenden",
-    "show_full_history": "Ganzen Verlauf anzeigen"
+    "show_full_history": "Ganzen Verlauf anzeigen",
+    "close": "Schließen"
   },
   "difficulties": {
     "Facile": "Leicht",
@@ -324,7 +325,13 @@
     "infinite_description": "In jedem Spiel eine neue Route, ohne Limit.",
     "confirm_new_path": "Diese Route aufgeben und eine neue erzeugen?",
     "perfect_path": "Perfekt! Optimale Route gefunden",
-    "arrived_in": "Angekommen in"
+    "arrived_in": "Angekommen in",
+    "legend_start": "Start",
+    "legend_target": "Ziel",
+    "legend_green": "Kürzeste Route",
+    "legend_yellow": "Umweg",
+    "legend_red": "Nicht verbunden",
+    "legend_hint": "Hinweis"
   },
   "ranking": {
     "title": "Country Ranking",
@@ -409,7 +416,9 @@
     "title": "Bestenliste",
     "no_ascension_scores": "Keine Aufstieg-Punktzahlen für diesen Filter.",
     "ascension_title": "Aufstieg-Bestenliste",
-    "preset": "Voreinstellung"
+    "preset": "Voreinstellung",
+    "filter_continent": "Kontinent",
+    "filter_difficulty": "Schwierigkeit"
   },
   "leaderboard": {
     "title": "Rangliste des Tages",
@@ -422,7 +431,8 @@
     "attempted_countries": "Getippte Länder",
     "played_order": "Gespielte Reihenfolge",
     "answers_locked": "🔒 Schließe die Tagesherausforderung ab, um die Antworten der anderen Spieler zu sehen.",
-    "answers_locked_signed_out": "🔒 Melde dich an und schließe die Tagesherausforderung ab, um die Antworten der anderen Spieler zu sehen."
+    "answers_locked_signed_out": "🔒 Melde dich an und schließe die Tagesherausforderung ab, um die Antworten der anderen Spieler zu sehen.",
+    "details": "Details zu {{name}}"
   },
   "multiplayer": {
     "title": "Mehrspieler",

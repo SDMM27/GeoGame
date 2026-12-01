@@ -13,6 +13,12 @@ Les aperçus Vercel de `dev` partagent aujourd’hui `geogame-sdmm` avec les cli
 
 Vérifier les paramètres Vercel par branche avant de rebâtir `dev`. Une variable Preview générale peut s’appliquer par défaut même si l’aperçu porte un autre domaine. [Variables Vercel par environnement](https://vercel.com/docs/environment-variables#preview-environment-variables)
 
+## Raccordement du site Vite
+
+Dans le projet Vercel du site, définir `FIREBASE_STAGING=1`, `FIREBASE_SERVICE_ACCOUNT` et `FIREBASE_WEB_API_KEY` pour **Preview, branche `dev` uniquement**. Le compte de service et la clé web doivent provenir du projet `geogame-sdmm-staging`. Le build refuse un projet différent, les émulateurs et les autres cibles Vercel. Le site et l’API de compte pseudo partagent alors la même origine Preview. L’app Expo web et l’APK n’utilisent pas encore cette sélection.
+
+Pour essayer App Check sur le site, ajouter la clé de site reCAPTCHA du staging dans `VITE_RECAPTCHA_ENTERPRISE_KEY` avec la même portée. Ouvrir l’alias de branche `geo-game-git-dev-sdmms-projects.vercel.app`, autorisé dans cette clé. Un alias de déploiement différent n’est pas couvert.
+
 ## Vérifier l’isolation avant les tests
 
 1. Confirmer l’identifiant du projet dans les deux bundles web, la configuration Firebase native et le compte de service de l’API. Tester qu’un build de staging échoue si une valeur nécessaire manque ou désigne `geogame-sdmm`.
@@ -20,4 +26,4 @@ Vérifier les paramètres Vercel par branche avant de rebâtir `dev`. Une variab
 3. Sur chaque client, se connecter, enregistrer un score de test, le relire puis supprimer le compte. Vérifier la présence du compte et du score uniquement dans le projet de staging pendant le test.
 4. Vérifier la connexion Google sur les deux aperçus et la remontée des rapports CSP dans le projet Vercel du site, où la collecte est configurée. Pour App Check, confirmer une attestation réelle sur chaque plateforme cible, puis mesurer les requêtes vérifiées en mode observation dans le projet de staging avant d’y essayer l’enforcement. [Mesures App Check](https://firebase.google.com/docs/app-check/monitor-metrics)
 
-Le code qui sélectionne le projet de staging et le profil EAS restent à ajouter. L’APK public utilise les SDK natifs Firebase pour Auth et Firestore, et `src/appCheck.native.js` n’initialise aucun fournisseur d’attestation. Valider séparément un APK installé directement et un build installé par le Play Store avant de proposer une activation sur le projet partagé. [Firebase App Check avec Play Integrity](https://firebase.google.com/docs/app-check/android/play-integrity-provider)
+La sélection du projet de staging côté Expo web et le profil EAS restent à ajouter. L’APK public utilise les SDK natifs Firebase pour Auth et Firestore, et `src/appCheck.native.js` n’initialise aucun fournisseur d’attestation. Valider séparément un APK installé directement et un build installé par le Play Store avant de proposer une activation sur le projet partagé. [Firebase App Check avec Play Integrity](https://firebase.google.com/docs/app-check/android/play-integrity-provider)

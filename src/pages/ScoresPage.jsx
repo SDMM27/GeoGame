@@ -83,12 +83,14 @@ export default function ScoresPage() {
     return (
       <div className="scores-page">
         <NavBar />
+        <main className="gg-main-contents">
         <SurvivalScoreboard
           initialLives={Number(searchParams.get('lives')) || null}
           initialTimer={searchParams.get('timer') != null ? Number(searchParams.get('timer')) : null}
           initialRamp={searchParams.get('ramp')}
           initialModes={searchParams.get('modes')}
         />
+        </main>
       </div>
     )
   }
@@ -102,6 +104,7 @@ export default function ScoresPage() {
   return (
     <div className="scores-page">
       <NavBar />
+      <main className="gg-main-contents">
       <div className="scoreboard-mode-tabs">
         {MODES.map((item) => (
           <button
@@ -121,6 +124,7 @@ export default function ScoresPage() {
             ? <DailyScoreboard initialGame={game} />
             : <Scoreboard defaultGame={game} continentMode={mode === 'continent'} />
       }
+      </main>
     </div>
   )
 }

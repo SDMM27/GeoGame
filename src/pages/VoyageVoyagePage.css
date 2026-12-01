@@ -297,7 +297,7 @@
 
 .voyage-hints-label {
   font-size: 0.75em;
-  color: var(--gg-line-strong);
+  color: var(--sd-muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   flex-shrink: 0;
@@ -413,3 +413,53 @@
   justify-content: center;
 }
 
+
+/* ───── Légende des couleurs (sur la carte) ───── */
+.voyage-map-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.voyage-map-legend {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 500; /* above the Leaflet panes (400), below its controls (800+) */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  max-width: calc(100% - 16px);
+  margin: 0;
+  padding: 6px 10px;
+  list-style: none;
+  background: var(--gg-glass);
+  border: 1px solid var(--gg-line-strong);
+  border-radius: 10px;
+  backdrop-filter: blur(6px);
+  color: var(--sd-ink);
+  font-size: 12px;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.voyage-map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.voyage-map-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  --swatch: var(--swatch-dark);
+  border: 2px solid var(--swatch);
+  background: var(--swatch);
+  box-sizing: border-box;
+}
+
+[data-theme='light'] .voyage-map-legend-swatch { --swatch: var(--swatch-light); }
+
+.voyage-map-legend-swatch--hint { border-style: dashed; background: transparent; }

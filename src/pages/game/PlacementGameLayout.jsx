@@ -107,7 +107,7 @@ export default function PlacementGameLayout({ difficulty, isTraining, isAscensio
     : null
 
   return (
-    <div className="game-page">
+    <main className="game-page">
       {isAscension && (
         <PhaseIndicator
           currentPhase={currentPhase}
@@ -242,6 +242,6 @@ export default function PlacementGameLayout({ difficulty, isTraining, isAscensio
           />
         )}
       </MapContainer>
-    </div>
+    </main>
   )
 }

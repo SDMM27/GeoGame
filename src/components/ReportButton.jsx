@@ -1,7 +1,8 @@
-import React, { useEffect, useId, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useAccount } from '../auth'
+import { useDialogFocus } from '../hooks/useDialogFocus'
 import { REPORT_NOTE_MAX, REPORT_REASONS, reportEntry } from '../utils/reports'
 import './ReportButton.css'
 
@@ -11,7 +12,9 @@ export default function ReportButton({ collection, entry }) {
   const { t } = useTranslation()
   const { account } = useAccount()
   const titleId = useId()
+  const dialogRef = useRef(null)
   const [open, setOpen] = useState(false)
+  useDialogFocus(dialogRef, open)
   const [reason, setReason] = useState(REPORT_REASONS[0])
   const [note, setNote] = useState('')
   // 'idle' | 'sending' | 'sent' | 'already' | 'error'
@@ -60,6 +63,7 @@ export default function ReportButton({ collection, entry }) {
           <div className="report__backdrop" onClick={close}>
             <div
               className="report__dialog"
+              ref={dialogRef}
               role="dialog"
               aria-modal="true"
               aria-labelledby={titleId}

@@ -22,6 +22,9 @@ const LIGHT = {
 
 const isLight = () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light'
 
+/** A map color's light-theme counterpart (itself when it has none). */
+export const lightMapColor = (color) => LIGHT[color.toLowerCase()] || color
+
 /** The color to paint for a map color in the current theme. */
 export const themedMapColor = (color) => (isLight() && typeof color === 'string' && LIGHT[color.toLowerCase()]) || color
 

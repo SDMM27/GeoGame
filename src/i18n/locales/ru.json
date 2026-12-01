@@ -169,7 +169,8 @@
     "create_game": "Создать игру",
     "join": "Присоединиться",
     "hide_history": "Скрыть историю",
-    "show_full_history": "Показать всю историю"
+    "show_full_history": "Показать всю историю",
+    "close": "Закрыть"
   },
   "difficulties": {
     "Facile": "Лёгкий",
@@ -324,7 +325,13 @@
     "infinite_description": "Новый маршрут в каждой игре, без ограничений.",
     "confirm_new_path": "Отказаться от этого пути и создать новый?",
     "perfect_path": "Идеально! Найден оптимальный путь",
-    "arrived_in": "Прибыли за"
+    "arrived_in": "Прибыли за",
+    "legend_start": "Старт",
+    "legend_target": "Финиш",
+    "legend_green": "Кратчайший путь",
+    "legend_yellow": "Крюк",
+    "legend_red": "Не связано",
+    "legend_hint": "Подсказка"
   },
   "ranking": {
     "title": "Country Ranking",
@@ -413,7 +420,9 @@
     "title": "Таблица результатов",
     "no_ascension_scores": "Нет результатов Восхождения для этого фильтра.",
     "ascension_title": "Таблица результатов Восхождения",
-    "preset": "Пресет"
+    "preset": "Пресет",
+    "filter_continent": "Континент",
+    "filter_difficulty": "Сложность"
   },
   "leaderboard": {
     "title": "Ежедневный рейтинг",
@@ -426,7 +435,8 @@
     "attempted_countries": "Угаданные страны",
     "played_order": "Сыгранный порядок",
     "answers_locked": "🔒 Пройди задание дня, чтобы увидеть ответы других игроков.",
-    "answers_locked_signed_out": "🔒 Войди в аккаунт и пройди задание дня, чтобы увидеть ответы других игроков."
+    "answers_locked_signed_out": "🔒 Войди в аккаунт и пройди задание дня, чтобы увидеть ответы других игроков.",
+    "details": "Подробнее: {{name}}"
   },
   "multiplayer": {
     "title": "Мультиплеер",

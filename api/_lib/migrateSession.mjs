@@ -1,6 +1,7 @@
 // Carrying a session over from the Firebase JS SDK to React Native Firebase (the app's native auth): the app sends the
 // refresh token of its old session, and gets a custom token for the same account to sign in with. Called by
 // POST /api/migrate-session. The refresh token is exchanged here, so a token that is dead or revoked gets nothing.
+import { firebaseWebApiKey } from './firebaseStaging.mjs'
 import { isUsernameCredentialUid } from './usernameCredentialUid.mjs'
 
 // Public key of the web app (same as src/Firebase.js): identifies the project, grants nothing by itself.
@@ -9,7 +10,7 @@ export const WEB_API_KEY = 'AIzaSyAe2bQDVUJUX9wicXL_BvSF8SQKj0xlTWQ'
 const reply = (status, body) => ({ status, body })
 
 function tokenUrl(env) {
-  const key = env.FIREBASE_WEB_API_KEY || WEB_API_KEY
+  const key = firebaseWebApiKey(env, WEB_API_KEY)
   const emulator = env.FIREBASE_AUTH_EMULATOR_HOST
   return emulator
     ? `http://${emulator}/securetoken.googleapis.com/v1/token?key=${key}`

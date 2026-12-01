@@ -638,7 +638,8 @@
 
 .departures-status--boarding {
   color: var(--gg-board-boarding);
-  animation: departures-blink 1.2s steps(2) infinite;
+  /* Four blinks (under 5 s), then steady: blinking text must stop on its own (RGAA 13.8) */
+  animation: departures-blink 1.2s steps(2) 4;
 }
 
 .departures-status--open {

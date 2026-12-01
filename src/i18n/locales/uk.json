@@ -169,7 +169,8 @@
     "create_game": "Створити гру",
     "join": "Приєднатися",
     "hide_history": "Сховати історію",
-    "show_full_history": "Показати всю історію"
+    "show_full_history": "Показати всю історію",
+    "close": "Закрити"
   },
   "difficulties": {
     "Facile": "Легкий",
@@ -324,7 +325,13 @@
     "infinite_description": "Новий маршрут у кожній грі, без обмежень.",
     "confirm_new_path": "Відмовитися від цього шляху й створити новий?",
     "perfect_path": "Ідеально! Знайдено оптимальний шлях",
-    "arrived_in": "Прибули за"
+    "arrived_in": "Прибули за",
+    "legend_start": "Старт",
+    "legend_target": "Фініш",
+    "legend_green": "Найкоротший шлях",
+    "legend_yellow": "Обхід",
+    "legend_red": "Не з'єднано",
+    "legend_hint": "Підказка"
   },
   "ranking": {
     "title": "Country Ranking",
@@ -413,7 +420,9 @@
     "title": "Таблиця результатів",
     "no_ascension_scores": "Немає результатів Сходження для цього фільтра.",
     "ascension_title": "Таблиця результатів Сходження",
-    "preset": "Пресет"
+    "preset": "Пресет",
+    "filter_continent": "Континент",
+    "filter_difficulty": "Складність"
   },
   "leaderboard": {
     "title": "Щоденний рейтинг",
@@ -426,7 +435,8 @@
     "attempted_countries": "Вгадані країни",
     "played_order": "Порядок гри",
     "answers_locked": "🔒 Пройди завдання дня, щоб побачити відповіді інших гравців.",
-    "answers_locked_signed_out": "🔒 Увійди в акаунт і пройди завдання дня, щоб побачити відповіді інших гравців."
+    "answers_locked_signed_out": "🔒 Увійди в акаунт і пройди завдання дня, щоб побачити відповіді інших гравців.",
+    "details": "Докладніше: {{name}}"
   },
   "multiplayer": {
     "title": "Мультиплеєр",

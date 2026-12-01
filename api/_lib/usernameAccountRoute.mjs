@@ -1,4 +1,5 @@
 // GET /api/username-account advertises availability; POST handles signup, signin and recovery.
+import { firebaseServiceAccount } from './firebaseStaging.mjs'
 import { cert, getApps, initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
@@ -11,7 +12,7 @@ import { issueUsernameFirebaseToken, USERNAME_TOKEN_EXCHANGE_SECONDS } from './u
 function adminApp() {
   if (getApps().length) return getApps()[0]
   if (process.env.FIRESTORE_EMULATOR_HOST) return initializeApp({ projectId: process.env.GCLOUD_PROJECT ?? 'geogame-sdmm' })
-  return initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)) })
+  return initializeApp({ credential: cert(firebaseServiceAccount()) })
 }
 
 function usernameAuthAvailable() {

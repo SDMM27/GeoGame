@@ -120,6 +120,12 @@
   background: var(--gg-tint);
 }
 
+/* The row's details open from a hidden button (keyboard, screen readers): its focus outlines the whole row */
+.daily-lb__row-main:has(.daily-lb__toggle:focus-visible) {
+  outline: 2px solid var(--sd-accent);
+  outline-offset: 2px;
+}
+
 .daily-lb__row--top .daily-lb__row-main {
   background: var(--gg-accent-soft);
   border: 1px solid var(--gg-accent-line);

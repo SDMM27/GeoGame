@@ -4,7 +4,6 @@
 // only routes and city markers project vectors on UI. JS only hears discrete events.
 import {
   Canvas,
-  BlurMask,
   Circle,
   DashPathEffect,
   FillType,
@@ -410,7 +409,7 @@ export function FlightGlobe({
     }
     return finishFramePath(ring)
   }
-  const lightGlowPath = useDerivedValue<SkPath>(() => (lights.length ? lightPath(rings.value.lightGlow, basis.value, 4) : EMPTY_PATH))
+  const lightGlowPath = useDerivedValue<SkPath>(() => (lights.length ? lightPath(rings.value.lightGlow, basis.value, 3.5) : EMPTY_PATH))
   const lightCorePath = useDerivedValue<SkPath>(() => (lights.length ? lightPath(rings.value.lightCore, basis.value, 1.3) : EMPTY_PATH))
   // Routes: dashes that run along the arcs
   const dashPhase = useDerivedValue(() => (((-state.value.clock * 20) % 10) + 10) % 10)
@@ -494,9 +493,8 @@ export function FlightGlobe({
               )}
               {sunMode > 0 && (
                 <>
-                  <Path path={lightGlowPath} color="rgba(255,200,97,0.7)">
-                    <BlurMask blur={3} style="normal" />
-                  </Path>
+                  {/* A plain translucent disc, not a blur: a blur costs an offscreen pass every frame */}
+                  <Path path={lightGlowPath} color="rgba(255,200,97,0.35)" />
                   <Path path={lightCorePath} color="#FFF6D8" />
                 </>
               )}

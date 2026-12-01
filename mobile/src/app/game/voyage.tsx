@@ -140,7 +140,7 @@ export default function VoyageScreen() {
   const unguessed = unguessedOptimalPath as CountryFeature[]
   const stepsUsed = chain.length - 1
   const isPerfect = isGameOver && !gaveUp && revealedCount === 0 && stepsUsed === optimalLength
-  // A country given by "I give up on this one" counts as an error on the daily leaderboard.
+  // A country given by "Tell me the next one" counts as an error on the daily leaderboard.
   const errorsCount = wrongs.length + revealedCount
   const hintFeatures = unguessed.filter((feature) => (revealedISOs as Set<string | undefined>).has(feature.properties.ISO_A2))
   const stepsLabel = (count: number) => (count === 1 ? t('units.step_one') : t('units.step_other'))

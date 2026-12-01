@@ -47,7 +47,7 @@ export default function useVoyageVoyageState(mode = 'infinite') {
   const [score, setScore] = useState(null)
   const [hintsUsed, setHintsUsed] = useState([]) // 'next' | 'all' | 'initials'
   const [nextHintISO, setNextHintISO] = useState(null)
-  // Pays donnés par « langue au chat » (un point de moins chacun) et partie abandonnée (score 0).
+  // Pays donnés par « Dis-moi le suivant » (un point de moins chacun) et partie abandonnée (score 0).
   const [revealedCount, setRevealedCount] = useState(0)
   const [gaveUp, setGaveUp] = useState(false)
 
@@ -229,7 +229,7 @@ export default function useVoyageVoyageState(mode = 'infinite') {
     if (feature) addCountry(feature)
   }, [isGameOver, addCountry])
 
-  // « Je donne ma langue au chat » : ajoute à la route le prochain pays manquant, contre un point.
+  // « Dis-moi le suivant » : ajoute à la route le prochain pays manquant, contre un point.
   const revealNext = useCallback(() => {
     if (isGameOver) return
     const next = unguessedOptimalPathRef.current[0]
@@ -297,7 +297,7 @@ export default function useVoyageVoyageState(mode = 'infinite') {
   const wrongGuesses = guessHistory.filter(g => g.color === 'red').map(g => g.feature)
 
   // Pays qui manquent encore pour relier départ et arrivée, en suivant la route du joueur (et non le
-  // chemin optimal tiré au départ, qui peut passer ailleurs) : base des indices et de « langue au chat ».
+  // chemin optimal tiré au départ, qui peut passer ailleurs) : base des indices et de « Dis-moi le suivant ».
   const guessedISOs = new Set(validatedChain.map(f => f.properties.ISO_A2))
   const unguessedOptimalPath = startCountry && targetCountry
     ? findMissingCountries(

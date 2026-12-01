@@ -93,7 +93,7 @@ export function getEligibleCountries(borders) {
 /**
  * Calcule le score final.
  * score = max(1, optimalLength × 2 - stepsUsed - wrongGuesses × 0.5 - revealed)
- * (revealed : pays donnés par « langue au chat », un point chacun)
+ * (revealed : pays donnés par « Dis-moi le suivant », un point chacun)
  */
 export function computeScore(optimalLength, stepsUsed, wrongGuessCount, revealedCount = 0) {
   return Math.max(1, optimalLength * 2 - stepsUsed - wrongGuessCount * 0.5 - revealedCount)

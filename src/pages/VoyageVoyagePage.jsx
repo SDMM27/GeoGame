@@ -85,7 +85,7 @@ export default function VoyageVoyagePage() {
   ) ?? []
 
   const stepsUsed = validatedChain.length - 1
-  // Un pays donné par « langue au chat » compte comme une erreur au classement du jour.
+  // Un pays donné par « Dis-moi le suivant » compte comme une erreur au classement du jour.
   const errorsCount = wrongGuesses.length + revealedCount
 
   const handleInputChange = (e) => {

@@ -23,6 +23,7 @@ import {
   type CountryShape,
   type LatLngBounds,
 } from './geometry'
+import { frameCountries } from './frame'
 
 export type LeafletStyle = { fillColor?: string; fillOpacity?: number; color?: string; weight?: number }
 export type LatLng = { lat: number; lng: number }
@@ -46,7 +47,7 @@ export type WorldMapHandle = {
   flyTo: (center: [number, number] | LatLng, zoom?: number, options?: ViewOptions) => void
   // paddingTop/paddingBottom: pixels hidden by overlays (a search bar, a sheet); the bounds are framed in the part between
   fitBounds: (bounds: BoundsInput, options?: FitOptions) => void
-  fitCountries: (names: string[], options?: ViewOptions & { maxZoom?: number }) => void
+  fitCountries: (names: string[], options?: ViewOptions & { maxZoom?: number; trimHuge?: boolean }) => void
   getCenter: () => LatLng
   getZoom: () => number
   invalidateSize: () => void
@@ -439,21 +440,19 @@ export const WorldMap = forwardRef<WorldMapHandle, Props>(function WorldMap(
   )
 
   const fitCountries = useCallback(
-    (names: string[], options?: ViewOptions & { maxZoom?: number }) => {
+    (names: string[], options?: ViewOptions & { maxZoom?: number; trimHuge?: boolean }) => {
       const all = getCountryShapes()
-      let minX = Infinity
-      let minY = Infinity
-      let maxX = -Infinity
-      let maxY = -Infinity
-      names.forEach((name) => {
+      const features = names.flatMap((name) => {
         const shape = all.get(name)
-        if (!shape) return
-        minX = Math.min(minX, shape.x)
-        minY = Math.min(minY, shape.y)
-        maxX = Math.max(maxX, shape.x + shape.width)
-        maxY = Math.max(maxY, shape.y + shape.height)
+        return shape ? [shape.feature] : []
       })
-      if (!Number.isFinite(minX)) return
+      // In lat/lng, not the paths' bounds: those span the whole world for a country crossing the 180° meridian
+      const frame = frameCountries(features, { trimHuge: options?.trimHuge })
+      if (!frame) return
+      const minX = ((frame.west + 180) / 360) * WORLD_SIZE
+      const maxX = ((frame.east + 180) / 360) * WORLD_SIZE
+      const minY = project(frame.north, 0).y
+      const maxY = project(frame.south, 0).y
       const padding = 48
       let s = Math.min(
         (viewSize.current.width - padding * 2) / Math.max(1, maxX - minX),

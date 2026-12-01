@@ -8,6 +8,7 @@ import {
   bfsDistances,
   isPathComplete,
   findShortestPath,
+  findMissingCountries,
 } from '../utils/voyageVoyageUtils'
 import { checkAnswer } from '../utils/normalizeAnswer'
 import { getDailyKey } from '../utils/dailyKey'
@@ -46,6 +47,9 @@ export default function useVoyageVoyageState(mode = 'infinite') {
   const [score, setScore] = useState(null)
   const [hintsUsed, setHintsUsed] = useState([]) // 'next' | 'all' | 'initials'
   const [nextHintISO, setNextHintISO] = useState(null)
+  // Pays donnés par « Dis-moi le suivant » (un point de moins chacun) et partie abandonnée (score 0).
+  const [revealedCount, setRevealedCount] = useState(0)
+  const [gaveUp, setGaveUp] = useState(false)
 
   const distFromStartRef = useRef({})
   const distToTargetRef = useRef({})
@@ -92,7 +96,7 @@ export default function useVoyageVoyageState(mode = 'infinite') {
       const saved = localStorage.getItem(dailyKey(dateStr))
       if (saved) {
         try {
-          const { startISO, targetISO, ol, historyData, isOver, savedScore } = JSON.parse(saved)
+          const { startISO, targetISO, ol, historyData, isOver, savedScore, revealed = 0, abandoned = false } = JSON.parse(saved)
           if (!setupGame(startISO, targetISO, ol)) throw new Error()
 
           const history = historyData
@@ -105,6 +109,8 @@ export default function useVoyageVoyageState(mode = 'infinite') {
           setGuessHistory(history)
           setIsGameOver(isOver)
           setScore(savedScore)
+          setRevealedCount(revealed)
+          setGaveUp(abandoned)
           return
         } catch {
           // données corrompues → partie fraîche
@@ -126,6 +132,8 @@ export default function useVoyageVoyageState(mode = 'infinite') {
     setScore(null)
     setHintsUsed([])
     setNextHintISO(null)
+    setRevealedCount(0)
+    setGaveUp(false)
 
     if (mode === 'daily') {
       localStorage.setItem(dailyKey(dateStr), JSON.stringify({
@@ -150,6 +158,8 @@ export default function useVoyageVoyageState(mode = 'infinite') {
     setScore(null)
     setHintsUsed([])
     setNextHintISO(null)
+    setRevealedCount(0)
+    setGaveUp(false)
   }, [setupGame])
 
   // Sauvegarde de la progression en mode journalier
@@ -169,15 +179,12 @@ export default function useVoyageVoyageState(mode = 'infinite') {
       })),
       isOver: isGameOver,
       savedScore: score,
+      revealed: revealedCount,
+      abandoned: gaveUp,
     }))
-  }, [guessHistory, isGameOver, score, startCountry, targetCountry])
+  }, [guessHistory, isGameOver, score, startCountry, targetCountry, revealedCount, gaveUp])
 
-  const submitGuess = useCallback((input) => {
-    if (isGameOver || !input.trim()) return
-
-    const feature = findFeatureByInput(input)
-    if (!feature) return
-
+  const addCountry = useCallback((feature) => {
     const guessISO = feature.properties.ISO_A2
 
     setGuessHistory(prev => {
@@ -214,6 +221,29 @@ export default function useVoyageVoyageState(mode = 'infinite') {
 
       return [...validChain, ...reds]
     })
+  }, [])
+
+  const submitGuess = useCallback((input) => {
+    if (isGameOver || !input.trim()) return
+    const feature = findFeatureByInput(input)
+    if (feature) addCountry(feature)
+  }, [isGameOver, addCountry])
+
+  // « Dis-moi le suivant » : ajoute à la route le prochain pays manquant, contre un point.
+  const revealNext = useCallback(() => {
+    if (isGameOver) return
+    const next = unguessedOptimalPathRef.current[0]
+    if (!next) return
+    setRevealedCount(n => n + 1)
+    addCountry(next)
+  }, [isGameOver, addCountry])
+
+  // Abandon : la partie s'arrête sans score, le chemin optimal est montré.
+  const giveUp = useCallback(() => {
+    if (isGameOver) return
+    setGaveUp(true)
+    setScore(0)
+    setIsGameOver(true)
   }, [isGameOver])
 
   // Victoire : chemin connecté de départ à arrivée (la cible est ajoutée virtuellement)
@@ -239,10 +269,10 @@ export default function useVoyageVoyageState(mode = 'infinite') {
         })
       }
 
-      setScore(computeScore(optimalLength, stepsUsed, wrongCount))
+      setScore(computeScore(optimalLength, stepsUsed, wrongCount, revealedCount))
       setIsGameOver(true)
     }
-  }, [guessHistory, isGameOver, startCountry, targetCountry, optimalLength])
+  }, [guessHistory, isGameOver, startCountry, targetCountry, optimalLength, revealedCount])
 
   const useHint = useCallback((type) => {
     setHintsUsed(prev => prev.includes(type) ? prev : [...prev, type])
@@ -266,9 +296,17 @@ export default function useVoyageVoyageState(mode = 'infinite') {
   const validatedChain = chainHistory.map(g => g.feature)
   const wrongGuesses = guessHistory.filter(g => g.color === 'red').map(g => g.feature)
 
-  // Pays du chemin optimal pas encore devinés
+  // Pays qui manquent encore pour relier départ et arrivée, en suivant la route du joueur (et non le
+  // chemin optimal tiré au départ, qui peut passer ailleurs) : base des indices et de « Dis-moi le suivant ».
   const guessedISOs = new Set(validatedChain.map(f => f.properties.ISO_A2))
-  const unguessedOptimalPath = optimalPath.filter(f => !guessedISOs.has(f.properties.ISO_A2))
+  const unguessedOptimalPath = startCountry && targetCountry
+    ? findMissingCountries(
+        [...guessedISOs],
+        startCountry.properties.ISO_A2,
+        targetCountry.properties.ISO_A2,
+        countryBorders,
+      ).map(getFeatureByISO).filter(Boolean)
+    : []
   unguessedOptimalPathRef.current = unguessedOptimalPath
 
   // ISOs révélés comme outlines selon les indices utilisés
@@ -296,6 +334,10 @@ export default function useVoyageVoyageState(mode = 'infinite') {
     revealedISOs,
     showInitials: hintsUsed.includes('initials'),
     useHint,
+    revealedCount,
+    gaveUp,
+    revealNext,
+    giveUp,
     submitGuess,
     resetGame,
     dailyKey: mode === 'daily' ? serverDay : getDailyKey(),

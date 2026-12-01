@@ -331,7 +331,14 @@
     "legend_green": "Ruta más corta",
     "legend_yellow": "Desvío",
     "legend_red": "No conectado",
-    "legend_hint": "Pista"
+    "legend_hint": "Pista",
+    "reveal_next": "🐱 Dime el siguiente",
+    "reveal_next_title": "Añade el siguiente país a tu ruta (−1 punto)",
+    "give_up": "Rendirse",
+    "confirm_give_up": "¿Abandonar este viaje? Se mostrará la ruta y la partida valdrá 0 puntos.",
+    "gave_up": "Viaje abandonado",
+    "revealed_count_one": "{{count}} país revelado",
+    "revealed_count_other": "{{count}} países revelados"
   },
   "ranking": {
     "title": "Country Ranking",

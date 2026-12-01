@@ -331,7 +331,14 @@
     "legend_green": "Chemin le plus court",
     "legend_yellow": "Détour",
     "legend_red": "Non relié",
-    "legend_hint": "Indice"
+    "legend_hint": "Indice",
+    "reveal_next": "🐱 Dis-moi le suivant",
+    "reveal_next_title": "Ajoute le prochain pays à ta route (−1 point)",
+    "give_up": "Abandonner",
+    "confirm_give_up": "Abandonner ce voyage ? Le chemin sera révélé et la partie comptera 0 point.",
+    "gave_up": "Voyage abandonné",
+    "revealed_count_one": "{{count}} pays donné",
+    "revealed_count_other": "{{count}} pays donnés"
   },
   "ranking": {
     "title": "Country Ranking",

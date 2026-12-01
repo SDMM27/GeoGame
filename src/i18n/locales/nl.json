@@ -325,7 +325,13 @@
     "infinite_description": "Elk spel een nieuwe route, onbeperkt.",
     "confirm_new_path": "Dit pad opgeven en een nieuw genereren?",
     "perfect_path": "Perfect! Optimaal pad gevonden",
-    "arrived_in": "Aangekomen in"
+    "arrived_in": "Aangekomen in",
+    "legend_start": "Vertrek",
+    "legend_target": "Bestemming",
+    "legend_green": "Kortste route",
+    "legend_yellow": "Omweg",
+    "legend_red": "Niet verbonden",
+    "legend_hint": "Hint"
   },
   "ranking": {
     "title": "Landenranglijst",

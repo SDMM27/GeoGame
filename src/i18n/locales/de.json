@@ -325,7 +325,13 @@
     "infinite_description": "In jedem Spiel eine neue Route, ohne Limit.",
     "confirm_new_path": "Diese Route aufgeben und eine neue erzeugen?",
     "perfect_path": "Perfekt! Optimale Route gefunden",
-    "arrived_in": "Angekommen in"
+    "arrived_in": "Angekommen in",
+    "legend_start": "Start",
+    "legend_target": "Ziel",
+    "legend_green": "Kürzeste Route",
+    "legend_yellow": "Umweg",
+    "legend_red": "Nicht verbunden",
+    "legend_hint": "Hinweis"
   },
   "ranking": {
     "title": "Country Ranking",

@@ -7,7 +7,7 @@ import { Modal, View, type StyleProp, type ViewStyle } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { Touchable } from '@/components/ui'
+import { Text, Touchable } from '@/components/ui'
 import { makeStyles, radius, space, useColors, useTheme, type Palette } from '@/theme'
 import { allCountries, type CountryFeature } from './geometry'
 import { WorldMap, type LeafletStyle, type Overlay, type WorldMapHandle } from './WorldMap'
@@ -68,6 +68,32 @@ type VoyageMapProps = {
   onExpand?: () => void
 }
 
+const LEGEND: VoyageColor[] = ['start', 'target', 'green', 'yellow', 'red']
+
+/** What each color of the map means. The hint swatch only shows once a hint revealed countries. */
+export function VoyageLegend({ showHint, style }: { showHint: boolean; style?: StyleProp<ViewStyle> }) {
+  const { t } = useTranslation()
+  const styles = useStyles()
+  const voyage = useVoyageColors()
+  return (
+    <View style={[styles.legend, style]}>
+      {(showHint ? [...LEGEND, 'hint' as const] : LEGEND).map((color) => (
+        <View key={color} style={styles.legendItem}>
+          <View
+            style={[
+              styles.swatch,
+              color === 'hint'
+                ? { borderColor: voyage.hint, borderStyle: 'dashed' }
+                : { borderColor: voyage[color], backgroundColor: voyage[color] },
+            ]}
+          />
+          <Text variant="caption">{t(`voyage_voyage.legend_${color}`)}</Text>
+        </View>
+      ))}
+    </View>
+  )
+}
+
 // The small map of the screen: framed on the route, and a tap opens it full screen to zoom and pan in.
 // Pinching a map a third of the screen tall inside a scrolling page was cramped and fought the scroll.
 export function ExpandableVoyageMap(props: Omit<VoyageMapProps, 'interactive' | 'onExpand'>) {
@@ -79,10 +105,15 @@ export function ExpandableVoyageMap(props: Omit<VoyageMapProps, 'interactive' | 
   return (
     <>
       <VoyageMap {...props} interactive={false} onExpand={() => setOpen(true)} />
+      <VoyageLegend showHint={props.hints.length > 0} />
       <Modal visible={open} animationType="fade" statusBarTranslucent onRequestClose={() => setOpen(false)}>
         {/* A Modal is a separate root on Android: the map's gestures need their own handler root */}
         <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.ocean }}>
           <VoyageMap {...props} style={styles.fullScreen} interactive />
+          <VoyageLegend
+            showHint={props.hints.length > 0}
+            style={[styles.legendOverlay, { bottom: insets.bottom + space.md }]}
+          />
           <Touchable
             accessibilityRole="button"
             accessibilityLabel={t('mobile.a11y.close_map')}
@@ -185,6 +216,19 @@ const useStyles = makeStyles((colors) => ({
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.ocean,
+  },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: space.xs },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  swatch: { width: 12, height: 12, borderRadius: 3, borderWidth: 2 },
+  legendOverlay: {
+    position: 'absolute',
+    left: space.md,
+    right: space.md,
+    padding: space.sm,
+    borderRadius: radius.md,
+    backgroundColor: `${colors.surfaceHigh}E6`,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   fullScreen: { flex: 1, height: undefined, borderRadius: 0, borderWidth: 0 },
   expand: {

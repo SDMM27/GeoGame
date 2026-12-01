@@ -8,7 +8,12 @@ import {
   selectRandomPair,
   getDailyPair,
   findMissingCountries,
+  selectBalancedPair,
+  BALANCED_DAILY_SINCE,
 } from './voyageVoyageUtils'
+import { mulberry32 } from './prng'
+import { countryBorders } from '../data/countryBorders'
+import countries from '../data/countriesWithDifficulty_FR.json'
 
 // Minimal test graph
 const testBorders = {
@@ -194,5 +199,39 @@ describe('findMissingCountries', () => {
   it('renvoie [] quand la route est complète ou impossible', () => {
     expect(findMissingCountries(['S', 'X1', 'X2', 'X3'], 'S', 'T', twoRoutes)).toEqual([])
     expect(findMissingCountries(['A'], 'A', 'F', testBorders)).toEqual([])
+  })
+})
+
+describe('tirage équilibré par continent', () => {
+  const continentOf = Object.fromEntries(countries.features.map(f => [f.properties.ISO_A2, f.properties.continent]))
+  const days = n => Array.from({ length: n }, (_, k) =>
+    new Date(Date.UTC(2027, 0, 1) + k * 864e5).toISOString().slice(0, 10))
+
+  it('garde la route des jours précédant le changement', () => {
+    const day = '2026-12-01'
+    expect(day < BALANCED_DAILY_SINCE).toBe(true)
+    expect(getDailyPair(countryBorders, day, continentOf)).toEqual(getDailyPair(countryBorders, day))
+  })
+
+  it('reste déterministe pour une date donnée', () => {
+    expect(getDailyPair(countryBorders, '2027-03-14', continentOf))
+      .toEqual(getDailyPair(countryBorders, '2027-03-14', continentOf))
+  })
+
+  it('part des Amériques environ un jour sur quatre, avec des routes valides', () => {
+    const pairs = days(400).map(d => getDailyPair(countryBorders, d, continentOf))
+    const americas = pairs.filter(p => continentOf[p.startISO] === 'Amériques').length
+    expect(americas / pairs.length).toBeGreaterThan(0.18)
+    expect(americas / pairs.length).toBeLessThan(0.32)
+    for (const p of pairs) {
+      expect(p.optimalLength).toBeGreaterThanOrEqual(3)
+      expect(getOptimalLength(p.startISO, p.targetISO, countryBorders)).toBe(p.optimalLength)
+    }
+  })
+
+  it('garde des trajets entre continents au départ de l’Afrique-Eurasie', () => {
+    const rng = mulberry32(42)
+    const pairs = Array.from({ length: 300 }, () => selectBalancedPair(countryBorders, continentOf, 3, rng))
+    expect(pairs.some(p => continentOf[p.startISO] !== continentOf[p.targetISO])).toBe(true)
   })
 })

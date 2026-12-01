@@ -451,8 +451,9 @@ export const WorldMap = forwardRef<WorldMapHandle, Props>(function WorldMap(
       if (!frame) return
       const minX = ((frame.west + 180) / 360) * WORLD_SIZE
       const maxX = ((frame.east + 180) / 360) * WORLD_SIZE
-      const minY = project(frame.north, 0).y
-      const maxY = project(frame.south, 0).y
+      // Mercator sends ±90° to infinity (Antarctica): clamp to the map's edge
+      const minY = project(Math.min(frame.north, 85), 0).y
+      const maxY = project(Math.max(frame.south, -85), 0).y
       const padding = 48
       let s = Math.min(
         (viewSize.current.width - padding * 2) / Math.max(1, maxX - minX),

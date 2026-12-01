@@ -397,19 +397,21 @@ export function FlightGlobe({
     return finishFramePath(rings.value.routesAccent2)
   })
   // City lights on the night side (day/night skins): a soft glow and a bright core per city
-  const lightPath = (ring: PathRing, radius: number) => {
+  // The derived values read basis.value themselves: on the web, Reanimated only re-runs a derived value for the shared
+  // values its own worklet touches, not those of a helper it calls.
+  const lightPath = (ring: PathRing, view: number[], radius: number) => {
     'worklet'
     const path = framePath(ring)
     for (let i = 0; i < lights.length; i += 3) {
-      const v = rotate(basis.value, lights[i], lights[i + 1], lights[i + 2])
+      const v = rotate(view, lights[i], lights[i + 1], lights[i + 2])
       if (v[2] < 0.05) continue
       const [x, y] = toScreen(v[0], v[1], v[2], c, c, r)
       path.addCircle(x, y, radius)
     }
     return finishFramePath(ring)
   }
-  const lightGlowPath = useDerivedValue<SkPath>(() => (lights.length ? lightPath(rings.value.lightGlow, 4) : EMPTY_PATH))
-  const lightCorePath = useDerivedValue<SkPath>(() => (lights.length ? lightPath(rings.value.lightCore, 1.3) : EMPTY_PATH))
+  const lightGlowPath = useDerivedValue<SkPath>(() => (lights.length ? lightPath(rings.value.lightGlow, basis.value, 4) : EMPTY_PATH))
+  const lightCorePath = useDerivedValue<SkPath>(() => (lights.length ? lightPath(rings.value.lightCore, basis.value, 1.3) : EMPTY_PATH))
   // Routes: dashes that run along the arcs
   const dashPhase = useDerivedValue(() => (((-state.value.clock * 20) % 10) + 10) % 10)
 

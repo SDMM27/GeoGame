@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import countries from '../data/countriesWithDifficulty_FR.json'
 import { countryBorders } from '../data/countryBorders'
 import {
-  selectRandomPair,
+  selectBalancedPair,
   getDailyPair,
   computeScore,
   bfsDistances,
@@ -27,6 +27,10 @@ function findFeatureByInput(input) {
 function isNeighborOfChain(iso, chain, borders) {
   return chain.some(f => (borders[f.properties.ISO_A2] ?? []).includes(iso))
 }
+
+const continentOf = Object.fromEntries(
+  countries.features.map(f => [f.properties.ISO_A2, f.properties.continent]),
+)
 
 function dailyKey(dateStr) {
   return `vv_daily_${dateStr}`
@@ -110,8 +114,8 @@ export default function useVoyageVoyageState(mode = 'infinite') {
 
     const { startISO, targetISO, optimalLength: ol } =
       mode === 'daily'
-        ? getDailyPair(countryBorders, dateStr)
-        : selectRandomPair(countryBorders)
+        ? getDailyPair(countryBorders, dateStr, continentOf)
+        : selectBalancedPair(countryBorders, continentOf)
 
     if (!setupGame(startISO, targetISO, ol)) return
 
@@ -138,7 +142,7 @@ export default function useVoyageVoyageState(mode = 'infinite') {
   useEffect(() => { initGame() }, [initGame])
 
   const resetGame = useCallback(() => {
-    const { startISO, targetISO, optimalLength: ol } = selectRandomPair(countryBorders)
+    const { startISO, targetISO, optimalLength: ol } = selectBalancedPair(countryBorders, continentOf)
     if (!setupGame(startISO, targetISO, ol)) return
     const start = getFeatureByISO(startISO)
     setGuessHistory([{ feature: start, color: 'start' }])

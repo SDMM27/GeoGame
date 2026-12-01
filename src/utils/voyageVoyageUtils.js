@@ -119,6 +119,35 @@ export function selectRandomPair(borders, minPathLength = 3, rng = Math.random) 
   throw new Error('Impossible de trouver une paire valide après 2000 tentatives.')
 }
 
+// Continents de départ, tirés à poids égaux. L'Océanie n'a qu'une frontière terrestre (Papouasie–Indonésie).
+export const START_CONTINENTS = ['Afrique', 'Europe', 'Asie', 'Amériques']
+
+/**
+ * Tire une paire en équilibrant les continents : un continent de départ à poids égaux, un pays de départ
+ * dans ce continent, puis une arrivée parmi tous les pays atteignables par la terre (au moins minPathLength
+ * frontières). Sans cela, l'Afrique-Eurasie (136 pays reliés) écrasait les Amériques (26 pays).
+ * @param {Record<string, string>} continentOf - ISO A2 → continent
+ */
+export function selectBalancedPair(borders, continentOf, minPathLength = 3, rng = Math.random) {
+  const eligible = getEligibleCountries(borders)
+  const groups = START_CONTINENTS
+    .map(c => eligible.filter(iso => continentOf[iso] === c))
+    .filter(g => g.length > 0)
+  for (let attempt = 0; attempt < 200; attempt++) {
+    const group = groups[Math.floor(rng() * groups.length)]
+    const startISO = group[Math.floor(rng() * group.length)]
+    const dist = bfsDistances(startISO, borders)
+    const targets = Object.keys(dist).filter(iso => dist[iso] >= minPathLength).sort()
+    if (targets.length === 0) continue
+    const targetISO = targets[Math.floor(rng() * targets.length)]
+    return { startISO, targetISO, optimalLength: dist[targetISO] }
+  }
+  throw new Error('Impossible de trouver une paire valide après 200 tentatives.')
+}
+
+// Premier jour tiré avec selectBalancedPair : les jours d'avant gardent leur route.
+export const BALANCED_DAILY_SINCE = '2026-12-02'
+
 /**
  * Converts a date string (YYYY-MM-DD) to a numeric seed.
  */
@@ -130,8 +159,10 @@ function dateToSeed(dateString) {
  * Retourne la paire du jour (identique pour tous les joueurs).
  * @param {Record<string, string[]>} borders
  * @param {string} dateString - Format YYYY-MM-DD
+ * @param {Record<string, string> | null} continentOf - ISO A2 → continent ; tirage équilibré à partir de BALANCED_DAILY_SINCE
  */
-export function getDailyPair(borders, dateString) {
+export function getDailyPair(borders, dateString, continentOf = null) {
   const rng = mulberry32(dateToSeed(dateString))
+  if (continentOf && dateString >= BALANCED_DAILY_SINCE) return selectBalancedPair(borders, continentOf, 3, rng)
   return selectRandomPair(borders, 3, rng)
 }

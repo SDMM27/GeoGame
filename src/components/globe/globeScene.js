@@ -48,7 +48,7 @@ const readVar = (name, fallback) => getComputedStyle(document.documentElement).g
 // The day/night skins (globeSkins `sun`). Twilight bands of the terminator skin: [radius around the night point, fill]
 // — a warm golden hour, then the night darkening by steps (civil, nautical, astronomical twilight).
 const TWILIGHT = [[97, 'rgba(255,170,90,0.16)'], [90, 'rgba(3,6,18,0.28)'], [84, 'rgba(3,6,18,0.18)'], [78, 'rgba(3,6,18,0.14)'], [72, 'rgba(3,6,18,0.1)']]
-const SUNLIT_BUFFER = 220 // px: the per-pixel light of the sunlit skin is computed at most this wide, then scaled up
+const SUNLIT_BUFFER = 160 // px: the per-pixel light of the sunlit skin is computed at most this wide, then scaled up
 const RAD = Math.PI / 180
 
 // The sunlit skin's shadow, glint and terminator rim, pixel by pixel, into an n×n ImageData. `sun` is the unit
@@ -85,7 +85,8 @@ function paintSunlight(image, n, sun) {
  * @param events { onTarget(index), onFound(index, score) }: the DOM overlay (chip, score) follows them
  */
 export function createGlobeScene(land, events) {
-  const projection = geoOrthographic().clipAngle(90).precision(0.4)
+  // Adaptive resampling within 1 px: projecting the land is most of a frame's work, and finer steps don't show
+  const projection = geoOrthographic().clipAngle(90).precision(1)
   const graticule = geoGraticule10()
   const sphere = { type: 'Sphere' }
   let view = { lon: -10, lat: 25 } // the point at the center of the globe
@@ -190,11 +191,14 @@ export function createGlobeScene(land, events) {
     }
   }
 
+  let twilight = { key: '', bands: [] } // the twilight circles, rebuilt only when the sun has moved
   const drawTerminator = (ctx, path, sun) => {
     const night = antipode(sun)
+    const key = night.map((v) => v.toFixed(1)).join()
+    if (twilight.key !== key) twilight = { key, bands: TWILIGHT.map(([radius, fill]) => [geoCircle().center(night).radius(radius)(), fill]) }
     ctx.save(); ctx.beginPath(); path(sphere); ctx.clip()
-    for (const [radius, fill] of TWILIGHT) {
-      ctx.beginPath(); path(geoCircle().center(night).radius(radius)()); ctx.fillStyle = fill; ctx.fill()
+    for (const [band, fill] of twilight.bands) {
+      ctx.beginPath(); path(band); ctx.fillStyle = fill; ctx.fill()
     }
     ctx.restore()
     // The sun's glow where it stands overhead, when on this side

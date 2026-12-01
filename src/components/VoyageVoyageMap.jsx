@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css'
 import { useTranslation } from 'react-i18next'
 import { MAP_COLORS } from '../utils/mapColors'
 import { lightMapColor } from './map/mapTheme'
+import { frameCountries } from '../utils/mapFrame'
 
 function getFeatureBBox(feature) {
   const geom = feature?.geometry
@@ -93,26 +94,12 @@ function MapController({ guessHistory, targetCountry, hintFeatures }) {
     ].filter(Boolean)
     if (mainFeatures.length === 0) return
 
-    const bboxes = mainFeatures.map(getFeatureBBox).filter(Boolean)
-    if (bboxes.length === 0) return
-
-    // Pour les hints, utiliser uniquement le centroïde (±8°) pour éviter
-    // que des pays immenses (Russie, Canada…) dominent la vue
-    for (const f of (hintFeatures ?? [])) {
-      const bbox = getFeatureBBox(f)
-      if (!bbox) continue
-      const cLat = (bbox.minLat + bbox.maxLat) / 2
-      const cLng = (bbox.minLng + bbox.maxLng) / 2
-      bboxes.push({ minLat: cLat - 8, maxLat: cLat + 8, minLng: cLng - 8, maxLng: cLng + 8 })
-    }
-
-    const minLat = Math.min(...bboxes.map(b => b.minLat))
-    const maxLat = Math.max(...bboxes.map(b => b.maxLat))
-    const minLng = Math.min(...bboxes.map(b => b.minLng))
-    const maxLng = Math.max(...bboxes.map(b => b.maxLng))
+    // Handles the 180° meridian (Russia, Alaska, Fiji) and keeps a huge country from taking over the view
+    const frame = frameCountries(mainFeatures, hintFeatures ?? [])
+    if (!frame) return
 
     map.fitBounds(
-      [[minLat, minLng], [maxLat, maxLng]],
+      [[frame.south, frame.west], [frame.north, frame.east]],
       { padding: [30, 30], maxZoom: 8, animate: false }
     )
   }, [map, guessHistory, targetCountry]) // hintFeatures intentionally excluded — outlines shouldn't trigger rezoom

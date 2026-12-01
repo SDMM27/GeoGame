@@ -45,8 +45,7 @@ export default function GlobeSkinPicker({ choice, level, secret, signedIn, onPic
       {open && (
         <div className="globe-skins-popover" role="dialog" aria-labelledby={titleId}>
           <strong id={titleId}>{t('globe.skins_title')}</strong>
-          <p className="globe-skins-hint">{t('globe.skins_hint')}</p>
-          {!signedIn && <p className="globe-skins-hint">{t('globe.skins_signin')}</p>}
+          <p className="globe-skins-hint">{t(signedIn ? 'globe.skins_hint' : 'globe.skins_signin')}</p>
           <div className="globe-skins-options">
             {visibleSkins(progress).map((skin) => {
               const locked = !isSkinUnlocked(skin, progress)
@@ -60,7 +59,7 @@ export default function GlobeSkinPicker({ choice, level, secret, signedIn, onPic
                   onClick={() => { onPick(skin.id); setOpen(false) }}
                 >
                   <span className="globe-skins-swatch" style={swatchStyle(skin)} />
-                  <span>{t(`globe.skin.${skin.id}`)}</span>
+                  <span className="globe-skins-name">{t(`globe.skin.${skin.id}`)}</span>
                   {locked && <small>{t('globe.skins_locked', { level: skin.unlock.level })}</small>}
                 </button>
               )

@@ -42,7 +42,6 @@ DES JEUX À TON NIVEAU
 • Hardcore : place les pays sur une carte sans frontières.
 • Drapeau incomplet : reconnais un drapeau malgré une bande manquante.
 • Survie : enchaîne des manches de plusieurs jeux, chaque erreur te coûte une vie.
-• Quiz Géo : enchaîne les questions de géographie et d'histoire.
 • Mes erreurs : rejoue les pays qui te résistent jusqu'à les maîtriser.
 
 PROGRESSE CHAQUE JOUR
@@ -52,7 +51,7 @@ JOUE AVEC TES AMIS
 Crée une partie, partage le code et affrontez-vous en direct ou en différé. Ajoute tes amis, défie-les en duel et grimpe au classement Elo de la saison.
 
 CLASSEMENTS ET PASSEPORT
-Classements par jeu, par difficulté et par continent, scores du jour et Elo. Ton passeport garde ton historique, tes records et tes succès. Le compte est facultatif : tu peux jouer sans t'inscrire.
+Classements par jeu, par difficulté et par continent, scores du jour et Elo. Ton passeport garde ton historique, tes records et tes succès. Personnalise ton profil avec un cadre et une couleur de pseudo, visibles dans les classements. Le compte est facultatif : tu peux jouer sans t'inscrire.
 
 ATLAS
 Explore la carte du monde : touche un pays pour voir sa capitale, sa population, sa superficie, son PIB et ses voisins.
@@ -103,7 +102,6 @@ GAMES AT YOUR LEVEL
 • Hardcore: place countries on a map with no borders.
 • Missing Flag: recognise a flag even with a stripe missing.
 • Survival: chain rounds of several games, every mistake costs a life.
-• Geo Quiz: chain geography and history questions.
 • My mistakes: replay the countries that trip you up until you master them.
 
 PROGRESS EVERY DAY
@@ -113,7 +111,7 @@ PLAY WITH FRIENDS
 Create a game, share the code and face off live or on your own time. Add friends, challenge them to duels and climb the season's Elo ranking.
 
 LEADERBOARDS AND PASSPORT
-Leaderboards by game, difficulty and continent, daily scores and Elo. Your passport keeps your history, records and achievements. An account is optional: you can play without signing up.
+Leaderboards by game, difficulty and continent, daily scores and Elo. Your passport keeps your history, records and achievements. Customise your profile with a frame and a name colour, shown in the leaderboards. An account is optional: you can play without signing up.
 
 ATLAS
 Explore the world map: tap a country to see its capital, population, area, GDP and neighbours.
@@ -164,7 +162,6 @@ JUEGOS A TU NIVEL
 • Hardcore: coloca los países en un mapa sin fronteras.
 • Bandera incompleta: reconoce una bandera aunque le falte una franja.
 • Supervivencia: encadena rondas de varios juegos, cada error te cuesta una vida.
-• Quiz Geo: encadena preguntas de geografía e historia.
 • Mis errores: vuelve a jugar los países que se te resisten hasta dominarlos.
 
 PROGRESA CADA DÍA
@@ -174,7 +171,7 @@ JUEGA CON TUS AMIGOS
 Crea una partida, comparte el código y enfrentaos en directo o cuando queráis. Añade amigos, rétalos a duelos y sube en la clasificación Elo de la temporada.
 
 CLASIFICACIONES Y PASAPORTE
-Clasificaciones por juego, dificultad y continente, puntuaciones del día y Elo. Tu pasaporte guarda tu historial, tus récords y tus logros. La cuenta es opcional: puedes jugar sin registrarte.
+Clasificaciones por juego, dificultad y continente, puntuaciones del día y Elo. Tu pasaporte guarda tu historial, tus récords y tus logros. Personaliza tu perfil con un marco y un color de nombre, visibles en las clasificaciones. La cuenta es opcional: puedes jugar sin registrarte.
 
 ATLAS
 Explora el mapa del mundo: toca un país para ver su capital, población, superficie, PIB y países vecinos.
@@ -225,7 +222,6 @@ JOGOS NO SEU NÍVEL
 • Hardcore: coloque os países em um mapa sem fronteiras.
 • Bandeira incompleta: reconheça uma bandeira mesmo com uma faixa faltando.
 • Sobrevivência: encadeie rodadas de vários jogos, cada erro custa uma vida.
-• Quiz Geo: encadeie perguntas de geografia e história.
 • Os meus erros: jogue de novo os países que resistem a você até dominá-los.
 
 EVOLUA TODO DIA
@@ -235,7 +231,7 @@ JOGUE COM SEUS AMIGOS
 Crie uma partida, compartilhe o código e enfrentem-se ao vivo ou cada um no seu tempo. Adicione amigos, desafie-os para duelos e suba no ranking Elo da temporada.
 
 RANKINGS E PASSAPORTE
-Rankings por jogo, dificuldade e continente, pontuações do dia e Elo. Seu passaporte guarda seu histórico, seus recordes e suas conquistas. A conta é opcional: dá para jogar sem se cadastrar.
+Rankings por jogo, dificuldade e continente, pontuações do dia e Elo. Seu passaporte guarda seu histórico, seus recordes e suas conquistas. Personalize seu perfil com uma moldura e uma cor de nome, que aparecem nos rankings. A conta é opcional: dá para jogar sem se cadastrar.
 
 ATLAS
 Explore o mapa-múndi: toque em um país para ver a capital, a população, a área, o PIB e os vizinhos.
@@ -286,7 +282,6 @@ SPIELE FÜR DEIN NIVEAU
 • Hardcore: Setze Länder auf eine Karte ohne Grenzen.
 • Unvollständige Flagge: Erkenne eine Flagge, obwohl ein Streifen fehlt.
 • Survival: Spiele Runden aus mehreren Spielen am Stück, jeder Fehler kostet ein Leben.
-• Geo-Quiz: Beantworte Fragen zu Geografie und Geschichte am Stück.
 • Meine Fehler: Spiele die Länder, die dir Probleme machen, so lange erneut, bis du sie beherrschst.
 
 JEDEN TAG WEITERKOMMEN
@@ -296,7 +291,7 @@ SPIEL MIT FREUNDEN
 Erstelle ein Spiel, teile den Code und tretet live oder zeitversetzt gegeneinander an. Füge Freunde hinzu, fordere sie zu Duellen heraus und steige in der Elo-Rangliste der Saison auf.
 
 RANGLISTEN UND REISEPASS
-Ranglisten nach Spiel, Schwierigkeit und Kontinent, Tageswertungen und Elo. Dein Reisepass bewahrt deinen Verlauf, deine Rekorde und deine Erfolge auf. Ein Konto ist freiwillig: Du kannst ohne Anmeldung spielen.
+Ranglisten nach Spiel, Schwierigkeit und Kontinent, Tageswertungen und Elo. Dein Reisepass bewahrt deinen Verlauf, deine Rekorde und deine Erfolge auf. Gestalte dein Profil mit einem Rahmen und einer Namensfarbe, die in den Ranglisten erscheinen. Ein Konto ist freiwillig: Du kannst ohne Anmeldung spielen.
 
 ATLAS
 Erkunde die Weltkarte: Tippe auf ein Land, um Hauptstadt, Einwohner, Fläche, BIP und Nachbarländer zu sehen.
@@ -347,7 +342,6 @@ GIOCHI AL TUO LIVELLO
 • Hardcore: posiziona i paesi su una mappa senza confini.
 • Bandiera incompleta: riconosci una bandiera anche con una banda mancante.
 • Sopravvivenza: gioca round di più giochi di fila, ogni errore costa una vita.
-• Quiz Geo: concatena domande di geografia e di storia.
 • I miei errori: rigioca i paesi che ti resistono finché non li padroneggi.
 
 PROGREDISCI OGNI GIORNO
@@ -357,7 +351,7 @@ GIOCA CON GLI AMICI
 Crea una partita, condividi il codice e sfidatevi in diretta o quando volete. Aggiungi amici, sfidali a duello e scala la classifica Elo della stagione.
 
 CLASSIFICHE E PASSAPORTO
-Classifiche per gioco, difficoltà e continente, punteggi del giorno ed Elo. Il tuo passaporto conserva la tua cronologia, i tuoi record e i tuoi traguardi. L'account è facoltativo: puoi giocare senza registrarti.
+Classifiche per gioco, difficoltà e continente, punteggi del giorno ed Elo. Il tuo passaporto conserva la tua cronologia, i tuoi record e i tuoi traguardi. Personalizza il tuo profilo con una cornice e un colore del nome, visibili nelle classifiche. L'account è facoltativo: puoi giocare senza registrarti.
 
 ATLANTE
 Esplora la mappa del mondo: tocca un paese per vederne capitale, popolazione, superficie, PIL e paesi confinanti.
@@ -408,7 +402,6 @@ GeoGame превращает географию в короткие, краси�
 • Хардкор: ставьте страны на карту без границ.
 • Неполный флаг: узнайте флаг, даже если не хватает полосы.
 • Выживание: проходите раунды разных игр подряд, каждая ошибка стоит жизни.
-• Гео-викторина: отвечайте подряд на вопросы по географии и истории.
 • Мои ошибки: переигрывайте страны, которые вам не даются, пока не освоите их.
 
 РАЗВИВАЙТЕСЬ КАЖДЫЙ ДЕНЬ
@@ -418,7 +411,7 @@ GeoGame превращает географию в короткие, краси�
 Создайте игру, поделитесь кодом и соревнуйтесь в реальном времени или когда удобно. Добавляйте друзей, вызывайте их на дуэли и поднимайтесь в рейтинге Эло сезона.
 
 РЕЙТИНГИ И ПАСПОРТ
-Рейтинги по играм, сложности и континентам, результаты дня и рейтинг Эло. Паспорт хранит вашу историю, рекорды и достижения. Аккаунт не обязателен: играть можно без регистрации.
+Рейтинги по играм, сложности и континентам, результаты дня и рейтинг Эло. Паспорт хранит вашу историю, рекорды и достижения. Украсьте профиль рамкой и цветом ника: их видно в рейтингах. Аккаунт не обязателен: играть можно без регистрации.
 
 АТЛАС
 Исследуйте карту мира: нажмите на страну, чтобы увидеть её столицу, население, площадь, ВВП и соседей.
@@ -469,7 +462,6 @@ GeoGame перетворює географію на короткі, гарні 
 • Хардкор: став країни на карту без кордонів.
 • Неповний прапор: впізнай прапор, навіть якщо бракує смуги.
 • Виживання: проходь раунди різних ігор поспіль, кожна помилка коштує життя.
-• Гео-вікторина: відповідай поспіль на запитання з географії та історії.
 • Мої помилки: перегравай країни, які тобі не даються, доки не опануєш їх.
 
 РОБИ ПРОГРЕС ЩОДНЯ
@@ -479,7 +471,7 @@ GeoGame перетворює географію на короткі, гарні 
 Створи гру, поділися кодом і змагайтеся наживо або коли зручно. Додавай друзів, виклич їх на дуелі й піднімайся в рейтингу Ело сезону.
 
 РЕЙТИНГИ ТА ПАСПОРТ
-Рейтинги за іграми, складністю та континентами, результати дня й рейтинг Ело. Паспорт зберігає твою історію, рекорди та досягнення. Обліковий запис необов’язковий: грати можна без реєстрації.
+Рейтинги за іграми, складністю та континентами, результати дня й рейтинг Ело. Паспорт зберігає твою історію, рекорди та досягнення. Прикрась профіль рамкою та кольором ніка: їх видно в рейтингах. Обліковий запис необов’язковий: грати можна без реєстрації.
 
 АТЛАС
 Досліджуй карту світу: торкнись країни, щоб побачити її столицю, населення, площу, ВВП і сусідів.
@@ -530,7 +522,6 @@ SPELLEN OP JOUW NIVEAU
 • Hardcore: zet landen op een kaart zonder grenzen.
 • Ontbrekende vlag: herken een vlag ook als er een streep ontbreekt.
 • Survival: speel achter elkaar rondes uit verschillende spellen, elke fout kost een leven.
-• Geoquiz: beantwoord achter elkaar vragen over aardrijkskunde en geschiedenis.
 • Mijn fouten: speel de landen die je maar niet lukken opnieuw tot je ze beheerst.
 
 KOM ELKE DAG VERDER
@@ -540,7 +531,7 @@ SPEEL MET VRIENDEN
 Maak een spel, deel de code en strijd live of op een ander moment tegen elkaar. Voeg vrienden toe, daag ze uit voor duels en klim in de Elo-ranglijst van het seizoen.
 
 RANGLIJSTEN EN PASPOORT
-Ranglijsten per spel, moeilijkheid en continent, dagscores en Elo. Je paspoort bewaart je geschiedenis, je records en je prestaties. Een account is optioneel: je kunt spelen zonder in te loggen.
+Ranglijsten per spel, moeilijkheid en continent, dagscores en Elo. Je paspoort bewaart je geschiedenis, je records en je prestaties. Personaliseer je profiel met een kader en een naamkleur, zichtbaar in de ranglijsten. Een account is optioneel: je kunt spelen zonder in te loggen.
 
 ATLAS
 Verken de wereldkaart: tik op een land om de hoofdstad, inwoners, oppervlakte, bbp en buurlanden te zien.

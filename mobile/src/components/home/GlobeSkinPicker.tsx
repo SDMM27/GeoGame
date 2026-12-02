@@ -35,6 +35,9 @@ export function GlobeSkinPicker({
   const styles = useStyles()
   const colors = useColors()
   const [open, setOpen] = useState(false)
+  // Three even columns: the tile width comes from the measured row width (percentages + gap overflow on small phones)
+  const [gridWidth, setGridWidth] = useState(0)
+  const tileWidth = gridWidth ? Math.floor((gridWidth - 2 * space.sm) / 3) : undefined
   const accentEnabled = useAccentEnabled()
   const progress = { level, secret }
   // Test mode (non-production builds only): a long press on the button turns it on or off
@@ -56,9 +59,9 @@ export function GlobeSkinPicker({
         <Pressable style={styles.backdrop} onPress={() => setOpen(false)} accessibilityLabel={t('decorations.close')}>
           <Pressable style={styles.sheet} onPress={(event) => event.stopPropagation()}>
             <ScreenTitle size={20}>{t('globe.skins_title')}</ScreenTitle>
-            <Text variant="caption">{t('globe.skins_hint')}</Text>
-            {!uid && <Text variant="caption">{t('globe.skins_signin')}</Text>}
-            <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={styles.options}>
+            <Text variant="caption">{t(uid ? 'globe.skins_hint' : 'globe.skins_signin')}</Text>
+            <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={styles.options}
+              onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
               {(visibleSkins(progress) as Skin[]).map((skin) => {
                 const selected = choice === skin.id
                 const locked = !isSkinUnlocked(skin, progress)
@@ -70,11 +73,11 @@ export function GlobeSkinPicker({
                     accessibilityState={{ selected, disabled: locked }}
                     disabled={locked}
                     onPress={() => onChoose(skin.id)}
-                    style={[styles.option, selected && styles.optionSelected, locked && { opacity: 0.45 }]}>
+                    style={[styles.option, { width: tileWidth }, selected && styles.optionSelected, locked && { opacity: 0.45 }]}>
                     <View style={[styles.swatch, { backgroundColor: ocean }]}>
                       <View style={[styles.land, { backgroundColor: land }]} />
                     </View>
-                    <Text variant="caption" numberOfLines={1} color={selected ? colors.text : colors.textMuted}>
+                    <Text variant="caption" numberOfLines={2} style={styles.name} color={selected ? colors.text : colors.textMuted}>
                       {t(`globe.skin.${skin.id}`)}
                     </Text>
                     {locked && (
@@ -130,19 +133,27 @@ const useStyles = makeStyles((colors) => ({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  options: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    paddingTop: space.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  options: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingTop: space.xs },
   option: {
-    minWidth: 76,
+    minHeight: 92,
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: space.sm,
+    paddingHorizontal: space.xs,
     paddingVertical: space.sm,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.bg,
   },
+  name: { textAlign: 'center' },
   optionSelected: { borderColor: colors.accent, backgroundColor: `${colors.accent}1F` },
   swatch: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   land: { position: 'absolute', left: 14, top: 8, width: 14, height: 14, borderRadius: 7 },

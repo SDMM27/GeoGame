@@ -155,7 +155,7 @@ export const uk: MobileStrings = {
     errors_label: 'Помилки',
     leave: 'Вийти',
   },
-  update: { title: 'Доступна нова версія', message: 'Перезапусти, щоб встановити її', restart: 'Перезапустити', later: 'Пізніше', apk_title: 'Нова версія застосунку', apk_message: 'Встанови її, щоб і далі отримувати оновлення', apk_install: 'Встановити' },
+  update: { title: 'Доступна нова версія', message: 'Перезапусти, щоб встановити її', restart: 'Перезапустити', later: 'Пізніше', play_title: 'GeoGame тепер у Google Play', play_message: 'Видали цю версію та встанови застосунок із Google Play: прогрес облікового запису збережеться', play_open: 'Google Play' },
   nudge: {
     title: 'Кинь виклик другові',
     hint: 'Він отримає сповіщення, щоб обіграти тебе.',

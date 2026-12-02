@@ -1162,8 +1162,8 @@
     "subtitle": "На весь екран із іконкою на екрані «Додому». Встановлюй через Safari.",
     "open": "Відкрити",
     "close": "Закрити",
-    "subtitle_android": "Завантаж APK і дозволь встановлення, коли Android запитає.",
-    "download": "Завантажити"
+    "subtitle_android": "Доступно в Google Play.",
+    "download": "Встановити"
   },
   "report": {
     "button": "Поскаржитися на {{name}}",

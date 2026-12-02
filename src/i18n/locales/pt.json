@@ -1134,8 +1134,8 @@
     "subtitle": "Em tela cheia, com um ícone na sua tela inicial. Instale pelo Safari.",
     "open": "Abrir",
     "close": "Fechar",
-    "subtitle_android": "Baixe o APK e permita a instalação quando o Android pedir.",
-    "download": "Baixar"
+    "subtitle_android": "Disponível no Google Play.",
+    "download": "Instalar"
   },
   "report": {
     "button": "Denunciar {{name}}",

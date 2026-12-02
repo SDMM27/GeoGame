@@ -1162,8 +1162,8 @@
     "subtitle": "На весь экран с иконкой на экране «Домой». Устанавливай через Safari.",
     "open": "Открыть",
     "close": "Закрыть",
-    "subtitle_android": "Скачай APK и разреши установку, когда Android спросит.",
-    "download": "Скачать"
+    "subtitle_android": "Доступно в Google Play.",
+    "download": "Установить"
   },
   "report": {
     "button": "Пожаловаться на {{name}}",

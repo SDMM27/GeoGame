@@ -1134,8 +1134,8 @@
     "subtitle": "Full screen with an icon on your home screen. Install it from Safari.",
     "open": "Open",
     "close": "Close",
-    "subtitle_android": "Download the APK, then allow the install when Android asks.",
-    "download": "Download"
+    "subtitle_android": "Available on Google Play.",
+    "download": "Install"
   },
   "report": {
     "button": "Report {{name}}",

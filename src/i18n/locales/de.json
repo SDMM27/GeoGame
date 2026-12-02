@@ -1134,8 +1134,8 @@
     "subtitle": "Im Vollbild, mit einem Symbol auf deinem Startbildschirm. Installation über Safari.",
     "open": "Öffnen",
     "close": "Schließen",
-    "subtitle_android": "Lade die APK herunter und erlaube die Installation, wenn Android fragt.",
-    "download": "Herunterladen"
+    "subtitle_android": "Jetzt bei Google Play.",
+    "download": "Installieren"
   },
   "report": {
     "button": "{{name}} melden",

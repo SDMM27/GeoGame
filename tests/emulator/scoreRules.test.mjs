@@ -479,6 +479,29 @@ describe('daily answers', () => {
     await assertFails(as('alice').doc(answersPath(today, 'alice')).delete())
   })
 
+  it('takes the answers once in an account entry written without them, as the repair racing the game does', async () => {
+    const mine = await saveScoreOf(as('alice'), { dailyKey: today, guesses: undefined })
+    const db = as('alice')
+    // the repair finds the score (without answers) first, then the game writes its answers on top
+    await assertSucceeds(db.doc(answersPath(today, 'alice')).set({ scoreId: mine, uid: 'alice' }))
+    await assertSucceeds(db.doc(answersPath(today, 'alice')).set(answers(mine)))
+    expect((await db.doc(answersPath(today, 'alice')).get()).data().guesses).toEqual(['A', 'B', 'C', 'D'])
+    // then they never change, and a late repair can't empty them
+    await assertFails(db.doc(answersPath(today, 'alice')).set(answers(mine, { guesses: ['Z'] })))
+    await assertFails(db.doc(answersPath(today, 'alice')).set({ scoreId: mine, uid: 'alice' }))
+  })
+
+  it('refuses to fill an empty entry with another score, for another account, or for a visitor', async () => {
+    const mine = await saveScoreOf(as('alice'), { dailyKey: today, guesses: undefined })
+    const other = await saveScoreOf(as('alice'), { dailyKey: today, gameType: 'COUNTRY_CLUE', guesses: undefined })
+    await as('alice').doc(answersPath(today, 'alice')).set({ scoreId: mine, uid: 'alice' })
+    await assertFails(as('alice').doc(answersPath(today, 'alice')).set(answers(other)))
+    await assertFails(as('bob').doc(answersPath(today, 'alice')).set(answers(mine, { uid: 'bob' })))
+    const visitor = await saveScoreOf(anonymous(), { dailyKey: today, name: 'Zoe', uid: undefined, guesses: undefined })
+    await anonymous().doc(answersPath(today, `v_${visitor}`)).set({ scoreId: visitor })
+    await assertFails(anonymous().doc(answersPath(today, `v_${visitor}`)).set({ scoreId: visitor, guesses: ['A'] }))
+  })
+
   it("hides today's from a visitor, and from an account that has not played", async () => {
     await seed(today, 'bob', { scoreId: 's', uid: 'bob', guesses: ['A'] })
     await assertFails(anonymous().doc(answersPath(today, 'bob')).get())

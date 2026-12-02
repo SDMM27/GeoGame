@@ -882,7 +882,7 @@ service cloud.firestore {
     // Answers of a daily score (what the player tried: guesses, or playerOrder of Country Ranking), kept apart from the
     // public daily_scores so that today's leaderboard doesn't give them away: daily_answers/{dailyKey}/{gameType}/{entryId}
     //  - entryId: the account's uid, or 'v_' + the score's id for a visitor.
-    //  - { scoreId, uid?, guesses?, playerOrder? }, written right after the score, never changed.
+    //  - { scoreId, uid?, guesses?, playerOrder? }, written right after the score, never changed once it holds answers.
     // Readable (get and list) once the day is over, or by a signed-in player who finished that daily: who saved their own
     // entry, or failed it (failedDaily). Having played is final either way: a score is never replaced, and a failed
     // daily refuses any score after it. Paris days end before the UTC day after dailyKey does.
@@ -915,6 +915,13 @@ service cloud.firestore {
         || (isPlayer() && exists(/databases/$(database)/documents/daily_answers/$(dailyKey)/$(gameType)/$(request.auth.uid)))
         || failedDaily(gameType, dailyKey);
       allow create: if validAnswers(request.resource.data);
+      // An account's entry written without answers, by the repair of fetchDailyAnswers (src/utils/dailyAnswers.js) racing
+      // the end of the game (the score it finds no longer holds them), takes the answers the game then writes, once.
+      allow update: if isPlayer()
+        && validAnswers(request.resource.data)
+        && request.resource.data.scoreId == resource.data.scoreId
+        && resource.data.get('guesses', null) == null
+        && resource.data.get('playerOrder', null) == null;
     }
 
     // ---------- Multiplayer ----------

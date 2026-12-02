@@ -20,6 +20,8 @@ import { BorderRound, PlacementRound, QuizRound, TypedRound, roundAnswer } from 
 import Spectator from './Spectator'
 import EndStamp from '../../components/EndStamp'
 import { othersStillIn, spectatorRows } from '../../utils/survivalSync'
+import { useMistakesAddedSince } from '../../hooks/useMistakesAddedSince'
+import MistakesNudge from '../../components/MistakesNudge'
 import 'react-toastify/dist/ReactToastify.css'
 import './Survival.css'
 
@@ -69,6 +71,7 @@ export default function SurvivalGame({
     deadlineRound: shared.round,
   })
   const { round, roundIndex, totalRounds, score, errors, outcome, timedOut, isOver, isWon, elapsedMs, timeLeftMs, submitText, giveUp, next, goTo, win } = survival
+  const mistakesAdded = useMistakesAddedSince(GAME_TYPES.SURVIVAL, isOver, !room)
   const modesKey = survivalModesKey(modes)
   // Only the preset ramps are ranked
   const rampName = matchSurvivalRamp(ramp)
@@ -236,6 +239,7 @@ export default function SurvivalGame({
                 ) : (
                   <p className="survival-muted">{t('survival.ramp_custom_hint')}</p>
                 )}
+                <MistakesNudge mode={GAME_TYPES.SURVIVAL} count={mistakesAdded} />
                 <div className="game-over-actions">
                   <button className="hud-btn hud-btn--restart" onClick={onRestart}>{t('buttons.restart')}</button>
                   <button className="hud-btn hud-btn--home" onClick={onHome}>{t('buttons.home')}</button>

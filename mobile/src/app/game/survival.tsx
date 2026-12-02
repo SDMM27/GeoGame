@@ -10,6 +10,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions }
 import Animated, { FadeInDown } from 'react-native-reanimated'
 
 import useMultiplayerRoom from '@shared/hooks/useMultiplayerRoom'
+import { useMistakesAddedSince } from '@shared/hooks/useMistakesAddedSince'
 import useSurvivalState from '@shared/hooks/useSurvivalState'
 import useSurvivalSync from '@shared/hooks/useSurvivalSync'
 import { formatTime } from '@shared/utils/formatTime'
@@ -33,6 +34,7 @@ import { SURVIVAL_LATE_MS, othersStillIn, spectatorRows } from '@shared/utils/su
 
 import { announce } from '@/a11y'
 import { GameHud } from '@/components/game/GameHud'
+import { MistakesNudge } from '@/components/game/MistakesNudge'
 import { ResultsSheet } from '@/components/game/ResultsSheet'
 import { type EscaleState } from '@/components/flight'
 import {
@@ -210,6 +212,7 @@ function SurvivalRun({ modes, lives, timer, ramp, seed, snapshot = null, snapKey
     deadlineRound: shared.round,
   })
   const { round, roundIndex, totalRounds, score, errors, outcome, timedOut, isOver, isWon, elapsedMs, timeLeftMs, next, goTo } = state
+  const mistakesAdded = useMistakesAddedSince(GAME_TYPES.SURVIVAL, isOver, !play) as number
 
   // Live room: everyone moves on together
   useEffect(() => {
@@ -435,6 +438,7 @@ function SurvivalRun({ modes, lives, timer, ramp, seed, snapshot = null, snapKey
             />
           )}
           {play && <Standings code={play.room.id} gameIndex={play.room.gameIndex} />}
+          {!play && <MistakesNudge mode={GAME_TYPES.SURVIVAL} count={mistakesAdded} />}
           {!play && !rampName && (
             <Text variant="caption" style={{ textAlign: 'center' }}>
               {t('survival.ramp_custom_hint')}

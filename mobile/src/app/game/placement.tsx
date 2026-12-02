@@ -11,12 +11,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import useAscensionState from '@shared/hooks/useAscensionState'
 import useGameState from '@shared/hooks/useGameState'
+import { useMistakesAddedSince } from '@shared/hooks/useMistakesAddedSince'
 import { GAME_TYPES } from '@shared/utils/gameTypes'
 import { getCapitalName, getCountryName } from '@shared/utils/getCountryName'
 
 import { announce } from '@/a11y'
 import { setupGameRecord } from '@/account/history'
 import { GameHud } from '@/components/game/GameHud'
+import { MistakesNudge } from '@/components/game/MistakesNudge'
 import { ResultsSheet } from '@/components/game/ResultsSheet'
 import { WorldMap, type WorldMapHandle } from '@/components/map/WorldMap'
 import { allCountries } from '@/components/map/geometry'
@@ -93,6 +95,8 @@ function PlacementGame({
     totalPhaseCount,
     phaseStats,
   } = state
+
+  const mistakesAdded = useMistakesAddedSince(gameType, isGameOver, !play) as number
 
   useEffect(() => {
     if (mapRef.current) attachMap(state, mapRef.current)
@@ -285,6 +289,7 @@ function PlacementGame({
           onHome={play?.exit ?? (() => navigate('/'))}
           homeLabel={play ? t('mobile.multi.back_to_room') : undefined}>
           {play && <Standings code={play.room.id} gameIndex={play.room.gameIndex} />}
+          <MistakesNudge mode={gameType} count={mistakesAdded} />
         </ResultsSheet>
       )}
     </View>

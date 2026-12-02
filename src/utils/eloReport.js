@@ -2,6 +2,8 @@
 // Shared by the website and the app. Best effort like gameHistory.js: a failure never breaks the game and is
 // not retried; signed-out players are ignored (callPush resolves null).
 // pushApi (Firebase Auth) is loaded on the first call, so that importing a game hook stays free of Firebase.
+import { recordAnswer } from './mistakes'
+
 let pushApi = null
 const post = async (body) => {
   pushApi ??= import('./pushApi')
@@ -39,8 +41,10 @@ export function flushElo() {
 }
 
 // `country` is properties.ADMIN, `errors` the wrong answers on it before it was found or passed.
+// Also feeds the mistakes notebook (mistakes.js), kept on the device.
 export function reportEloAnswer(mode, country, { found, errors }) {
   if (!mode || !country) return
+  recordAnswer(mode, country, { found, errors })
   const queue = queues.get(mode) ?? []
   queue.push({ country, found: Boolean(found), errors: Math.max(0, Math.floor(errors ?? 0)) })
   queues.set(mode, queue)

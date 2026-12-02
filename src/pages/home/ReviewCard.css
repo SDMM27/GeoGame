@@ -1,0 +1,23 @@
+.review-home-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--sd-radius-card);
+  background: var(--sd-surface);
+  border: 1px solid var(--sd-line);
+}
+.review-home-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.review-home-text small { color: var(--sd-muted); font-size: 0.8rem; line-height: 1.35; }
+.review-home-btn {
+  flex: none;
+  padding: 8px 16px;
+  border-radius: var(--sd-radius-md);
+  border: 1px solid var(--gg-accent-line);
+  background: transparent;
+  color: var(--sd-accent-strong);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.review-home-btn:hover { background: var(--gg-tint); }

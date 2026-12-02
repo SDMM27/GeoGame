@@ -1,6 +1,6 @@
 // The Play section as a « carnet de vol »: the hero (split-flap motto, countdown to the next dailies, the interactive
-// globe), the daily challenges as boarding passes, the missions and league as a passport, the games as a departures
-// board, the Atlas.
+// globe), the daily challenges as boarding passes, the games as a departures board (with the Atlas and Ascension),
+// then the missions and league as a passport. On a wide screen the passport sits beside the boarding passes.
 import React, { lazy, Suspense, useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -127,60 +127,59 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section className="home-section" aria-labelledby="home-daily">
-          <div className="flight-section-head">
-            <h2 id="home-daily">{t("home.passes_title")}</h2>
-            <p className="gg-mono">{t("home.passes_note", { count: DAILY_GAMES.length })}</p>
-          </div>
-          <div className="boarding-passes">
-            {DAILY_GAMES.map((game, i) => (
-              <BoardingPass
-                key={game.id}
-                game={game}
-                index={i}
-                status={dailyStatus && (dailyStatus[game.id.toUpperCase()] ?? "todo")}
-              />
-            ))}
-          </div>
-        </section>
-
-        <section className="passport" aria-labelledby="home-passport">
-          <div className="passport-head">
-            <div className="passport-intro">
-              <h2 id="home-passport">{t("home.passport_title")}</h2>
-              <p>{t("home.passport_intro")}</p>
+        <div className="home-flight-grid">
+          <section className="home-section home-daily" aria-labelledby="home-daily">
+            <div className="flight-section-head">
+              <h2 id="home-daily">{t("home.passes_title")}</h2>
+              <p className="gg-mono">{t("home.passes_note", { count: DAILY_GAMES.length })}</p>
             </div>
-            <PassportStamps missions={account ? missions : null} />
-          </div>
-          <div className="passport-cards">
-            <MissionsCard missions={missions} />
-            <LeagueCard />
-          </div>
-        </section>
+            <div className="boarding-passes">
+              {DAILY_GAMES.map((game, i) => (
+                <BoardingPass
+                  key={game.id}
+                  game={game}
+                  index={i}
+                  status={dailyStatus && (dailyStatus[game.id.toUpperCase()] ?? "todo")}
+                />
+              ))}
+            </div>
+          </section>
 
-        <section className="home-section" aria-labelledby="home-ascension">
-          <button
-            type="button"
-            className="ascension-featured"
-            onClick={() => { setConfigInitialMode("ascension"); setConfigGameId("PLACEMENT"); }}
-          >
-            <span className="ascension-featured-icon" aria-hidden="true">🏔️</span>
-            <span className="ascension-featured-copy">
-              <span className="gg-mono ascension-featured-kicker">{t("home.special_flight")}</span>
-              <strong id="home-ascension">{t("modes.ascension")}</strong>
-              <span>{t("games.placement.description")}</span>
-            </span>
-            <span className="ascension-featured-cta">{t("buttons.play")} →</span>
-          </button>
-        </section>
+          <section className="home-section home-games" aria-labelledby="home-games">
+            <div className="flight-section-head">
+              <h2 id="home-games">{t("home.board_title")}</h2>
+              <p className="gg-mono">{t("home.games_subtitle")}</p>
+            </div>
+            <DeparturesBoard rows={boardRows} labelledBy="home-games" />
+            <button
+              type="button"
+              className="ascension-featured"
+              onClick={() => { setConfigInitialMode("ascension"); setConfigGameId("PLACEMENT"); }}
+            >
+              <span className="ascension-featured-icon" aria-hidden="true">🏔️</span>
+              <span className="ascension-featured-copy">
+                <span className="gg-mono ascension-featured-kicker">{t("home.special_flight")}</span>
+                <strong>{t("modes.ascension")}</strong>
+                <span>{t("games.placement.description")}</span>
+              </span>
+              <span className="ascension-featured-cta">{t("buttons.play")} →</span>
+            </button>
+          </section>
 
-        <section className="home-section" aria-labelledby="home-games">
-          <div className="flight-section-head">
-            <h2 id="home-games">{t("home.board_title")}</h2>
-            <p className="gg-mono">{t("home.games_subtitle")}</p>
-          </div>
-          <DeparturesBoard rows={boardRows} labelledBy="home-games" />
-        </section>
+          <section className="passport" aria-labelledby="home-passport">
+            <div className="passport-head">
+              <div className="passport-intro">
+                <h2 id="home-passport">{t("home.passport_title")}</h2>
+                <p>{t("home.passport_intro")}</p>
+              </div>
+              <PassportStamps missions={account ? missions : null} />
+            </div>
+            <div className="passport-cards">
+              <MissionsCard missions={missions} />
+              <LeagueCard />
+            </div>
+          </section>
+        </div>
       </main>
       <LegalLinks />
       <LeagueVictoryOverlay />

@@ -89,7 +89,7 @@ export function skyPalette(altitude) {
 // The « sky » palette for the player at `date`.
 export const skyPaletteAt = (date, timeZone) => skyPalette(sunAltitude(playerPlace(date, timeZone), subsolarPoint(date)))
 
-// Big cities that light up at night on the « terminator » and « sunlit » skins.
+// Big cities that light up at night on the « sunlit » skin.
 export const CITY_LIGHTS = [
   [139.7, 35.7], [-43.2, -22.9], [31.2, 30], [151.2, -33.9], [-74, 40.7], [36.8, -1.3], [2.35, 48.86], [-0.1, 51.5],
   [37.6, 55.8], [77.2, 28.6], [72.9, 19.1], [121.5, 31.2], [116.4, 39.9], [126.98, 37.57], [103.8, 1.35], [106.8, -6.2],

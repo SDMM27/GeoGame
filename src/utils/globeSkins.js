@@ -67,24 +67,6 @@ export const GLOBE_SKINS = [
     swatch: ['#8DC6EA', '#FFFFFF'],
   },
   {
-    // `sun`: the day/night skins (sunlight.js). `terminator`: the real day/night line with twilight bands and city
-    // lights; `sky`: the whole palette follows the sun's height where the player is (the palette here is noon's);
-    // `sunlit`: the sphere lit by the sun like a planet, with a glint on the ocean.
-    id: 'terminator',
-    sun: 'terminator',
-    fixedPalette: true,
-    accent: {
-      dark: { accent: '#FFC861', strong: '#FFD27A', ink: '#2A1C02' },
-      light: { accent: '#9A5B00', strong: '#7E4A00', ink: '#FFFFFF' },
-    },
-    unlock: atLevel(10),
-    palette: {
-      ocean: '#1B2A4D', oceanDeep: '#0E1630', land: '#9AA9CC', landEdge: 'rgba(11,16,32,0.5)',
-      graticule: 'rgba(154,169,204,0.18)', reticle: '#EAF0FF', reticleHalo: '#0E1630',
-    },
-    swatch: ['#0E1630', '#FFC861'],
-  },
-  {
     id: 'volcano',
     accent: {
       dark: { accent: '#FF9F1C', strong: '#FFB650', ink: '#2A1400' },
@@ -139,6 +121,9 @@ export const GLOBE_SKINS = [
     swatch: ['#0B1D3A', '#B57BFF'],
   },
   {
+    // `sun`: the day/night skins (sunlight.js). `sky`: the whole palette follows the sun's height where the player is
+    // (the palette here is noon's); `sunlit`: the sphere lit by the sun like a planet, with a glint on the ocean and the
+    // city lights on the night side.
     id: 'sunlit',
     sun: 'sunlit',
     fixedPalette: true,
@@ -146,7 +131,7 @@ export const GLOBE_SKINS = [
       dark: { accent: '#6FB4FF', strong: '#9BCBFF', ink: '#04203F' },
       light: { accent: '#1F63B5', strong: '#174F92', ink: '#FFFFFF' },
     },
-    unlock: atLevel(25),
+    unlock: atLevel(10),
     palette: {
       ocean: '#1F5FA8', oceanDeep: '#0B2F63', land: '#6FA86A', landEdge: 'rgba(20,50,25,0.45)',
       graticule: 'rgba(255,255,255,0.06)', reticle: '#FFFFFF', reticleHalo: '#04122B',
@@ -183,7 +168,9 @@ export const GLOBE_SKINS = [
 ]
 
 const SKINS_BY_ID = Object.fromEntries(GLOBE_SKINS.map((skin) => [skin.id, skin]))
-export const globeSkin = (id) => SKINS_BY_ID[id] ?? SKINS_BY_ID.classic
+// Removed skins and the one that replaces them, so a player who wore it keeps a close look.
+const REPLACED = { terminator: 'sunlit' }
+export const globeSkin = (id) => SKINS_BY_ID[REPLACED[id] ?? id] ?? SKINS_BY_ID.classic
 
 // `progress`: { level, secret } (secret: the easter egg was found on this device).
 export function isSkinUnlocked(skin, progress = {}) {

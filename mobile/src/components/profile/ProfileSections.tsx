@@ -23,6 +23,7 @@ import { Button, Segmented, Text, Touchable } from '@/components/ui'
 import { getAvatarFlag } from '@/historicalFlags'
 import { getGameByType } from '@/games'
 import GameEmblem from '@/components/GameEmblem'
+import { ModalBackdrop } from '@/components/ModalBackdrop'
 import { darkColors, fonts, makeStyles, radius, space, useColors, useTheme } from '@/theme'
 import { RING_WIDTH_DOUBLE, ringBorder } from './decorationStyle'
 
@@ -661,8 +662,8 @@ function GameDetailModal({ game, visible, onClose }: { game: HistoryGame; visibl
   const rows = describeDetails(game, t, i18n.language) as { key: string; label: string; value: string; failed?: boolean }[]
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t('profile.details.close')}>
-        <Pressable style={styles.sheet} onPress={(event) => event.stopPropagation()}>
+      <ModalBackdrop style={styles.backdrop} onClose={onClose} label={t('profile.details.close')}>
+        <View style={styles.sheet}>
           <View style={styles.sheetHeader}>
             <View style={[styles.gameIcon, { backgroundColor: `${gameColors[meta.id]}1F` }]}>
               <MaterialCommunityIcons name={meta.icon} size={20} color={gameColors[meta.id]} />
@@ -676,7 +677,7 @@ function GameDetailModal({ game, visible, onClose }: { game: HistoryGame; visibl
               </Text>
             </View>
           </View>
-          <ScrollView style={{ flexGrow: 0 }}>
+          <ScrollView style={{ flexGrow: 0, flexShrink: 1 }}>
             {rows.map((row) => (
               <View key={row.key} style={styles.detailRow}>
                 <Text variant="caption">{row.label}</Text>
@@ -696,8 +697,8 @@ function GameDetailModal({ game, visible, onClose }: { game: HistoryGame; visibl
             />
           )}
           <Button label={t('profile.details.close')} variant="secondary" onPress={onClose} />
-        </Pressable>
-      </Pressable>
+        </View>
+      </ModalBackdrop>
     </Modal>
   )
 }

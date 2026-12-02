@@ -15,7 +15,7 @@ export type GlobeSkin = {
   palette: GlobePalette | null
   fixedPalette?: boolean
   /** The day/night skins: their light follows the sun (@shared/utils/sunlight) */
-  sun?: 'terminator' | 'sky' | 'sunlit'
+  sun?: 'sky' | 'sunlit'
   swatch: [string, string] | null
   accent?: SkinAccents
 }

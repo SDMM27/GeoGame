@@ -23,11 +23,12 @@ not deploy `firestore.rules` nor `firestore.indexes.json`. The shipper deploys t
   the tmpdir option the Firestore emulator fails with "Unable to establish loopback connection"):
 
   ```bash
-  J=$(ls -d "/c/Program Files/Eclipse Adoptium/"*/bin | head -1); JAVA_TOOL_OPTIONS='-Djdk.net.unixdomain.tmpdir=C:\Users\Administrateur\jtmp' PATH="$J:$PATH" npm run deploy:rules
+  J=$(ls -d "/c/Program Files/Eclipse Adoptium/"*-2[1-9]*/bin | sort -V | tail -1); mkdir -p ~/jtmp; JAVA_TOOL_OPTIONS="-Djdk.net.unixdomain.tmpdir=$(cygpath -w ~/jtmp)" PATH="$J:$PATH" npm run deploy:rules
   ```
 
   Use `npm run deploy:indexes` for indexes only, `npm run deploy:firestore` for both. These scripts run `npm test` and
-  the emulator rules tests before deploying, and stop if they fail. On another machine, adapt the JDK path; if
+  the emulator rules tests before deploying, and stop if they fail. firebase-tools needs Java 21 or later (the JDK 17 also installed on
+  this PC is too old). On another machine, adapt the JDK path; if
   `firebase` is not logged in, stop and ask the user to run `npx firebase login`.
 - **Port 8080 busy** (Docker Desktop): copy `firebase.json` to `firebase.tmp-emulator.json` with the Firestore port
   set to 8085, run the tests with

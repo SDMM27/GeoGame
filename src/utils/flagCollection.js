@@ -9,7 +9,7 @@
 //   pieces (the rarer, the more); the flags are drawn at random among those not unlocked yet, the rarer ones less often.
 // - Pace: a week pays 2 × 1 + 2 × 2 + 3 for the weekly missions + 2 for the weekly bonus = 11 fragments, up to 3 a day
 //   (21 a week) for the dailies and 2 for a 7-day streak, plus about 1 per level gained: at most about 34 a week
-//   besides the levels. The 239 flags cost 911 pieces in all (33 common × 2, 73 uncommon × 3, 86 rare × 4, 47 legendary × 6).
+//   besides the levels. The 238 flags cost 907 pieces in all (33 common × 2, 73 uncommon × 3, 85 rare × 4, 47 legendary × 6).
 // - users/{uid}.flags, written by the server only: { unlocked: [iso, in the order they were unlocked],
 //   current: iso being rebuilt | null, pieces: 0..piecesFor(rarity of current) - 1 pieces of `current` }.
 //

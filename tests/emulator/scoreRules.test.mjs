@@ -88,7 +88,7 @@ describe('computed limits', () => {
     const row = (game, mode) => solo.rows.find((r) => r.game === game && r.mode === mode)
     // 29 easy countries at 3 points each, and every difficulty together for Hardcore
     expect(row('PLACEMENT', 'Facile').max).toBe(87)
-    expect(row('PLACEMENT', 'Hardcore').max).toBe(1554)
+    expect(row('PLACEMENT', 'Hardcore').max).toBe(1547)
     expect(ascension.rows.map((r) => r.max)).toEqual([62, 139, 123, 215])
   })
 })

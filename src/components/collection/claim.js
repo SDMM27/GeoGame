@@ -8,17 +8,21 @@ const RARITY_OF = new Map(FLAG_POOL.map((flag) => [flag.iso, flag.rarity]))
 export const rarityOf = (iso) => RARITY_OF.get(iso) ?? 'common'
 export const rarityColor = (rarity) => RARITY_COLORS[rarity]
 
-// Why a claim paid fragments beyond the missions and levels, one line per reward of the dailies and the streak:
-// "Tous les défis du jour : +1 fragment".
-export const rewardLines = (t, claim) =>
-  (claim.rewards ?? [])
+// Why a claim paid fragments, one line per source: "Tous les défis du jour : +1 fragment". The dailies and the streak
+// come from claim.rewards, the missions and the levels from claim.sources (absent from an older server), the perfect
+// scores from claim.records.
+export function rewardLines(t, claim) {
+  const line = (reason, count) => t('missions.reward_line', { reason, reward: t('missions.fragments', { count }) })
+  const lines = (claim.rewards ?? [])
     .filter((reward) => reward.fragments > 0)
-    .map((reward) =>
-      t('missions.reward_line', {
-        reason: t(`missions.reward_${reward.kind}`, { days: reward.streak }),
-        reward: t('missions.fragments', { count: reward.fragments }),
-      })
-    )
+    .map((reward) => line(t(`missions.reward_${reward.kind}`, { days: reward.streak }), reward.fragments))
+  const { missions = 0, levels = 0 } = claim.sources ?? {}
+  if (missions > 0) lines.push(line(t('missions.reward_missions'), missions))
+  if (levels > 0) lines.push(line(t('missions.reward_level', { level: claim.level }), levels))
+  const perfect = (claim.records ?? []).reduce((sum, reward) => sum + (reward.kind === 'perfect' ? reward.fragments ?? 0 : 0), 0)
+  if (perfect > 0) lines.push(line(t('missions.reward_perfect'), perfect))
+  return lines
+}
 
 // The flags of the account after the claim (patched in the cache before the listeners run), or null when unknown.
 // claim.demoFlags is dev only (see __emitXpClaimed): it stands in for the cached account.

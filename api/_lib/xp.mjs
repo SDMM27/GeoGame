@@ -50,7 +50,7 @@ const toGame = (snapshot) => {
 
 /** Pays what the player's recent games and records earn: { xp, gained, levelUp, flags, fragments, rewards, records,
  *  unlockedFlags, historicalFlags, unlockedHistoricalFlags, classicFragments, historicalFragments, seals, scrolls,
- *  unlockedScrolls }: `records` details the record rewards (grantRecords); the fragments (missions, levels, dailies, streak) go to the selected flag collection and the seals
+ *  unlockedScrolls, sources }: `sources` splits the fragments of the missions and of the levels ({ missions, levels }); `records` details the record rewards (grantRecords); the fragments (missions, levels, dailies, streak) go to the selected flag collection and the seals
  *  (weekly bonus, levels) to the scroll collection in the same transaction as the XP; `rewards` details the fragments of
  *  the dailies and the streak (grantXp); `unlockedScrolls` includes the starter scroll when it was just granted. */
 export async function claimXp({ db, uid, now = Date.now(), Timestamp }) {
@@ -84,7 +84,7 @@ export async function claimXp({ db, uid, now = Date.now(), Timestamp }) {
     }
     const records = grantRecords(readRecords(user.data(), day), bests, day)
     const grant = grantXp({ ...before, total: before.total + records.gained }, games, now)
-    const { seals, rewards, levelUp, state } = grant
+    const { seals, rewards, sources, levelUp, state } = grant
     const gained = records.gained + grant.gained
     const fragments = records.fragments + grant.fragments
     const weeklyChoice = !before.weekMissions.includes(BONUS_ID) && state.weekMissions.includes(BONUS_ID)
@@ -99,7 +99,7 @@ export async function claimXp({ db, uid, now = Date.now(), Timestamp }) {
     if (paid.changed) changes.scrolls = paid.state
     if (Object.keys(changes).length > 0) transaction.update(userRef, changes)
     return reply(200, {
-      xp: state, gained, levelUp, fragments, rewards, records: records.rewards,
+      xp: state, gained, levelUp, fragments, rewards, sources, records: records.rewards,
       ...collection, seals, scrolls: paid.state, unlockedScrolls: paid.unlocked,
     })
   })

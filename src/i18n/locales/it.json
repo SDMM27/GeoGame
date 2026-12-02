@@ -1609,7 +1609,10 @@
     "reward_dailies_all": "Tutte le sfide del giorno",
     "reward_dailies_won_3": "3 sfide del giorno vinte",
     "reward_dailies_won_all": "Tutte le sfide del giorno vinte",
-    "reward_streak": "Serie di {{days}} giorni"
+    "reward_streak": "Serie di {{days}} giorni",
+    "reward_missions": "Missioni",
+    "reward_level": "Livello {{level}} raggiunto",
+    "reward_perfect": "Punteggio perfetto"
   },
   "records": {
     "reward_record": "Nuovo record · {{game}} {{mode}}: +{{xp}} XP",
@@ -1632,8 +1635,8 @@
     "progress": "{{count}} / {{total}} bandiere",
     "current": "Bandiera in corso",
     "pieces": "{{count}} / {{total}} frammenti",
-    "hint": "Le missioni della settimana e ogni livello raggiunto danno frammenti; una bandiera ne richiede da 2 (comune) a 6 (leggendaria).",
-    "empty": "Completa missioni per ottenere i tuoi primi frammenti di bandiera.",
+    "hint": "Ottieni frammenti con le sfide del giorno, la tua serie di giorni, le missioni, ogni livello, i punteggi perfetti e la lega della settimana. Una bandiera ne richiede da 2 (comune) a 6 (leggendaria).",
+    "empty": "Gioca le sfide del giorno e completa missioni per ottenere i tuoi primi frammenti di bandiera.",
     "complete": "Collezione completata!",
     "unlocked": "Bandiere sbloccate",
     "show_all": "Mostra tutto",

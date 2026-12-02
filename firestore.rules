@@ -13,6 +13,18 @@ service cloud.firestore {
       return request.auth != null && !request.auth.uid.matches('^username-credential:.*$');
     }
 
+    // The signed-in player finished that daily without solving it: their history holds it with solved == false
+    // (users/{uid}/games/daily_{gameType}_{dailyKey}, written at the end of every daily, see src/utils/gameHistory.js).
+    // Only the dailies that save no score when failed: the others (Country Ranking, Daily Challenge, Country of the Day)
+    // save one even at 0, which unlocks the answers already. Such a game saves no score, yet the day is played: it
+    // unlocks that day's answers, and no score can follow it.
+    function failedDaily(gameType, dailyKey) {
+      let game = /databases/$(database)/documents/users/$(request.auth.uid)/games/$('daily_' + gameType + '_' + dailyKey);
+      return isPlayer()
+        && gameType in ['BORDER_GUESS', 'COUNTRY_CLUE', 'QUIZ', 'VOYAGE_VOYAGE']
+        && exists(game) && get(game).data.get('solved', null) == false;
+    }
+
     function isNumber(value) {
       return value is int || value is float;
     }
@@ -257,7 +269,9 @@ service cloud.firestore {
 
         allow read: if true;
         allow create: if isPlayer() && request.auth.uid == uid && validGame(request.resource.data);
-        allow delete: if isPlayer() && request.auth.uid == uid;
+        // A failed daily stays: it is what unlocks that day's answers and refuses a score after them (failedDaily).
+        allow delete: if isPlayer() && request.auth.uid == uid
+          && !(gameId.matches('^daily_.*') && resource.data.get('solved', null) == false);
       }
 
       // This account's devices for push notifications (mobile/src/notifications/push.ts), read by api/invite-push.
@@ -858,17 +872,20 @@ service cloud.firestore {
       }
 
       // A daily is played once: its saved score is never replaced, so replaying it on another device
-      // (with the answer known) can't improve it.
+      // (with the answer known) can't improve it, and an account that failed it can't save one afterwards.
       allow read: if true;
-      allow create: if validDaily(request.resource.data);
+      allow create: if validDaily(request.resource.data)
+        && (request.resource.data.get('uid', null) == null
+            || !failedDaily(request.resource.data.gameType, request.resource.data.dailyKey));
     }
 
     // Answers of a daily score (what the player tried: guesses, or playerOrder of Country Ranking), kept apart from the
     // public daily_scores so that today's leaderboard doesn't give them away: daily_answers/{dailyKey}/{gameType}/{entryId}
     //  - entryId: the account's uid, or 'v_' + the score's id for a visitor.
     //  - { scoreId, uid?, guesses?, playerOrder? }, written right after the score, never changed.
-    // Readable (get and list) once the day is over, or by a signed-in player who saved their own entry that day: a daily
-    // score is never replaced, so having played is final. Paris days end before the UTC day after dailyKey does.
+    // Readable (get and list) once the day is over, or by a signed-in player who finished that daily: who saved their own
+    // entry, or failed it (failedDaily). Having played is final either way: a score is never replaced, and a failed
+    // daily refuses any score after it. Paris days end before the UTC day after dailyKey does.
     match /daily_answers/{dailyKey}/{gameType}/{entryId} {
       function dayOver() {
         return dailyKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
@@ -895,7 +912,8 @@ service cloud.firestore {
       }
 
       allow read: if dayOver()
-        || (isPlayer() && exists(/databases/$(database)/documents/daily_answers/$(dailyKey)/$(gameType)/$(request.auth.uid)));
+        || (isPlayer() && exists(/databases/$(database)/documents/daily_answers/$(dailyKey)/$(gameType)/$(request.auth.uid)))
+        || failedDaily(gameType, dailyKey);
       allow create: if validAnswers(request.resource.data);
     }
 

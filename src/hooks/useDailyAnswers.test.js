@@ -8,6 +8,13 @@ vi.mock('../utils/dailyAnswers', async (importOriginal) => ({
   fetchDailyAnswers: (...args) => fetchDailyAnswers(...args),
   hasPlayedDaily: (...args) => hasPlayedDaily(...args),
 }))
+const recordedListeners = new Set()
+vi.mock('../utils/gameHistory', () => ({
+  onDailyRecorded: (listener) => {
+    recordedListeners.add(listener)
+    return () => recordedListeners.delete(listener)
+  },
+}))
 vi.mock('firebase/firestore', () => ({}))
 vi.mock('../Firebase', () => ({ firestore: {} }))
 
@@ -43,6 +50,25 @@ describe('useDailyAnswers', () => {
     const { result } = renderHook(() => useDailyAnswers(options()))
     await waitFor(() => expect(fetchDailyAnswers).toHaveBeenCalled())
     expect(result.current.locked).toBe(true)
+  })
+
+  it('reads the answers again once a failed game of that day is in the history, and not for another game', async () => {
+    fetchDailyAnswers.mockResolvedValue(null)
+    const { result } = renderHook(() => useDailyAnswers(options()))
+    await waitFor(() => expect(fetchDailyAnswers).toHaveBeenCalledTimes(1))
+    expect(result.current.locked).toBe(true)
+
+    const answers = new Map([['s1', { guesses: ['A'] }]])
+    fetchDailyAnswers.mockResolvedValue(answers)
+    const record = (overrides) => recordedListeners.forEach((listener) => listener({ gameType: 'BORDER_GUESS', dailyKey: TODAY, solved: false, ...overrides }))
+    record({ gameType: 'QUIZ' })
+    record({ dailyKey: '2026-11-17' })
+    record({ solved: true })
+    expect(fetchDailyAnswers).toHaveBeenCalledTimes(1)
+    record({})
+    await waitFor(() => expect(result.current.locked).toBe(false))
+    expect(fetchDailyAnswers).toHaveBeenCalledTimes(2)
+    expect(result.current.answers).toBe(answers)
   })
 
   it('opens a past day without waiting for the answers', async () => {

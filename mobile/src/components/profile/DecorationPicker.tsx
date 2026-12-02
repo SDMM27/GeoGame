@@ -4,7 +4,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native'
+import { Modal, ScrollView, TextInput, View } from 'react-native'
 
 import { useDecoration } from '@shared/hooks/useDecoration'
 import { useXp } from '@shared/hooks/useXp'
@@ -16,6 +16,7 @@ import { readHistoricalFlags } from '@shared/utils/historicalFlagCollection'
 import { fetchPublicData, onPublicDataPatched } from '@shared/utils/publicProfile'
 
 import { Kicker, ScreenTitle } from '@/components/flight'
+import { ModalBackdrop } from '@/components/ModalBackdrop'
 import { Button, Text, Touchable } from '@/components/ui'
 import { useTestMode } from '@/testMode'
 import { makeStyles, radius, space, useColors } from '@/theme'
@@ -126,11 +127,11 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
         icon={<MaterialCommunityIcons name="palette-outline" size={20} color={colors.text} />}
       />
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)} accessibilityLabel={t('decorations.close')}>
-          <Pressable style={styles.sheet} onPress={(event) => event.stopPropagation()}>
+        <ModalBackdrop style={styles.backdrop} onClose={() => setOpen(false)} label={t('decorations.close')}>
+          <View style={styles.sheet}>
             <ScreenTitle size={20}>{t('decorations.title')}</ScreenTitle>
             <Text variant="caption">{t('decorations.hint')}</Text>
-            <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: space.lg }}>
+            <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: space.lg }}>
               <View style={styles.preview} accessibilityLabel={t('decorations.preview')}>
                 <Avatar username={username} size={56} decoration={current} />
                 <Text variant="title" numberOfLines={1} color={nameColor ?? undefined} style={{ flexShrink: 1 }}>
@@ -263,8 +264,8 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
               </Text>
             )}
             <Button label={t('decorations.close')} variant="secondary" onPress={() => setOpen(false)} />
-          </Pressable>
-        </Pressable>
+          </View>
+        </ModalBackdrop>
       </Modal>
     </>
   )

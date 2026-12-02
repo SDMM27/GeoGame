@@ -10,6 +10,7 @@ import { isSkinUnlocked, saveAccentEnabled, visibleSkins } from '@shared/utils/g
 
 import { useAccentEnabled, type GlobeSkin } from '@/hooks/useActiveGlobeSkin'
 import { ScreenTitle } from '@/components/flight'
+import { ModalBackdrop } from '@/components/ModalBackdrop'
 import { Button, Text, Touchable } from '@/components/ui'
 import { isTestMode, setTestMode, testModeAvailable } from '@/testMode'
 import { makeStyles, radius, space, useColors } from '@/theme'
@@ -56,11 +57,11 @@ export function GlobeSkinPicker({
         <MaterialCommunityIcons name="palette" size={20} color={colors.text} />
       </Pressable>
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)} accessibilityLabel={t('decorations.close')}>
-          <Pressable style={styles.sheet} onPress={(event) => event.stopPropagation()}>
+        <ModalBackdrop style={styles.backdrop} onClose={() => setOpen(false)} label={t('decorations.close')}>
+          <View style={styles.sheet}>
             <ScreenTitle size={20}>{t('globe.skins_title')}</ScreenTitle>
             <Text variant="caption">{t(uid ? 'globe.skins_hint' : 'globe.skins_signin')}</Text>
-            <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={styles.options}
+            <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={styles.options}
               onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
               {(visibleSkins(progress) as Skin[]).map((skin) => {
                 const selected = choice === skin.id
@@ -100,8 +101,8 @@ export function GlobeSkinPicker({
               />
             </View>
             <Button label={t('decorations.close')} variant="secondary" onPress={() => setOpen(false)} />
-          </Pressable>
-        </Pressable>
+          </View>
+        </ModalBackdrop>
       </Modal>
     </>
   )

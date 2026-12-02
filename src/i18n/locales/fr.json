@@ -1134,8 +1134,8 @@
     "subtitle": "Plein écran avec une icône sur ton écran d’accueil. À installer depuis Safari.",
     "open": "Ouvrir",
     "close": "Fermer",
-    "subtitle_android": "Télécharge l’APK, puis autorise l’installation quand Android te le demande.",
-    "download": "Télécharger"
+    "subtitle_android": "Disponible sur Google Play.",
+    "download": "Installer"
   },
   "report": {
     "button": "Signaler {{name}}",

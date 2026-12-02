@@ -1134,8 +1134,8 @@
     "subtitle": "Beeldvullend, met een pictogram op je startscherm. Installeer hem vanuit Safari.",
     "open": "Openen",
     "close": "Sluiten",
-    "subtitle_android": "Download de APK en sta de installatie toe wanneer Android erom vraagt.",
-    "download": "Downloaden"
+    "subtitle_android": "Nu verkrijgbaar op Google Play.",
+    "download": "Installeren"
   },
   "report": {
     "button": "{{name}} melden",

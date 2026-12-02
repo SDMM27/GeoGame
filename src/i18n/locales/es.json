@@ -1134,8 +1134,8 @@
     "subtitle": "A pantalla completa, con un icono en tu pantalla de inicio. Se instala desde Safari.",
     "open": "Abrir",
     "close": "Cerrar",
-    "subtitle_android": "Descarga el APK y permite la instalación cuando Android lo pida.",
-    "download": "Descargar"
+    "subtitle_android": "Disponible en Google Play.",
+    "download": "Instalar"
   },
   "report": {
     "button": "Denunciar a {{name}}",

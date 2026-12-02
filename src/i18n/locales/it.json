@@ -1134,8 +1134,8 @@
     "subtitle": "A schermo intero, con un'icona nella schermata Home. Si installa da Safari.",
     "open": "Apri",
     "close": "Chiudi",
-    "subtitle_android": "Scarica l'APK e consenti l'installazione quando Android lo chiede.",
-    "download": "Scarica"
+    "subtitle_android": "Disponibile su Google Play.",
+    "download": "Installa"
   },
   "report": {
     "button": "Segnala {{name}}",

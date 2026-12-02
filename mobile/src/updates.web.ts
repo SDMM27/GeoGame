@@ -76,6 +76,4 @@ export function useLaunchUpdate(): boolean {
 }
 
 /** APKs only (Android). */
-export function useNewerApk(): boolean {
-  return false
-}
+export const isApkBuild = false

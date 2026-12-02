@@ -155,7 +155,7 @@ export const it: MobileStrings = {
     errors_label: 'Errori',
     leave: 'Esci',
   },
-  update: { title: 'Nuova versione disponibile', message: 'Riavvia per installarla', restart: 'Riavvia', later: 'Più tardi', apk_title: 'Nuova versione dell’app', apk_message: 'Installala per continuare a ricevere aggiornamenti', apk_install: 'Installa' },
+  update: { title: 'Nuova versione disponibile', message: 'Riavvia per installarla', restart: 'Riavvia', later: 'Più tardi', play_title: 'GeoGame è su Google Play', play_message: 'Disinstalla questa versione e installa quella del Play Store: i progressi del tuo account restano salvati', play_open: 'Google Play' },
   nudge: {
     title: 'Sfida un amico',
     hint: 'Riceve una notifica per venire a batterti.',

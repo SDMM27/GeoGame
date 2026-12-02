@@ -1835,5 +1835,31 @@
   },
   "route_fallback": {
     "boarding": "Embarque em curso"
+  },
+  "mistakes": {
+    "title": "Os meus erros",
+    "device": "Guardado neste dispositivo",
+    "hint": "Acerta 2 vezes à primeira para os tirar",
+    "total_one": "{{count}} país para rever",
+    "total_other": "{{count}} países para rever",
+    "mode_count": "{{count}} para rever",
+    "misses_one": "{{count}} erro",
+    "misses_other": "{{count}} erros",
+    "mastery": "{{cleared}}/{{total}} acertados à primeira",
+    "replay_one": "Repetir os meus erros · {{count}} país",
+    "replay_other": "Repetir os meus erros · {{count}} países",
+    "soon": "Repetir este modo chega em breve.",
+    "empty_all": "Nada para rever por agora. Os teus erros a solo aparecerão aqui.",
+    "empty_mode": "Já não há erros neste modo, parabéns!",
+    "done": "Revisão concluída!",
+    "back": "Voltar aos meus erros",
+    "modes": "Modos",
+    "added_one": "{{count}} país adicionado ao teu caderno de erros",
+    "added_other": "{{count}} países adicionados ao teu caderno de erros",
+    "review": "Rever os meus erros",
+    "notebook": "Ver o meu caderno",
+    "top_mode": "{{count}} em {{mode}}",
+    "revise": "Rever",
+    "open": "Ver os meus erros"
   }
 }

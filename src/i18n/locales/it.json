@@ -1835,5 +1835,31 @@
   },
   "route_fallback": {
     "boarding": "Imbarco in corso"
+  },
+  "mistakes": {
+    "title": "I miei errori",
+    "device": "Salvato su questo dispositivo",
+    "hint": "Trovali 2 volte al primo colpo per toglierli",
+    "total_one": "{{count}} paese da ripassare",
+    "total_other": "{{count}} paesi da ripassare",
+    "mode_count": "{{count}} da ripassare",
+    "misses_one": "{{count}} errore",
+    "misses_other": "{{count}} errori",
+    "mastery": "{{cleared}}/{{total}} trovati al primo colpo",
+    "replay_one": "Rigioca i miei errori · {{count}} paese",
+    "replay_other": "Rigioca i miei errori · {{count}} paesi",
+    "soon": "Rigiocare questa modalità arriverà presto.",
+    "empty_all": "Niente da ripassare per ora. I tuoi errori in solitaria appariranno qui.",
+    "empty_mode": "Nessun errore rimasto in questa modalità, bravo!",
+    "done": "Ripasso completato!",
+    "back": "Torna ai miei errori",
+    "modes": "Modalità",
+    "added_one": "{{count}} paese aggiunto al tuo quaderno degli errori",
+    "added_other": "{{count}} paesi aggiunti al tuo quaderno degli errori",
+    "review": "Rivedi i miei errori",
+    "notebook": "Vedi il mio quaderno",
+    "top_mode": "di cui {{count}} in {{mode}}",
+    "revise": "Ripassa",
+    "open": "Vedi i miei errori"
   }
 }

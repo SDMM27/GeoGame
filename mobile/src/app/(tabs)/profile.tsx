@@ -37,6 +37,7 @@ import { reauthenticateWithGoogle, signInWithGoogle } from '@/account/google'
 import { API_ORIGIN, legalUrl } from '@/links'
 import { DecorationPicker } from '@/components/profile/DecorationPicker'
 import { FlagCollection } from '@/components/profile/FlagCollection'
+import { MistakesLink } from '@/components/profile/MistakesLink'
 import { ScrollCollection } from '@/components/profile/ScrollCollection'
 import { Kicker, ScreenTitle } from '@/components/flight'
 import { LevelBar } from '@/components/profile/LevelBar'
@@ -879,6 +880,7 @@ function Profile({ account, focused }: { account: Account; focused: boolean }) {
           <>
             <FlagCollection uid={account.uid} own />
             <ScrollCollection uid={account.uid} own />
+            <MistakesLink />
           </>
         }
         friendsCount={friendships.loading ? undefined : friendships.friends.length}
@@ -934,7 +936,12 @@ export default function ProfileScreen() {
         ) : (
           <Animated.View key={!account ? 'form' : account.needsUsername ? 'choose' : 'profile'} entering={FadeIn.duration(200)}>
             {/* Tabs remain mounted when hidden. Drop passwords and recovery codes on blur. */}
-            {!account ? (focused && <AuthForm />) : account.needsUsername ? <ChooseUsername /> : <Profile account={account} focused={focused} />}
+            {!account ? (focused && (
+              <>
+                <AuthForm />
+                <MistakesLink hideWhenEmpty />
+              </>
+            )) : account.needsUsername ? <ChooseUsername /> : <Profile account={account} focused={focused} />}
           </Animated.View>
         )}
         {!loading && <ThemeCard />}

@@ -1,0 +1,108 @@
+/* "Mes erreurs": the notebook of missed countries, with the design tokens of the site */
+.mistakes-main { display: flex; flex-direction: column; gap: 1rem; }
+.mistakes-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.mistakes-header .account-title { margin: 0; text-align: left; }
+.mistakes-device {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--sd-line);
+  color: var(--sd-muted);
+}
+
+.mistakes-hero {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--sd-radius-md);
+  border: 1px solid var(--gg-tint-strong);
+  background: var(--gg-tint);
+}
+.mistakes-hero p { margin: 0.2rem 0 0; }
+.mistakes-ring {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 5px solid var(--sd-accent);
+  font-size: 1.3rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--sd-accent-strong);
+}
+
+.mistakes-modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.5rem; }
+.mistakes-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--sd-radius-md);
+  border: 1px solid var(--sd-line);
+  background: var(--sd-surface);
+  color: var(--sd-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.mistakes-mode strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.mistakes-mode span { font-size: 0.78rem; color: var(--sd-muted); }
+.mistakes-mode[aria-pressed="true"] { border-color: var(--sd-accent); background: var(--gg-tint); }
+
+.mistakes-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.6rem; }
+.mistakes-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.7rem;
+  border-radius: var(--sd-radius-md);
+  border: 1px solid var(--sd-line);
+  border-bottom: 3px solid var(--mistakes-tone, var(--sd-accent));
+  background: var(--sd-surface);
+}
+.mistakes-card--accent { --mistakes-tone: var(--sd-accent); }
+.mistakes-card--warning { --mistakes-tone: var(--gg-warning); }
+.mistakes-card--danger { --mistakes-tone: var(--gg-danger); }
+.mistakes-flag { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--sd-radius-sm); }
+.mistakes-name { font-size: 0.9rem; }
+.mistakes-meta { font-size: 0.75rem; color: var(--sd-muted); }
+.mistakes-mastery { display: block; height: 4px; border-radius: 2px; background: var(--sd-line); overflow: hidden; }
+.mistakes-mastery > span { display: block; height: 100%; background: var(--gg-success); }
+
+.mistakes-empty { text-align: center; color: var(--sd-muted); padding: 2rem 0; }
+
+.mistakes-action {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem 0;
+  background: linear-gradient(to top, var(--sd-bg) 60%, transparent);
+}
+.mistakes-action p { margin: 0; }
+
+/* The pill of mockup B; its own class, since the friends buttons' CSS only loads with the friends panel. */
+.mistakes-replay {
+  width: min(100%, 26rem);
+  min-height: 3.25rem;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sd-accent);
+  color: var(--sd-accent-ink);
+  font: inherit;
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.mistakes-replay:hover { filter: brightness(1.08); }
+.mistakes-replay:focus-visible { outline: 2px solid var(--sd-accent); outline-offset: 3px; }
+
+/* On phones the tab bar (NavBar.css) is fixed at the bottom: keep the replay pill above it. */
+@media (max-width: 720px) {
+  .mistakes-action { bottom: calc(63px + env(safe-area-inset-bottom)); }
+}

@@ -17,6 +17,8 @@ import ShareScoreButton from '../../components/ShareScoreButton'
 import SmallCountryCircles from './SmallCountryCircles'
 import { HARDCORE_COUNTRY_STYLE, MAP_COLORS } from '../../utils/mapColors'
 import { usePlacementClues } from '../../utils/placementClues'
+import { useMistakesAddedSince } from '../../hooks/useMistakesAddedSince'
+import MistakesNudge from '../../components/MistakesNudge'
 
 const GEO_STYLE = { fillColor: 'transparent', color: MAP_COLORS.stroke, fillOpacity: 1, weight: 1 }
 
@@ -45,6 +47,8 @@ export default function PlacementGameLayout({ difficulty, isTraining, isAscensio
       ? setupGameRecord({ gameType, isTraining, isAscension, presetName, difficulty, continent, score, stats, timer })
       : null
   )
+
+  const mistakesAdded = useMistakesAddedSince(gameType, isGameOver, !onGameFinished)
 
   // One set of countries: the renderer draws the world's copies on either side
   extraGeoJsonRefs.current = []
@@ -202,6 +206,7 @@ export default function PlacementGameLayout({ difficulty, isTraining, isAscensio
                 <Form finalScore={score} difficulty={difficulty} elapsedTime={timer} gameType={gameType} continent={continent} />
               </>
             )}
+            <MistakesNudge mode={gameType} count={mistakesAdded} />
             {!onGameFinished && (
               <div className="game-over-actions">
                 <button className="hud-btn hud-btn--restart" onClick={restartGame}>{t('buttons.restart')}</button>

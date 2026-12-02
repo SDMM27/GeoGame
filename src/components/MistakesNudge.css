@@ -1,0 +1,21 @@
+/* End-of-game line about the countries added to the mistakes notebook */
+.mistakes-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--sd-muted);
+}
+.mistakes-nudge-action {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--sd-accent-strong);
+  text-decoration: underline;
+  cursor: pointer;
+}

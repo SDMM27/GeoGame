@@ -31,6 +31,7 @@ import ProfileBody from '../components/profile/ProfileBody'
 import ProfileHeader from '../components/profile/ProfileHeader'
 import DecorationPicker from '../components/profile/DecorationPicker'
 import FlagCollection from '../components/profile/FlagCollection'
+import MistakesLink from '../components/profile/MistakesLink'
 import ScrollCollection from '../components/profile/ScrollCollection'
 import CollapsibleSection from '../components/CollapsibleSection'
 import { useFriendships } from '../hooks/usePlayerProfile'
@@ -752,6 +753,7 @@ function Profile({ account }) {
         <>
           <FlagCollection uid={account.uid} own />
           <ScrollCollection uid={account.uid} own />
+          <MistakesLink />
         </>
       }
       friends={<FriendsPanel account={account} friendships={friendships} />}
@@ -775,7 +777,7 @@ export default function AccountPage() {
             <p className="account-pitch">{t('profile.sign_in_pitch')}</p>
           </>
         )}
-        {loading ? null : !account ? <AuthForm /> : account.needsUsername ? <ChooseUsername /> : <Profile account={account} />}
+        {loading ? null : !account ? <><AuthForm /><MistakesLink hideWhenEmpty /></> : account.needsUsername ? <ChooseUsername /> : <Profile account={account} />}
       </main>
       <LegalLinks />
     </div>

@@ -37,7 +37,8 @@ const AccountPage = lazy(() => import("./pages/AccountPage"));
 const PlayerPage = lazy(() => import("./pages/PlayerPage"));
 const AddFriendPage = lazy(() => import("./pages/AddFriendPage"));
 const LeaguePage = lazy(() => import("./pages/LeaguePage"));
-const ScrollsPage = lazy(() => import("./pages/ScrollsPage"));
+const MistakesPage = lazy(() => import("./pages/MistakesPage"));
+const ScrollsPage =lazy(() => import("./pages/ScrollsPage"));
 const ScoresPage = lazy(() => import("./pages/ScoresPage"));
 const LegalPage = lazy(() => import("./pages/legal/LegalPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
@@ -82,6 +83,7 @@ export default function App() {
               <Route path="/player/:uid" element={<PlayerPage />} />
               <Route path="/add/:username" element={<AddFriendPage />} />
               <Route path="/league" element={<LeaguePage />} />
+              <Route path="/mistakes" element={<MistakesPage />} />
               <Route path="/parchments" element={<ScrollsPage />} />
               <Route path="/community" element={<Navigate to="/league" replace />} />
               <Route path="/multiplayer" element={<MultiplayerHomePage />} />

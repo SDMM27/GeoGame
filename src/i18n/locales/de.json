@@ -1835,5 +1835,31 @@
   },
   "route_fallback": {
     "boarding": "Boarding läuft"
+  },
+  "mistakes": {
+    "title": "Meine Fehler",
+    "device": "Auf diesem Gerät gespeichert",
+    "hint": "Finde sie 2-mal im ersten Versuch, um sie zu entfernen",
+    "total_one": "{{count}} Land zum Wiederholen",
+    "total_other": "{{count}} Länder zum Wiederholen",
+    "mode_count": "{{count}} zu wiederholen",
+    "misses_one": "{{count}} Fehler",
+    "misses_other": "{{count}} Fehler",
+    "mastery": "{{cleared}}/{{total}} im ersten Versuch gefunden",
+    "replay_one": "Meine Fehler wiederholen · {{count}} Land",
+    "replay_other": "Meine Fehler wiederholen · {{count}} Länder",
+    "soon": "Dieser Modus lässt sich bald wiederholen.",
+    "empty_all": "Noch nichts zu wiederholen. Deine Fehler im Einzelspiel erscheinen hier.",
+    "empty_mode": "Keine Fehler mehr in diesem Modus, bravo!",
+    "done": "Wiederholung abgeschlossen!",
+    "back": "Zurück zu meinen Fehlern",
+    "modes": "Modi",
+    "added_one": "{{count}} Land zu deinem Fehlerheft hinzugefügt",
+    "added_other": "{{count}} Länder zu deinem Fehlerheft hinzugefügt",
+    "review": "Meine Fehler ansehen",
+    "notebook": "Mein Heft ansehen",
+    "top_mode": "davon {{count}} in {{mode}}",
+    "revise": "Wiederholen",
+    "open": "Meine Fehler ansehen"
   }
 }

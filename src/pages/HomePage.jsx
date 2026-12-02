@@ -8,6 +8,7 @@ import NavBar from "../components/NavBar";
 import AppBanner from "../components/AppBanner";
 import LegalLinks from "../components/LegalLinks";
 import MissionsCard from "./home/MissionsCard";
+import ReviewCard from "./home/ReviewCard";
 import LeagueCard from "./home/LeagueCard";
 import LeagueVictoryOverlay from "../components/league/LeagueVictoryOverlay";
 import GameConfigModal from "./home/GameConfigModal";
@@ -154,6 +155,7 @@ export default function HomePage() {
           </div>
           <div className="passport-cards">
             <MissionsCard missions={missions} />
+            <ReviewCard />
             <LeagueCard />
           </div>
         </section>

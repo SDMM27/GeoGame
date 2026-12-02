@@ -1,6 +1,6 @@
 // src/pages/FlagGamePage.jsx
 import React, { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ToastContainer } from 'react-toastify'
 import useFlagGameState from '../hooks/useFlagGameState'
@@ -9,12 +9,16 @@ import useAscensionState from '../hooks/useAscensionState'
 import { GAME_TYPES } from '../utils/gameTypes'
 import { setupGameRecord } from '../utils/gameHistory'
 import { useRecordGame } from '../auth'
+import countries from '../data/countriesWithDifficulty_FR.json'
+import { practiceCountries } from '../utils/mistakes'
 import { matchKnownAnswer } from '../utils/answerLexicon'
 import { restartTyping } from '../utils/restartTyping'
 import { getCountryName, getAllCountryNames } from '../utils/getCountryName'
 import { getMissingFlagMask } from '../utils/missingFlag'
 import { GameFlightTag } from '../components/GameEmblem'
 import PhaseIndicator from '../components/PhaseIndicator'
+import { useMistakesAddedSince } from '../hooks/useMistakesAddedSince'
+import MistakesNudge from '../components/MistakesNudge'
 import Form from './form'
 import AscensionForm from './AscensionForm'
 import ShareScoreButton from '../components/ShareScoreButton'
@@ -22,8 +26,9 @@ import 'react-toastify/dist/ReactToastify.css'
 import './GamePage.css'
 import './FlagGamePage.css'
 
-function FlagGameLayout({ difficulty, isTraining, isAscension, presetName, state, onGameFinished = null, continent, gameType = GAME_TYPES.FLAGS, missingFlag = false }) {
+function FlagGameLayout({ difficulty, isTraining, isAscension, presetName, state, onGameFinished = null, continent, gameType = GAME_TYPES.FLAGS, missingFlag = false, practice = false }) {
   const { t, i18n } = useTranslation()
+  const navigate = useNavigate()
   const {
     targetCountry, targetCountryISO, score, timer, stats,
     isGameOver, displayTimer,
@@ -39,6 +44,8 @@ function FlagGameLayout({ difficulty, isTraining, isAscension, presetName, state
       ? setupGameRecord({ gameType, isTraining, isAscension, presetName, difficulty, continent, score, stats, timer })
       : null
   )
+
+  const mistakesAdded = useMistakesAddedSince(gameType, isGameOver, !onGameFinished && !practice)
 
   const inputRef = useRef(null)
   const [isInputFocused, setIsInputFocused] = useState(false)
@@ -122,7 +129,7 @@ function FlagGameLayout({ difficulty, isTraining, isAscension, presetName, state
       <div className="hud-actions">
         <button className="hud-btn hud-btn--home" onClick={goHome}>{t('buttons.home')}</button>
         <button className="hud-btn hud-btn--see" onClick={seeCountry} disabled={!!revealedName}>{t('buttons.see')}</button>
-        {!onGameFinished && <button className="hud-btn hud-btn--restart" onClick={restartGame}>↺ Recommencer</button>}
+        {!onGameFinished && !practice && <button className="hud-btn hud-btn--restart" onClick={restartGame}>↺ Recommencer</button>}
       </div>
 
       <div className="flag-game-main">
@@ -165,7 +172,12 @@ function FlagGameLayout({ difficulty, isTraining, isAscension, presetName, state
       {isGameOver && targetCountry && (
         <div className="game-over-overlay">
           <div className="game-over-content">
-            {onGameFinished ? (
+            {practice ? (
+              <div className="mp-game-waiting">
+                <p style={{ color: 'var(--gg-success-strong)', fontSize: '1.5rem' }}>{t('mistakes.done')}</p>
+                <p style={{ color: 'var(--sd-muted)' }}>{stats.found} / {stats.total} {t('game_hud.countries')}</p>
+              </div>
+            ) : onGameFinished ? (
               <div className="mp-game-waiting">
                 <p style={{ color: 'var(--gg-success-strong)', fontSize: '1.5rem' }}>{t('game_over.completed')}</p>
                 <p style={{ color: 'var(--sd-muted)' }}>{t('game_over.waiting_players')}</p>
@@ -186,7 +198,14 @@ function FlagGameLayout({ difficulty, isTraining, isAscension, presetName, state
                 <Form finalScore={score} difficulty={difficulty} elapsedTime={timer} gameType={gameType} continent={continent} />
               </>
             )}
-            {!onGameFinished && (
+            <MistakesNudge mode={gameType} count={mistakesAdded} />
+            {practice && (
+              <div className="game-over-actions">
+                <button className="hud-btn hud-btn--restart" onClick={() => navigate('/mistakes', { replace: true })}>{t('mistakes.back')}</button>
+                <button className="hud-btn hud-btn--home" onClick={goHome}>{t('buttons.home')}</button>
+              </div>
+            )}
+            {!onGameFinished && !practice && (
               <div className="game-over-actions">
                 <button className="hud-btn hud-btn--restart" onClick={restartGame}>{t('buttons.restart')}</button>
                 <button className="hud-btn hud-btn--home" onClick={goHome}>{t('buttons.home')}</button>
@@ -216,6 +235,21 @@ function StandardFlagGame({ difficulty, isTraining, continent, gameType = GAME_T
       missingFlag={missingFlag}
     />
   )
+}
+
+// "Rejouer mes erreurs": the countries of the notebook, in a game that is not rated and does not count in the history.
+function PracticeFlagGame() {
+  const navigate = useNavigate()
+  const [list] = useState(() => practiceCountries(GAME_TYPES.FLAGS, countries.features))
+  useEffect(() => {
+    if (!list.length) navigate('/mistakes', { replace: true })
+  }, [list, navigate])
+  return list.length ? <PracticeFlagGameBody list={list} /> : null
+}
+
+function PracticeFlagGameBody({ list }) {
+  const state = useFlagGameState(null, true, list, null, null, null, GAME_TYPES.FLAGS, true)
+  return <FlagGameLayout difficulty={null} isTraining isAscension={false} presetName={null} state={state} practice />
 }
 
 function AscensionFlagGame({ phases, isTraining, presetName, gameType = GAME_TYPES.FLAGS, missingFlag = false }) {
@@ -351,7 +385,9 @@ function MultiplayerAscensionFlagsGame({ gameConfig, overridesByDifficulty, onCo
 }
 
 export default function FlagGamePage() {
-  const { difficulty, isTraining, isAscension, phases, presetName, continent } = useLocation().state || {}
+  const { difficulty, isTraining, isAscension, phases, presetName, continent, practice } = useLocation().state || {}
+
+  if (practice) return <PracticeFlagGame />
 
   if (isAscension) {
     return (

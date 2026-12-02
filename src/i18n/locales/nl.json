@@ -1835,5 +1835,31 @@
   },
   "route_fallback": {
     "boarding": "Instappen bezig"
+  },
+  "mistakes": {
+    "title": "Mijn fouten",
+    "device": "Opgeslagen op dit apparaat",
+    "hint": "Vind ze 2 keer in één keer goed om ze te wissen",
+    "total_one": "{{count}} land om te herhalen",
+    "total_other": "{{count}} landen om te herhalen",
+    "mode_count": "{{count}} te herhalen",
+    "misses_one": "{{count}} fout",
+    "misses_other": "{{count}} fouten",
+    "mastery": "{{cleared}}/{{total}} in één keer gevonden",
+    "replay_one": "Mijn fouten herspelen · {{count}} land",
+    "replay_other": "Mijn fouten herspelen · {{count}} landen",
+    "soon": "Deze modus herspelen komt binnenkort.",
+    "empty_all": "Nog niets te herhalen. Je fouten in solo verschijnen hier.",
+    "empty_mode": "Geen fouten meer in deze modus, goed gedaan!",
+    "done": "Herhaling voltooid!",
+    "back": "Terug naar mijn fouten",
+    "modes": "Modi",
+    "added_one": "{{count}} land toegevoegd aan je foutenschrift",
+    "added_other": "{{count}} landen toegevoegd aan je foutenschrift",
+    "review": "Mijn fouten bekijken",
+    "notebook": "Mijn schrift bekijken",
+    "top_mode": "waarvan {{count}} in {{mode}}",
+    "revise": "Herhalen",
+    "open": "Mijn fouten bekijken"
   }
 }

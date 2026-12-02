@@ -29,6 +29,8 @@ import '../components/map/mapTheme'
 import 'react-toastify/dist/ReactToastify.css'
 import './BorderGuessPage.css'
 import useSubmitOnPick from '../hooks/useSubmitOnPick'
+import { useMistakesAddedSince } from '../hooks/useMistakesAddedSince'
+import MistakesNudge from '../components/MistakesNudge'
 
 export function FitCountryBounds({ country }) {
   const map = useMap()
@@ -128,6 +130,8 @@ export default function BorderGuessPage() {
         ? { gameType: GAME_TYPES.BORDER_GUESS, mode: 'infinite', solved: isSolved, attempts: guesses.length }
         : null
   )
+
+  const mistakesAdded = useMistakesAddedSince(GAME_TYPES.BORDER_GUESS, isComplete, mode === 'infinite')
 
   const [mapAssistOn, setMapAssistOn] = useState(() => readMapAssistPref(GAME_TYPES.BORDER_GUESS))
   // The map displayed during the game is what puts a daily score in the map tier: turning it off afterwards does not remove it.
@@ -344,6 +348,8 @@ export default function BorderGuessPage() {
                 <DailyLeaderboard gameType={GAME_TYPES.BORDER_GUESS} dailyKey={dailyKey} />
               </>
             )}
+
+            <MistakesNudge mode={GAME_TYPES.BORDER_GUESS} count={mistakesAdded} />
 
             <div className="border-guess-actions">
               <button className="border-guess-secondary" onClick={goHome}>

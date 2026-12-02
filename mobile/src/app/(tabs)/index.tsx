@@ -23,6 +23,7 @@ import { useDiscoButtonStyle } from '@/components/home/discoAccent'
 import { FlightGlobe } from '@/components/home/FlightGlobe'
 import { NextFlightBoard } from '@/components/home/NextFlightBoard'
 import { MissionsCard } from '@/components/missions/MissionsCard'
+import { ReviewCard } from '@/components/home/ReviewCard'
 import { Text, Touchable } from '@/components/ui'
 import { LISTED_GAMES, type GameDefinition } from '@/games'
 import { useAccentEnabled, useActiveGlobeSkin } from '@/hooks/useActiveGlobeSkin'
@@ -276,6 +277,7 @@ export default function HomeScreen() {
 
       <View style={[styles.pad, { marginTop: space.xxl }]}>
         <MissionsCard uid={account?.uid} missions={missions} />
+        <ReviewCard />
       </View>
 
       <View style={[styles.pad, { marginTop: space.md }]}>

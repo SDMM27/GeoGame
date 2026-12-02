@@ -203,7 +203,8 @@ export function FlightGlobe({
   const reticleInk = look.reticle
   const reduced = useReducedMotion()
   const { width } = useWindowDimensions()
-  const size = Math.round(Math.min(width - space.lg * 2, MAX_SIZE))
+  // Three quarters of a phone's width: the dailies and the games start within the first screen
+  const size = Math.round(Math.min(width * 0.75, width - space.lg * 2, MAX_SIZE))
   const c = size / 2
   const r = size * 0.4
   const [target, setTarget] = useState(0)

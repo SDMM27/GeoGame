@@ -15,10 +15,10 @@ Limites de Google : nom 30 caractères, description courte 80, description longu
 GeoGame – Jeux de géographie
 ```
 
-**Description courte** (75/80)
+**Description courte** (71/80)
 
 ```
-Drapeaux, capitales, frontières : des défis géo chaque jour, solo et multi.
+Drapeaux, capitales, frontières : la géographie en jeux, solo et multi.
 ```
 
 **Description complète**
@@ -69,10 +69,10 @@ Première version de GeoGame sur Android : défis du jour, jeux à difficulté r
 GeoGame – Geography games
 ```
 
-**Short description** (69/80)
+**Short description** (67/80)
 
 ```
-Flags, capitals, borders: daily geo challenges, solo and multiplayer.
+Flags, capitals, borders: geography as games, solo and multiplayer.
 ```
 
 **Full description**
@@ -123,10 +123,10 @@ First release of GeoGame on Android: daily challenges, games with adjustable dif
 GeoGame – Juegos de geografía
 ```
 
-**Descripción breve** (72/80)
+**Descripción breve** (76/80)
 
 ```
-Banderas, capitales, fronteras: retos geo cada día, solo y multijugador.
+Banderas, capitales, fronteras: la geografía en juegos, solo y multijugador.
 ```
 
 **Descripción completa**
@@ -177,10 +177,10 @@ Primera versión de GeoGame en Android: retos diarios, juegos con dificultad aju
 GeoGame – Jogos de geografia
 ```
 
-**Descrição curta** (76/80)
+**Descrição curta** (75/80)
 
 ```
-Bandeiras, capitais, fronteiras: desafios geo todo dia, solo e multijogador.
+Bandeiras, capitais, fronteiras: a geografia em jogos, solo e multijogador.
 ```
 
 **Descrição completa**
@@ -231,10 +231,10 @@ Primeira versão do GeoGame no Android: desafios diários, jogos com dificuldade
 GeoGame – Geografie-Spiele
 ```
 
-**Kurzbeschreibung** (77/80)
+**Kurzbeschreibung** (73/80)
 
 ```
-Flaggen, Hauptstädte, Grenzen: tägliche Geo-Challenges, solo und Multiplayer.
+Flaggen, Hauptstädte, Grenzen: Geografie als Spiel, solo und Multiplayer.
 ```
 
 **Vollständige Beschreibung**
@@ -285,10 +285,10 @@ Erste Version von GeoGame für Android: tägliche Challenges, Spiele mit einstel
 GeoGame – Giochi di geografia
 ```
 
-**Descrizione breve** (80/80)
+**Descrizione breve** (77/80)
 
 ```
-Bandiere, capitali, confini: sfide geo ogni giorno, in singolo e multigiocatore.
+Bandiere, capitali, confini: la geografia in gioco, in singolo e multiplayer.
 ```
 
 **Descrizione completa**
@@ -339,10 +339,10 @@ Prima versione di GeoGame su Android: sfide quotidiane, giochi con difficoltà r
 GeoGame – Игры по географии
 ```
 
-**Краткое описание** (69/80)
+**Краткое описание** (63/80)
 
 ```
-Флаги, столицы, границы: гео-задания каждый день, соло и мультиплеер.
+Флаги, столицы, границы: география в играх, соло и мультиплеер.
 ```
 
 **Полное описание**
@@ -393,10 +393,10 @@ GeoGame превращает географию в короткие и затя�
 GeoGame – Ігри з географії
 ```
 
-**Короткий опис** (70/80)
+**Короткий опис** (65/80)
 
 ```
-Прапори, столиці, кордони: гео-випробування щодня, соло й мультиплеєр.
+Прапори, столиці, кордони: географія в іграх, соло й мультиплеєр.
 ```
 
 **Повний опис**

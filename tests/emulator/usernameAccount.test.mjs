@@ -2,6 +2,7 @@
 import { initializeApp, deleteApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
+import { setTimeout as delay } from 'node:timers/promises'
 import { afterAll, expect, it, vi } from 'vitest'
 
 import { deleteAccount, deleteAccountData } from '../../api/_lib/deleteAccount.mjs'
@@ -26,6 +27,11 @@ function authRequest(action, data) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ...data, returnSecureToken: true }),
   })
+}
+
+async function nextSecond() {
+  const second = Math.floor(Date.now() / 1000)
+  while (Math.floor(Date.now() / 1000) === second) await delay(1000 - (Date.now() % 1000) + 1)
 }
 
 async function latestEmailAction(type, email) {
@@ -144,6 +150,10 @@ it('restores username ownership after a native provider link or direct Auth eras
       status: 403, body: { error: 'requires_recent_login' },
     })
 
+    // Firebase revokes sessions whose whole-second auth_time precedes validSince. Recovery keeps
+    // one second of margin when the exchange window is 0, but a timer may fire a millisecond
+    // early: start it in a later second than both sessions so their revocation is deterministic.
+    await nextSecond()
     const recovered = await call('recover', next, { recoveryCode })
     expect(recovered.status).toBe(200)
     expect(recovered.body.recoveryCode).not.toBe(recoveryCode)

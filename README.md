@@ -183,3 +183,7 @@ ANALYZE=1 npm run build  # écrit en plus dist/stats.html (treemap) et dist/stat
 ```
 
 Sous PowerShell : `$env:ANALYZE=1; npm run build`.
+
+## Licence
+
+Code source consultable, **pas open source** : tous droits réservés. Voir [`LICENSE`](LICENSE). Les données tierces (Natural Earth, geoBoundaries, OpenStreetMap) restent sous leurs propres licences.

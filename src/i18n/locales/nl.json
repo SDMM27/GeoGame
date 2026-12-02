@@ -1609,7 +1609,10 @@
     "reward_dailies_all": "Alle dagelijkse uitdagingen",
     "reward_dailies_won_3": "3 dagelijkse uitdagingen gewonnen",
     "reward_dailies_won_all": "Alle dagelijkse uitdagingen gewonnen",
-    "reward_streak": "Reeks van {{days}} dagen"
+    "reward_streak": "Reeks van {{days}} dagen",
+    "reward_missions": "Missies",
+    "reward_level": "Niveau {{level}} bereikt",
+    "reward_perfect": "Perfecte score"
   },
   "records": {
     "reward_record": "Nieuw record · {{game}} {{mode}}: +{{xp}} XP",
@@ -1632,8 +1635,8 @@
     "progress": "{{count}} / {{total}} vlaggen",
     "current": "Vlag in uitvoering",
     "pieces": "{{count}} / {{total}} fragmenten",
-    "hint": "Wekelijkse missies en elk behaald niveau geven fragmenten; een vlag vraagt 2 (gewoon) tot 6 (legendarisch).",
-    "empty": "Voltooi missies om je eerste vlagfragmenten te verdienen.",
+    "hint": "Verdien fragmenten met de dagelijkse uitdagingen, je dagreeks, missies, elk niveau, perfecte scores en de weekcompetitie. Een vlag vraagt 2 (gewoon) tot 6 (legendarisch).",
+    "empty": "Speel de dagelijkse uitdagingen en voltooi missies om je eerste vlagfragmenten te verdienen.",
     "complete": "Collectie compleet!",
     "unlocked": "Ontgrendelde vlaggen",
     "show_all": "Alles tonen",

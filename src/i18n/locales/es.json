@@ -1609,7 +1609,10 @@
     "reward_dailies_all": "Todos los retos del día",
     "reward_dailies_won_3": "3 retos del día ganados",
     "reward_dailies_won_all": "Todos los retos del día ganados",
-    "reward_streak": "Racha de {{days}} días"
+    "reward_streak": "Racha de {{days}} días",
+    "reward_missions": "Misiones",
+    "reward_level": "Nivel {{level}} alcanzado",
+    "reward_perfect": "Puntuación perfecta"
   },
   "records": {
     "reward_record": "Nuevo récord · {{game}} {{mode}}: +{{xp}} XP",
@@ -1632,8 +1635,8 @@
     "progress": "{{count}} / {{total}} banderas",
     "current": "Bandera en curso",
     "pieces": "{{count}} / {{total}} fragmentos",
-    "hint": "Las misiones de la semana y cada nivel ganado dan fragmentos; una bandera necesita de 2 (común) a 6 (legendaria).",
-    "empty": "Completa misiones para conseguir tus primeros fragmentos de bandera.",
+    "hint": "Gana fragmentos con los desafíos del día, tu racha de días, las misiones, cada nivel, las puntuaciones perfectas y la liga de la semana. Una bandera necesita de 2 (común) a 6 (legendaria).",
+    "empty": "Juega los desafíos del día y completa misiones para conseguir tus primeros fragmentos de bandera.",
     "complete": "¡Colección completa!",
     "unlocked": "Banderas desbloqueadas",
     "show_all": "Mostrar todo",

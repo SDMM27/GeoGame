@@ -1609,7 +1609,10 @@
     "reward_dailies_all": "Tous les défis du jour",
     "reward_dailies_won_3": "3 défis du jour gagnés",
     "reward_dailies_won_all": "Tous les défis du jour gagnés",
-    "reward_streak": "Série de {{days}} jours"
+    "reward_streak": "Série de {{days}} jours",
+    "reward_missions": "Missions",
+    "reward_level": "Niveau {{level}} atteint",
+    "reward_perfect": "Score parfait"
   },
   "records": {
     "reward_record": "Nouveau record · {{game}} {{mode}} : +{{xp}} XP",
@@ -1632,8 +1635,8 @@
     "progress": "{{count}} / {{total}} drapeaux",
     "current": "Drapeau en cours",
     "pieces": "{{count}} / {{total}} fragments",
-    "hint": "Les missions de la semaine et chaque niveau gagné donnent des fragments ; un drapeau en demande de 2 (commun) à 6 (légendaire).",
-    "empty": "Remplis des missions pour gagner tes premiers fragments de drapeau.",
+    "hint": "Gagne des fragments avec les défis du jour, ta série de jours, les missions, chaque niveau, les scores parfaits et la ligue de la semaine. Un drapeau en demande de 2 (commun) à 6 (légendaire).",
+    "empty": "Joue les défis du jour et remplis des missions pour gagner tes premiers fragments de drapeau.",
     "complete": "Collection complète !",
     "unlocked": "Drapeaux débloqués",
     "show_all": "Tout afficher",

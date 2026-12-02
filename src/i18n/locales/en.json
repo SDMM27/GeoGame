@@ -1609,7 +1609,10 @@
     "reward_dailies_all": "All daily challenges",
     "reward_dailies_won_3": "3 daily challenges won",
     "reward_dailies_won_all": "All daily challenges won",
-    "reward_streak": "{{days}}-day streak"
+    "reward_streak": "{{days}}-day streak",
+    "reward_missions": "Missions",
+    "reward_level": "Level {{level}} reached",
+    "reward_perfect": "Perfect score"
   },
   "records": {
     "reward_record": "New record · {{game}} {{mode}}: +{{xp}} XP",
@@ -1632,8 +1635,8 @@
     "progress": "{{count}} / {{total}} flags",
     "current": "Flag in progress",
     "pieces": "{{count}} / {{total}} fragments",
-    "hint": "Weekly missions and every level gained give fragments; a flag takes from 2 (common) to 6 (legendary).",
-    "empty": "Complete missions to earn your first flag fragments.",
+    "hint": "Earn fragments from the daily challenges, your daily streak, missions, every level, perfect scores and the weekly league. A flag takes from 2 (common) to 6 (legendary).",
+    "empty": "Play the daily challenges and complete missions to earn your first flag fragments.",
     "complete": "Collection complete!",
     "unlocked": "Unlocked flags",
     "show_all": "Show all",

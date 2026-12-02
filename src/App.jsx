@@ -38,7 +38,7 @@ const PlayerPage = lazy(() => import("./pages/PlayerPage"));
 const AddFriendPage = lazy(() => import("./pages/AddFriendPage"));
 const LeaguePage = lazy(() => import("./pages/LeaguePage"));
 const MistakesPage = lazy(() => import("./pages/MistakesPage"));
-const ScrollsPage =lazy(() => import("./pages/ScrollsPage"));
+const ScrollsPage = lazy(() => import("./pages/ScrollsPage"));
 const ScoresPage = lazy(() => import("./pages/ScoresPage"));
 const LegalPage = lazy(() => import("./pages/legal/LegalPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));

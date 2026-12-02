@@ -226,7 +226,8 @@ export default function useFlagGameState(difficulty, isTraining, overrideCountri
   const handleSubmit = () => {
     // revealedName is read from state (render closure) as a gate — correct here.
     // consecutiveErrors is read from ref because it may be incremented in the same call.
-    if (!gameStartedRef.current || !targetCountryRef.current || revealedName) return
+    // An empty submit (Enter right after an auto-submitted answer) is not a wrong answer.
+    if (!gameStartedRef.current || !targetCountryRef.current || revealedName || !inputValue.trim()) return
     const props = targetCountryRef.current.properties
     const iso = props.ISO_A2
     const aliases = props.aliases ?? []

@@ -59,6 +59,15 @@ function rememberNewGame(uid, id, record) {
   writeSnapshot(`games:${uid}`, [{ id, ...withoutEmptyFields(record), playedAt: Date.now() }, ...rest].slice(0, HISTORY_LIMIT))
 }
 
+// Called with each daily game once it is saved: a failed daily unlocks that day's answers (firestore.rules,
+// failedDaily), so a leaderboard listening here can read them again (hooks/useDailyAnswers.js).
+const dailyListeners = new Set()
+
+export function onDailyRecorded(listener) {
+  dailyListeners.add(listener)
+  return () => dailyListeners.delete(listener)
+}
+
 // Resolves with the account's uid once the game is saved, null otherwise.
 export async function recordGame(auth, record) {
   try {
@@ -71,6 +80,7 @@ export async function recordGame(auth, record) {
       if ((await getDoc(ref)).exists()) return null
       await setDoc(ref, data)
       id = ref.id
+      dailyListeners.forEach((listener) => listener(record))
     } else {
       id = (await addDoc(gamesCollection(user.uid), data))?.id
     }

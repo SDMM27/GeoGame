@@ -497,6 +497,49 @@ describe('daily answers', () => {
     await assertFails(as('alice').collection(`daily_answers/${today}/COUNTRY_CLUE`).get())
   })
 
+  // The history entry of a finished daily (src/utils/gameHistory.js): a failed one saves no score.
+  const history = (uid, gameType, dailyKey, solved) =>
+    env.withSecurityRulesDisabled((context) =>
+      context.firestore().doc(`users/${uid}/games/daily_${gameType}_${dailyKey}`).set({ gameType, mode: 'daily', dailyKey, solved, playedAt: new Date() }))
+
+  it("shows today's to an account that failed that daily, for that game only", async () => {
+    await seed(today, 'bob', { scoreId: 's', uid: 'bob', guesses: ['A'] }, 'COUNTRY_CLUE')
+    await history('alice', 'COUNTRY_CLUE', today, false)
+    const snapshot = await assertSucceeds(as('alice').collection(`daily_answers/${today}/COUNTRY_CLUE`).get())
+    expect(snapshot.size).toBe(1)
+    await assertSucceeds(as('alice').doc(answersPath(today, 'bob', 'COUNTRY_CLUE')).get())
+    await assertFails(as('alice').collection(`daily_answers/${today}/BORDER_GUESS`).get())
+    for (const gameType of ['BORDER_GUESS', 'QUIZ', 'VOYAGE_VOYAGE']) {
+      await history('carol', gameType, today, false)
+      await assertSucceeds(as('carol').collection(`daily_answers/${today}/${gameType}`).get())
+    }
+  })
+
+  it("keeps today's locked for a solved game without a score, another day, a game that saves its failures, or nobody", async () => {
+    await history('alice', 'COUNTRY_CLUE', today, true)
+    await assertFails(as('alice').collection(`daily_answers/${today}/COUNTRY_CLUE`).get())
+    await history('bob', 'COUNTRY_CLUE', '2026-12-31', false)
+    await assertFails(as('bob').collection(`daily_answers/${today}/COUNTRY_CLUE`).get())
+    // Country Ranking records a 0 as not solved, yet saves its score: only that score unlocks it
+    await history('carol', 'RANKING', today, false)
+    await assertFails(as('carol').collection(`daily_answers/${today}/RANKING`).get())
+    await assertFails(anonymous().collection(`daily_answers/${today}/COUNTRY_CLUE`).get())
+  })
+
+  it('refuses a score after a failed daily, and keeps that failure in the history', async () => {
+    await history('alice', 'COUNTRY_CLUE', today, false)
+    await assertFails(as('alice').collection('daily_scores').add(dailies({ guesses: undefined, gameType: 'COUNTRY_CLUE', dailyKey: today })))
+    await assertFails(as('alice').doc(`users/alice/games/daily_COUNTRY_CLUE_${today}`).delete())
+    // another day or game, a solved one, a visitor's score, a Country Ranking at 0
+    await assertSucceeds(as('alice').collection('daily_scores').add(dailies({ guesses: undefined, gameType: 'COUNTRY_CLUE', dailyKey: past })))
+    await assertSucceeds(as('alice').collection('daily_scores').add(dailies({ guesses: undefined, dailyKey: today })))
+    await assertSucceeds(as('alice').collection('daily_scores').add(dailies({ guesses: undefined, gameType: 'COUNTRY_CLUE', dailyKey: today, name: 'Zoe', uid: undefined })))
+    await history('alice', 'RANKING', today, false)
+    await assertSucceeds(as('alice').collection('daily_scores').add(rankings({ dailyKey: today })))
+    await history('alice', 'BORDER_GUESS', past, true)
+    await assertSucceeds(as('alice').doc(`users/alice/games/daily_BORDER_GUESS_${past}`).delete())
+  })
+
   it('shows the answers of a day that is over to everyone', async () => {
     await seed(past, 'bob', { scoreId: 's', uid: 'bob', guesses: ['A'] })
     await assertSucceeds(anonymous().doc(answersPath(past, 'bob')).get())

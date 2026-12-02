@@ -18,35 +18,41 @@ GeoGame – Jeux de géographie
 **Description courte** (78/80)
 
 ```
-Drapeaux, capitales, frontières, quiz : la géographie en jeux, seul ou à deux.
+6 défis géo par jour : drapeaux, capitales, frontières, ligues et multijoueur.
 ```
 
 **Description complète**
 
 ```
-GeoGame transforme la géographie en jeux courts, beaux et addictifs. Retrouve des pays sur la carte, devine un drapeau, une capitale ou un pays à partir de ses seules frontières, et reviens chaque jour pour de nouveaux défis.
+GeoGame transforme la géographie en jeux courts, beaux et addictifs. Fais tourner le globe, place des pays sur la carte, devine un drapeau, une capitale ou un pays à partir de ses seules frontières, et reviens chaque jour pour 6 nouveaux défis.
 
-DES DÉFIS CHAQUE JOUR
-Nouveaux défis tous les jours à minuit, les mêmes pour tout le monde :
+6 DÉFIS CHAQUE JOUR
+Nouveaux à minuit, les mêmes pour tout le monde :
+• Challenge du jour : 12 questions sur les pays, les drapeaux et les capitales, de plus en plus corsé au fil de la semaine.
+• Le Pays du jour : devine un pays en 4 étapes (frontières, drapeau, capitale, carte), puis découvre sa fiche.
 • BorderGuess : devine un pays uniquement à partir de ses frontières.
 • Country Clue : retrouve le pays grâce à la distance, la direction, l'hémisphère, la surface et la population.
-• Voyage Voyage : relie deux pays en passant par leurs frontières communes, par le chemin le plus court.
+• Voyage Voyage : relie deux pays par leurs frontières communes, par le chemin le plus court.
 • Country Ranking : classe des pays selon leur population, leur superficie ou leur PIB.
-• Quiz Géo : une question du jour pour défier tes amis.
-Envie de continuer ? Chaque jeu existe aussi en mode infini.
+Envie de continuer ? Ces jeux existent aussi en mode infini.
 
 DES JEUX À TON NIVEAU
-• Trouve le Pays : place tous les pays sur la carte du monde.
-• Trouve le Drapeau : identifie le pays à partir de son drapeau.
-• Trouve la Capitale : trouve la capitale à partir du drapeau et du nom du pays.
+• Trouve le Pays, Trouve le Drapeau, Trouve la Capitale : de Facile à Impossible, jusqu'aux 238 pays, ou continent par continent.
+• Ascension : commence par les pays faciles et monte jusqu'aux plus durs dans la même partie.
+• Hardcore : place les pays sur une carte sans frontières.
+• Drapeau incomplet : reconnais un drapeau malgré une bande manquante.
 • Survie : enchaîne des manches de plusieurs jeux, chaque erreur te coûte une vie.
-Choisis ta difficulté (de Facile à Hardcore, jusqu'aux 238 pays) ou joue continent par continent.
+• Quiz Géo : enchaîne les questions de géographie et d'histoire.
+• Mes erreurs : rejoue les pays qui te résistent jusqu'à les maîtriser.
+
+PROGRESSE CHAQUE JOUR
+Gagne de l'XP, monte de niveau et remplis les missions du jour et de la semaine. Garde ta série, grimpe dans la ligue de la semaine et gagne des fragments pour compléter ta collection de drapeaux. Débloque des cadres, des couleurs de pseudo et des parchemins de cartes anciennes.
 
 JOUE AVEC TES AMIS
-Crée une partie, partage le code et affrontez-vous en direct ou en différé. Ajoute tes amis, invite-les en un geste et compare vos scores.
+Crée une partie, partage le code et affrontez-vous en direct ou en différé. Ajoute tes amis, défie-les en duel et grimpe au classement Elo de la saison.
 
-CLASSEMENTS ET PROFIL
-Grimpe dans les classements, suis ton historique, tes séries et tes succès. Le compte est facultatif : tu peux jouer sans t'inscrire.
+CLASSEMENTS ET PASSEPORT
+Classements par jeu, par difficulté et par continent, scores du jour et Elo. Ton passeport garde ton historique, tes records et tes succès. Le compte est facultatif : tu peux jouer sans t'inscrire.
 
 ATLAS
 Explore la carte du monde : touche un pays pour voir sa capitale, sa population, sa superficie, son PIB et ses voisins.
@@ -70,38 +76,44 @@ Première version de GeoGame sur Android : défis du jour, jeux à difficulté r
 GeoGame – Geography games
 ```
 
-**Short description** (77/80)
+**Short description** (80/80)
 
 ```
-Flags, capitals, borders, quizzes: geography as games, alone or with friends.
+6 daily geography challenges: flags, capitals, borders, leagues and multiplayer.
 ```
 
 **Full description**
 
 ```
-GeoGame turns geography into short, beautiful and addictive games. Find countries on the map, guess a flag, a capital or a country from its borders alone, and come back every day for new challenges.
+GeoGame turns geography into short, beautiful and addictive games. Spin the globe, place countries on the map, guess a flag, a capital or a country from its borders alone, and come back every day for 6 new challenges.
 
-DAILY CHALLENGES
-New challenges every day at midnight, the same for everyone:
+6 CHALLENGES EVERY DAY
+New at midnight, the same for everyone:
+• Daily Challenge: 12 questions on countries, flags and capitals, getting tougher as the week goes on.
+• Country of the Day: guess a country in 4 steps (borders, flag, capital, map), then discover its profile.
 • BorderGuess: guess a country from its borders only.
 • Country Clue: find the country using distance, direction, hemisphere, area and population hints.
 • Voyage Voyage: link two countries through their shared borders, by the shortest path.
 • Country Ranking: rank countries by population, area or GDP.
-• Geo Quiz: one question a day to challenge your friends.
-Want more? Every game also has an infinite mode.
+Want more? These games also have an infinite mode.
 
 GAMES AT YOUR LEVEL
-• Find the Country: place every country on the world map.
-• Find the Flag: name the country from its flag.
-• Find the Capital: find the capital from the country's flag and name.
+• Find the Country, Find the Flag, Find the Capital: from Easy to Impossible, up to all 238 countries, or continent by continent.
+• Ascension: start with easy countries and climb to the hardest ones in a single game.
+• Hardcore: place countries on a map with no borders.
+• Missing Flag: recognise a flag even with a stripe missing.
 • Survival: chain rounds of several games, every mistake costs a life.
-Pick your difficulty (from Easy to Hardcore, up to all 238 countries) or play continent by continent.
+• Geo Quiz: chain geography and history questions.
+• My mistakes: replay the countries that trip you up until you master them.
+
+PROGRESS EVERY DAY
+Earn XP, level up and complete daily and weekly missions. Keep your streak, climb the weekly league and earn fragments to complete your flag collection. Unlock frames, name colours and old-map parchments.
 
 PLAY WITH FRIENDS
-Create a game, share the code and face off live or on your own time. Add friends, invite them in one tap and compare your scores.
+Create a game, share the code and face off live or on your own time. Add friends, challenge them to duels and climb the season's Elo ranking.
 
-LEADERBOARDS AND PROFILE
-Climb the leaderboards, follow your history, streaks and achievements. An account is optional: you can play without signing up.
+LEADERBOARDS AND PASSPORT
+Leaderboards by game, difficulty and continent, daily scores and Elo. Your passport keeps your history, records and achievements. An account is optional: you can play without signing up.
 
 ATLAS
 Explore the world map: tap a country to see its capital, population, area, GDP and neighbours.
@@ -125,38 +137,44 @@ First release of GeoGame on Android: daily challenges, games with adjustable dif
 GeoGame – Juegos de geografía
 ```
 
-**Descripción breve** (80/80)
+**Descripción breve** (73/80)
 
 ```
-Banderas, capitales, fronteras, quiz: la geografía en juegos, solo o con amigos.
+6 retos geo al día: banderas, capitales, fronteras, ligas y multijugador.
 ```
 
 **Descripción completa**
 
 ```
-GeoGame convierte la geografía en juegos cortos, bonitos y adictivos. Encuentra países en el mapa, adivina una bandera, una capital o un país solo por sus fronteras, y vuelve cada día para nuevos retos.
+GeoGame convierte la geografía en juegos cortos, bonitos y adictivos. Gira el globo, coloca países en el mapa, adivina una bandera, una capital o un país solo por sus fronteras, y vuelve cada día para 6 nuevos retos.
 
-RETOS DIARIOS
-Nuevos retos cada día a medianoche, los mismos para todos:
+6 RETOS CADA DÍA
+Nuevos a medianoche, los mismos para todos:
+• Desafío del día: 12 preguntas sobre países, banderas y capitales, cada vez más difíciles a lo largo de la semana.
+• El País del día: adivina un país en 4 pasos (fronteras, bandera, capital, mapa) y descubre su ficha.
 • BorderGuess: adivina un país solo por sus fronteras.
 • Country Clue: encuentra el país con pistas de distancia, dirección, hemisferio, superficie y población.
 • Voyage Voyage: une dos países pasando por sus fronteras comunes, por el camino más corto.
 • Country Ranking: ordena países por población, superficie o PIB.
-• Quiz Geo: una pregunta al día para retar a tus amigos.
-¿Quieres más? Cada juego tiene también un modo infinito.
+¿Quieres seguir? Estos juegos también existen en modo infinito.
 
 JUEGOS A TU NIVEL
-• Encuentra el País: coloca todos los países en el mapa del mundo.
-• Encuentra la Bandera: identifica el país por su bandera.
-• Encuentra la Capital: encuentra la capital a partir de la bandera y el nombre del país.
+• Encuentra el País, Encuentra la Bandera, Encuentra la Capital: de Fácil a Imposible, hasta los 238 países, o continente por continente.
+• Ascensión: empieza por los países fáciles y sube hasta los más difíciles en la misma partida.
+• Hardcore: coloca los países en un mapa sin fronteras.
+• Bandera incompleta: reconoce una bandera aunque le falte una franja.
 • Supervivencia: encadena rondas de varios juegos, cada error te cuesta una vida.
-Elige tu dificultad (de Fácil a Hardcore, hasta los 238 países) o juega continente por continente.
+• Quiz Geo: encadena preguntas de geografía e historia.
+• Mis errores: vuelve a jugar los países que se te resisten hasta dominarlos.
+
+PROGRESA CADA DÍA
+Gana XP, sube de nivel y completa las misiones del día y de la semana. Mantén tu racha, sube en la liga semanal y gana fragmentos para completar tu colección de banderas. Desbloquea marcos, colores de nombre y pergaminos de mapas antiguos.
 
 JUEGA CON TUS AMIGOS
-Crea una partida, comparte el código y enfrentaos en directo o cuando queráis. Añade amigos, invítalos con un toque y comparad vuestras puntuaciones.
+Crea una partida, comparte el código y enfrentaos en directo o cuando queráis. Añade amigos, rétalos a duelos y sube en la clasificación Elo de la temporada.
 
-CLASIFICACIONES Y PERFIL
-Sube en las clasificaciones y sigue tu historial, tus rachas y tus logros. La cuenta es opcional: puedes jugar sin registrarte.
+CLASIFICACIONES Y PASAPORTE
+Clasificaciones por juego, dificultad y continente, puntuaciones del día y Elo. Tu pasaporte guarda tu historial, tus récords y tus logros. La cuenta es opcional: puedes jugar sin registrarte.
 
 ATLAS
 Explora el mapa del mundo: toca un país para ver su capital, población, superficie, PIB y países vecinos.
@@ -183,35 +201,41 @@ GeoGame – Jogos de geografia
 **Descrição curta** (78/80)
 
 ```
-Bandeiras, capitais, fronteiras, quiz: a geografia em jogos, só ou com amigos.
+6 desafios geo por dia: bandeiras, capitais, fronteiras, ligas e multijogador.
 ```
 
 **Descrição completa**
 
 ```
-O GeoGame transforma a geografia em jogos curtos, bonitos e viciantes. Encontre países no mapa, adivinhe uma bandeira, uma capital ou um país só pelas fronteiras, e volte todo dia para novos desafios.
+O GeoGame transforma a geografia em jogos curtos, bonitos e viciantes. Gire o globo, coloque países no mapa, adivinhe uma bandeira, uma capital ou um país só pelas fronteiras, e volte todo dia para 6 novos desafios.
 
-DESAFIOS DIÁRIOS
-Novos desafios todo dia à meia-noite, os mesmos para todo mundo:
+6 DESAFIOS TODO DIA
+Novos à meia-noite, os mesmos para todo mundo:
+• Desafio do dia: 12 perguntas sobre países, bandeiras e capitais, cada vez mais difíceis ao longo da semana.
+• O País do dia: adivinhe um país em 4 etapas (fronteiras, bandeira, capital, mapa) e descubra a ficha dele.
 • BorderGuess: adivinhe um país só pelas fronteiras.
 • Country Clue: encontre o país com dicas de distância, direção, hemisfério, área e população.
 • Voyage Voyage: ligue dois países passando pelas fronteiras em comum, pelo caminho mais curto.
 • Country Ranking: ordene países por população, área ou PIB.
-• Quiz Geo: uma pergunta por dia para desafiar seus amigos.
-Quer mais? Cada jogo também tem um modo infinito.
+Quer continuar? Esses jogos também existem em modo infinito.
 
 JOGOS NO SEU NÍVEL
-• Encontre o País: coloque todos os países no mapa-múndi.
-• Encontre a Bandeira: identifique o país pela bandeira.
-• Encontre a Capital: encontre a capital pela bandeira e pelo nome do país.
+• Encontre o País, Encontre a Bandeira, Encontre a Capital: do Fácil ao Impossível, até os 238 países, ou continente por continente.
+• Ascensão: comece pelos países fáceis e suba até os mais difíceis na mesma partida.
+• Hardcore: coloque os países em um mapa sem fronteiras.
+• Bandeira incompleta: reconheça uma bandeira mesmo com uma faixa faltando.
 • Sobrevivência: encadeie rodadas de vários jogos, cada erro custa uma vida.
-Escolha a dificuldade (do Fácil ao Hardcore, até os 238 países) ou jogue continente por continente.
+• Quiz Geo: encadeie perguntas de geografia e história.
+• Os meus erros: jogue de novo os países que resistem a você até dominá-los.
+
+EVOLUA TODO DIA
+Ganhe XP, suba de nível e cumpra as missões do dia e da semana. Mantenha sua sequência, suba na liga semanal e ganhe fragmentos para completar sua coleção de bandeiras. Desbloqueie molduras, cores de apelido e pergaminhos de mapas antigos.
 
 JOGUE COM SEUS AMIGOS
-Crie uma partida, compartilhe o código e enfrentem-se ao vivo ou cada um no seu tempo. Adicione amigos, convide-os com um toque e comparem as pontuações.
+Crie uma partida, compartilhe o código e enfrentem-se ao vivo ou cada um no seu tempo. Adicione amigos, desafie-os para duelos e suba no ranking Elo da temporada.
 
-RANKINGS E PERFIL
-Suba nos rankings e acompanhe seu histórico, suas sequências e suas conquistas. A conta é opcional: dá para jogar sem se cadastrar.
+RANKINGS E PASSAPORTE
+Rankings por jogo, dificuldade e continente, pontuações do dia e Elo. Seu passaporte guarda seu histórico, seus recordes e suas conquistas. A conta é opcional: dá para jogar sem se cadastrar.
 
 ATLAS
 Explore o mapa-múndi: toque em um país para ver a capital, a população, a área, o PIB e os vizinhos.
@@ -238,35 +262,41 @@ GeoGame – Geografie-Spiele
 **Kurzbeschreibung** (79/80)
 
 ```
-Flaggen, Hauptstädte, Grenzen, Quiz: Geografie spielen, solo oder mit Freunden.
+6 Geo-Challenges täglich: Flaggen, Hauptstädte, Grenzen, Ligen und Multiplayer.
 ```
 
 **Vollständige Beschreibung**
 
 ```
-GeoGame macht Geografie zu kurzen, schönen Spielen mit Suchtfaktor. Finde Länder auf der Karte, errate eine Flagge, eine Hauptstadt oder ein Land nur an seinen Grenzen, und komm jeden Tag für neue Challenges wieder.
+GeoGame macht Geografie zu kurzen, schönen Spielen mit Suchtfaktor. Dreh den Globus, setze Länder auf die Karte, errate eine Flagge, eine Hauptstadt oder ein Land nur an seinen Grenzen, und komm jeden Tag für 6 neue Challenges wieder.
 
-TÄGLICHE CHALLENGES
-Jeden Tag um Mitternacht neue Challenges, für alle gleich:
+6 CHALLENGES JEDEN TAG
+Jeden Tag um Mitternacht neu, für alle gleich:
+• Tages-Challenge: 12 Fragen zu Ländern, Flaggen und Hauptstädten, im Lauf der Woche immer kniffliger.
+• Land des Tages: Errate ein Land in 4 Schritten (Grenzen, Flagge, Hauptstadt, Karte) und entdecke dann sein Profil.
 • BorderGuess: Errate ein Land nur an seinen Grenzen.
 • Country Clue: Finde das Land mit Hinweisen zu Entfernung, Richtung, Hemisphäre, Fläche und Einwohnern.
 • Voyage Voyage: Verbinde zwei Länder über ihre gemeinsamen Grenzen, auf dem kürzesten Weg.
 • Country Ranking: Ordne Länder nach Einwohnern, Fläche oder BIP.
-• Geo-Quiz: eine Frage pro Tag, um deine Freunde herauszufordern.
-Lust auf mehr? Jedes Spiel hat auch einen Endlosmodus.
+Lust auf mehr? Diese Spiele gibt es auch im Endlosmodus.
 
 SPIELE FÜR DEIN NIVEAU
-• Finde das Land: Setze jedes Land auf die Weltkarte.
-• Finde die Flagge: Erkenne das Land an seiner Flagge.
-• Finde die Hauptstadt: Finde die Hauptstadt anhand von Flagge und Ländernamen.
+• Finde das Land, Finde die Flagge, Finde die Hauptstadt: von Leicht bis Unmöglich, bis zu allen 238 Ländern oder Kontinent für Kontinent.
+• Aufstieg: Starte mit leichten Ländern und steige im selben Spiel bis zu den schwersten auf.
+• Hardcore: Setze Länder auf eine Karte ohne Grenzen.
+• Unvollständige Flagge: Erkenne eine Flagge, obwohl ein Streifen fehlt.
 • Survival: Spiele Runden aus mehreren Spielen am Stück, jeder Fehler kostet ein Leben.
-Wähle deine Schwierigkeit (von Leicht bis Hardcore, bis zu allen 238 Ländern) oder spiele Kontinent für Kontinent.
+• Geo-Quiz: Beantworte Fragen zu Geografie und Geschichte am Stück.
+• Meine Fehler: Spiele die Länder, die dir Probleme machen, so lange erneut, bis du sie beherrschst.
+
+JEDEN TAG WEITERKOMMEN
+Sammle XP, steige im Level auf und erfülle die Tages- und Wochenmissionen. Halte deine Serie, steige in der Wochenliga auf und verdiene Fragmente, um deine Flaggensammlung zu vervollständigen. Schalte Rahmen, Namensfarben und Pergamente alter Karten frei.
 
 SPIEL MIT FREUNDEN
-Erstelle ein Spiel, teile den Code und tretet live oder zeitversetzt gegeneinander an. Füge Freunde hinzu, lade sie mit einem Tipp ein und vergleicht eure Punkte.
+Erstelle ein Spiel, teile den Code und tretet live oder zeitversetzt gegeneinander an. Füge Freunde hinzu, fordere sie zu Duellen heraus und steige in der Elo-Rangliste der Saison auf.
 
-RANGLISTEN UND PROFIL
-Steig in den Ranglisten auf und verfolge deinen Verlauf, deine Serien und Erfolge. Ein Konto ist freiwillig: Du kannst ohne Anmeldung spielen.
+RANGLISTEN UND REISEPASS
+Ranglisten nach Spiel, Schwierigkeit und Kontinent, Tageswertungen und Elo. Dein Reisepass bewahrt deinen Verlauf, deine Rekorde und deine Erfolge auf. Ein Konto ist freiwillig: Du kannst ohne Anmeldung spielen.
 
 ATLAS
 Erkunde die Weltkarte: Tippe auf ein Land, um Hauptstadt, Einwohner, Fläche, BIP und Nachbarländer zu sehen.
@@ -290,38 +320,44 @@ Erste Version von GeoGame für Android: tägliche Challenges, Spiele mit einstel
 GeoGame – Giochi di geografia
 ```
 
-**Descrizione breve** (78/80)
+**Descrizione breve** (75/80)
 
 ```
-Bandiere, capitali, confini, quiz: la geografia in gioco, da solo o con amici.
+6 sfide geo al giorno: bandiere, capitali, confini, leghe e multigiocatore.
 ```
 
 **Descrizione completa**
 
 ```
-GeoGame trasforma la geografia in giochi brevi, belli e che creano dipendenza. Trova i paesi sulla mappa, indovina una bandiera, una capitale o un paese solo dai suoi confini, e torna ogni giorno per nuove sfide.
+GeoGame trasforma la geografia in giochi brevi, belli e che creano dipendenza. Fai girare il globo, posiziona i paesi sulla mappa, indovina una bandiera, una capitale o un paese solo dai suoi confini, e torna ogni giorno per 6 nuove sfide.
 
-SFIDE QUOTIDIANE
-Nuove sfide ogni giorno a mezzanotte, uguali per tutti:
+6 SFIDE OGNI GIORNO
+Nuove a mezzanotte, uguali per tutti:
+• Sfida del giorno: 12 domande su paesi, bandiere e capitali, sempre più difficili con il passare della settimana.
+• Il Paese del giorno: indovina un paese in 4 tappe (confini, bandiera, capitale, mappa), poi scopri la sua scheda.
 • BorderGuess: indovina un paese solo dai suoi confini.
 • Country Clue: trova il paese con indizi su distanza, direzione, emisfero, superficie e popolazione.
 • Voyage Voyage: collega due paesi attraverso i confini in comune, con il percorso più breve.
 • Country Ranking: ordina i paesi per popolazione, superficie o PIL.
-• Quiz Geo: una domanda al giorno per sfidare i tuoi amici.
-Ne vuoi ancora? Ogni gioco ha anche una modalità infinita.
+Vuoi continuare? Questi giochi esistono anche in modalità infinita.
 
 GIOCHI AL TUO LIVELLO
-• Trova il Paese: posiziona tutti i paesi sulla mappa del mondo.
-• Trova la Bandiera: riconosci il paese dalla sua bandiera.
-• Trova la Capitale: trova la capitale dalla bandiera e dal nome del paese.
+• Trova il Paese, Trova la Bandiera, Trova la Capitale: da Facile a Impossibile, fino a tutti i 238 paesi, o continente per continente.
+• Ascesa: inizia dai paesi facili e sali fino ai più difficili nella stessa partita.
+• Hardcore: posiziona i paesi su una mappa senza confini.
+• Bandiera incompleta: riconosci una bandiera anche con una banda mancante.
 • Sopravvivenza: gioca round di più giochi di fila, ogni errore costa una vita.
-Scegli la difficoltà (da Facile a Hardcore, fino a tutti i 238 paesi) o gioca continente per continente.
+• Quiz Geo: concatena domande di geografia e di storia.
+• I miei errori: rigioca i paesi che ti resistono finché non li padroneggi.
+
+PROGREDISCI OGNI GIORNO
+Guadagna XP, sali di livello e completa le missioni del giorno e della settimana. Mantieni la tua serie, scala la lega settimanale e guadagna frammenti per completare la tua collezione di bandiere. Sblocca cornici, colori del nome e pergamene di mappe antiche.
 
 GIOCA CON GLI AMICI
-Crea una partita, condividi il codice e sfidatevi in diretta o quando volete. Aggiungi amici, invitali con un tocco e confrontate i punteggi.
+Crea una partita, condividi il codice e sfidatevi in diretta o quando volete. Aggiungi amici, sfidali a duello e scala la classifica Elo della stagione.
 
-CLASSIFICHE E PROFILO
-Scala le classifiche e segui la tua cronologia, le tue serie e i tuoi traguardi. L'account è facoltativo: puoi giocare senza registrarti.
+CLASSIFICHE E PASSAPORTO
+Classifiche per gioco, difficoltà e continente, punteggi del giorno ed Elo. Il tuo passaporto conserva la tua cronologia, i tuoi record e i tuoi traguardi. L'account è facoltativo: puoi giocare senza registrarti.
 
 ATLANTE
 Esplora la mappa del mondo: tocca un paese per vederne capitale, popolazione, superficie, PIL e paesi confinanti.
@@ -345,38 +381,44 @@ Prima versione di GeoGame su Android: sfide quotidiane, giochi con difficoltà r
 GeoGame – Игры по географии
 ```
 
-**Краткое описание** (78/80)
+**Краткое описание** (66/80)
 
 ```
-Флаги, столицы, границы, викторины: география в играх — одному или с друзьями.
+6 гео-заданий в день: флаги, столицы, границы, лиги и мультиплеер.
 ```
 
 **Полное описание**
 
 ```
-GeoGame превращает географию в короткие, красивые и затягивающие игры. Находите страны на карте, угадывайте флаг, столицу или страну только по её границам и возвращайтесь каждый день за новыми заданиями.
+GeoGame превращает географию в короткие, красивые и затягивающие игры. Вращайте глобус, ставьте страны на карту, угадывайте флаг, столицу или страну только по её границам и возвращайтесь каждый день за 6 новыми заданиями.
 
-ЗАДАНИЯ ДНЯ
-Новые задания каждый день в полночь, одинаковые для всех:
+6 ЗАДАНИЙ КАЖДЫЙ ДЕНЬ
+Новые в полночь, одинаковые для всех:
+• Испытание дня: 12 вопросов о странах, флагах и столицах, с каждым днём недели всё сложнее.
+• Страна дня: угадайте страну за 4 шага (границы, флаг, столица, карта), а затем откройте её карточку.
 • BorderGuess: угадайте страну только по её границам.
 • Country Clue: найдите страну по подсказкам о расстоянии, направлении, полушарии, площади и населении.
 • Voyage Voyage: соедините две страны через общие границы кратчайшим путём.
 • Country Ranking: расставьте страны по населению, площади или ВВП.
-• Гео-викторина: один вопрос в день, чтобы бросить вызов друзьям.
-Хотите ещё? У каждой игры есть бесконечный режим.
+Хотите продолжить? У этих игр есть и бесконечный режим.
 
 ИГРЫ ПОД ВАШ УРОВЕНЬ
-• Найди страну: отметьте все страны на карте мира.
-• Найди флаг: узнайте страну по флагу.
-• Найди столицу: назовите столицу по флагу и названию страны.
+• Найди страну, Найди флаг, Найди столицу: от лёгкого до невозможного уровня, до всех 238 стран или по континентам.
+• Восхождение: начните с лёгких стран и поднимитесь до самых трудных в одной игре.
+• Хардкор: ставьте страны на карту без границ.
+• Неполный флаг: узнайте флаг, даже если не хватает полосы.
 • Выживание: проходите раунды разных игр подряд, каждая ошибка стоит жизни.
-Выберите сложность (от лёгкой до Hardcore, вплоть до всех 238 стран) или играйте по континентам.
+• Гео-викторина: отвечайте подряд на вопросы по географии и истории.
+• Мои ошибки: переигрывайте страны, которые вам не даются, пока не освоите их.
+
+РАЗВИВАЙТЕСЬ КАЖДЫЙ ДЕНЬ
+Зарабатывайте опыт, повышайте уровень и выполняйте миссии дня и недели. Сохраняйте серию, поднимайтесь в недельной лиге и получайте фрагменты, чтобы собрать коллекцию флагов. Открывайте рамки, цвета ника и свитки старинных карт.
 
 ИГРАЙТЕ С ДРУЗЬЯМИ
-Создайте игру, поделитесь кодом и соревнуйтесь в реальном времени или когда удобно. Добавляйте друзей, приглашайте их одним касанием и сравнивайте результаты.
+Создайте игру, поделитесь кодом и соревнуйтесь в реальном времени или когда удобно. Добавляйте друзей, вызывайте их на дуэли и поднимайтесь в рейтинге Эло сезона.
 
-РЕЙТИНГИ И ПРОФИЛЬ
-Поднимайтесь в рейтингах, следите за историей игр, сериями и достижениями. Аккаунт не обязателен: играть можно без регистрации.
+РЕЙТИНГИ И ПАСПОРТ
+Рейтинги по играм, сложности и континентам, результаты дня и рейтинг Эло. Паспорт хранит вашу историю, рекорды и достижения. Аккаунт не обязателен: играть можно без регистрации.
 
 АТЛАС
 Исследуйте карту мира: нажмите на страну, чтобы увидеть её столицу, население, площадь, ВВП и соседей.
@@ -400,38 +442,44 @@ GeoGame превращает географию в короткие, краси�
 GeoGame – Ігри з географії
 ```
 
-**Короткий опис** (80/80)
+**Короткий опис** (73/80)
 
 ```
-Прапори, столиці, кордони, вікторини: географія в іграх — наодинці чи з друзями.
+6 гео-випробувань на день: прапори, столиці, кордони, ліги й мультиплеєр.
 ```
 
 **Повний опис**
 
 ```
-GeoGame перетворює географію на короткі, гарні й захопливі ігри. Знаходь країни на карті, вгадуй прапор, столицю чи країну лише за її кордонами та повертайся щодня за новими викликами.
+GeoGame перетворює географію на короткі, гарні й захопливі ігри. Крути глобус, став країни на карту, вгадуй прапор, столицю чи країну лише за її кордонами та повертайся щодня за 6 новими випробуваннями.
 
-ЧЕЛЕНДЖІ ДНЯ
-Нові челенджі щодня опівночі, однакові для всіх:
+6 ВИПРОБУВАНЬ НА ДЕНЬ
+Нові опівночі, однакові для всіх:
+• Випробування дня: 12 запитань про країни, прапори й столиці, які ускладнюються впродовж тижня.
+• Країна дня: вгадай країну за 4 кроки (кордони, прапор, столиця, карта), а потім відкрий її картку.
 • BorderGuess: вгадай країну лише за її кордонами.
 • Country Clue: знайди країну за підказками про відстань, напрямок, півкулю, площу та населення.
 • Voyage Voyage: з’єднай дві країни через спільні кордони найкоротшим шляхом.
 • Country Ranking: розстав країни за населенням, площею чи ВВП.
-• Гео-вікторина: одне запитання на день, щоб кинути виклик друзям.
-Хочеш більше? Кожна гра має й нескінченний режим.
+Хочеш продовжити? Ці ігри мають і нескінченний режим.
 
 ІГРИ ДЛЯ ТВОГО РІВНЯ
-• Знайди країну: познач усі країни на карті світу.
-• Знайди прапор: визнач країну за її прапором.
-• Знайди столицю: назви столицю за прапором і назвою країни.
+• Знайди країну, Знайди прапор, Знайди столицю: від легкого до неможливого рівня, до всіх 238 країн або по континентах.
+• Сходження: почни з легких країн і піднімися до найважчих в одній грі.
+• Хардкор: став країни на карту без кордонів.
+• Неповний прапор: впізнай прапор, навіть якщо бракує смуги.
 • Виживання: проходь раунди різних ігор поспіль, кожна помилка коштує життя.
-Обери складність (від легкої до Hardcore, аж до всіх 238 країн) або грай по континентах.
+• Гео-вікторина: відповідай поспіль на запитання з географії та історії.
+• Мої помилки: перегравай країни, які тобі не даються, доки не опануєш їх.
+
+РОБИ ПРОГРЕС ЩОДНЯ
+Здобувай досвід, підвищуй рівень і виконуй місії дня та тижня. Зберігай серію, піднімайся в тижневій лізі й здобувай фрагменти, щоб зібрати колекцію прапорів. Відкривай рамки, кольори нікнейма та сувої старовинних карт.
 
 ГРАЙ З ДРУЗЯМИ
-Створи гру, поділися кодом і змагайтеся наживо або коли зручно. Додавай друзів, запрошуй їх одним дотиком і порівнюйте результати.
+Створи гру, поділися кодом і змагайтеся наживо або коли зручно. Додавай друзів, виклич їх на дуелі й піднімайся в рейтингу Ело сезону.
 
-РЕЙТИНГИ ТА ПРОФІЛЬ
-Піднімайся в рейтингах, стеж за історією ігор, серіями та досягненнями. Обліковий запис необов’язковий: грати можна без реєстрації.
+РЕЙТИНГИ ТА ПАСПОРТ
+Рейтинги за іграми, складністю та континентами, результати дня й рейтинг Ело. Паспорт зберігає твою історію, рекорди та досягнення. Обліковий запис необов’язковий: грати можна без реєстрації.
 
 АТЛАС
 Досліджуй карту світу: торкнись країни, щоб побачити її столицю, населення, площу, ВВП і сусідів.
@@ -455,38 +503,44 @@ GeoGame перетворює географію на короткі, гарні 
 GeoGame – Aardrijkskunde
 ```
 
-**Korte beschrijving** (80/80)
+**Korte beschrijving** (72/80)
 
 ```
-Vlaggen, hoofdsteden, grenzen, quiz: speel aardrijkskunde, solo of met vrienden.
+6 geo-uitdagingen per dag: vlaggen, hoofdsteden, grenzen en multiplayer.
 ```
 
 **Volledige beschrijving**
 
 ```
-GeoGame maakt van aardrijkskunde korte, mooie en verslavende spellen. Vind landen op de kaart, raad een vlag, een hoofdstad of een land aan de hand van alleen zijn grenzen, en kom elke dag terug voor nieuwe uitdagingen.
+GeoGame maakt van aardrijkskunde korte, mooie en verslavende spellen. Draai de wereldbol, zet landen op de kaart, raad een vlag, een hoofdstad of een land aan de hand van alleen zijn grenzen, en kom elke dag terug voor 6 nieuwe uitdagingen.
 
-DAGELIJKSE UITDAGINGEN
-Elke dag om middernacht nieuwe uitdagingen, voor iedereen dezelfde:
+6 UITDAGINGEN PER DAG
+Nieuw om middernacht, voor iedereen dezelfde:
+• Dagelijkse uitdaging: 12 vragen over landen, vlaggen en hoofdsteden, die in de loop van de week steeds pittiger worden.
+• Land van de dag: raad een land in 4 stappen (grenzen, vlag, hoofdstad, kaart) en ontdek dan zijn profiel.
 • BorderGuess: raad een land aan de hand van alleen zijn grenzen.
 • Country Clue: vind het land met aanwijzingen over afstand, richting, halfrond, oppervlakte en inwoners.
 • Voyage Voyage: verbind twee landen via hun gemeenschappelijke grenzen, langs de kortste route.
-• Country Ranking: rangschik landen op inwoners, oppervlakte of bbp.
-• Geoquiz: één vraag per dag om je vrienden uit te dagen.
-Meer zin? Elk spel heeft ook een eindeloze modus.
+• Landenranglijst: rangschik landen op inwoners, oppervlakte of bbp.
+Zin om door te gaan? Deze spellen hebben ook een eindeloze modus.
 
 SPELLEN OP JOUW NIVEAU
-• Vind het land: zet elk land op de wereldkaart.
-• Vind de vlag: herken het land aan zijn vlag.
-• Vind de hoofdstad: vind de hoofdstad aan de hand van de vlag en de landnaam.
+• Zoek het land, Zoek de vlag, Zoek de hoofdstad: van Makkelijk tot Onmogelijk, tot alle 238 landen, of continent per continent.
+• Ascension: begin met makkelijke landen en klim in hetzelfde spel op naar de moeilijkste.
+• Hardcore: zet landen op een kaart zonder grenzen.
+• Ontbrekende vlag: herken een vlag ook als er een streep ontbreekt.
 • Survival: speel achter elkaar rondes uit verschillende spellen, elke fout kost een leven.
-Kies je moeilijkheid (van Makkelijk tot Hardcore, tot alle 238 landen) of speel continent per continent.
+• Geoquiz: beantwoord achter elkaar vragen over aardrijkskunde en geschiedenis.
+• Mijn fouten: speel de landen die je maar niet lukken opnieuw tot je ze beheerst.
+
+KOM ELKE DAG VERDER
+Verdien XP, ga een level omhoog en voltooi de dagelijkse en wekelijkse missies. Behoud je reeks, klim in de weekcompetitie en verdien fragmenten om je vlaggencollectie compleet te maken. Speel kaders, naamkleuren en perkamenten van oude kaarten vrij.
 
 SPEEL MET VRIENDEN
-Maak een spel, deel de code en strijd live of op een ander moment tegen elkaar. Voeg vrienden toe, nodig ze met één tik uit en vergelijk jullie scores.
+Maak een spel, deel de code en strijd live of op een ander moment tegen elkaar. Voeg vrienden toe, daag ze uit voor duels en klim in de Elo-ranglijst van het seizoen.
 
-RANGLIJSTEN EN PROFIEL
-Klim in de ranglijsten en volg je geschiedenis, je reeksen en je prestaties. Een account is optioneel: je kunt spelen zonder in te loggen.
+RANGLIJSTEN EN PASPOORT
+Ranglijsten per spel, moeilijkheid en continent, dagscores en Elo. Je paspoort bewaart je geschiedenis, je records en je prestaties. Een account is optioneel: je kunt spelen zonder in te loggen.
 
 ATLAS
 Verken de wereldkaart: tik op een land om de hoofdstad, inwoners, oppervlakte, bbp en buurlanden te zien.

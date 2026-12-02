@@ -36,6 +36,8 @@
 .missions-tab-chevron { margin-left: auto; color: var(--sd-muted); transition: transform var(--sd-dur-fast); }
 .missions-tab--active .missions-tab-chevron { transform: rotate(180deg); }
 .missions-tab .xp-bar { height: 6px; }
+/* The tab's bar is made of spans (a button may only hold phrasing content): without this the fill stays inline and its width is ignored. */
+.missions-tab .xp-bar-fill { display: block; }
 .missions-tab:hover { border-color: var(--gg-accent-line); }
 .missions-tab--active { background: var(--sd-bg); border-color: var(--gg-accent-line); }
 .missions-tab--active strong { color: var(--sd-accent-strong); }

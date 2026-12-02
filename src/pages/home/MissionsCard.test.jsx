@@ -1,5 +1,6 @@
-// The missions card: level, the dailies and streak on one line, a tab for the day and one for the week with their
-// rewards (XP only for the daily missions, XP plus fragments by tier for the weekly ones) and the bonus line.
+// The missions card: level, the dailies and streak on one line, a folded row for the day and one for the week that
+// unfold their missions with their rewards (XP only for the daily missions, XP plus fragments by tier for the weekly
+// ones) and the bonus line.
 import React from 'react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -37,7 +38,7 @@ describe('MissionsCard', () => {
     mockAccount.current = null
     render_({ xp: null })
     expect(screen.getByText('missions.sign_in')).toBeTruthy()
-    expect(screen.queryByRole('tablist')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
   })
 
   it('shows the dailies played and the streak on one line, without the fragment tiers', () => {
@@ -57,21 +58,36 @@ describe('MissionsCard', () => {
     expect(container.querySelector('.missions-summary')).toBeNull()
   })
 
-  it('has a tab for the day and one for the week, with their counts and the time left, and no fold or help line', () => {
+  it('folds the day and the week into one row each, with their counts and the time left, and no help line', () => {
     const { container } = render_({ daily: [entry('play_3', 3, undefined, true), entry('play_5', 5), entry('flags_20', 20)], weekly: [entry('week_a', 5, 'easy')] })
-    const tabs = screen.getAllByRole('tab')
-    expect(tabs.map((tab) => tab.textContent)).toEqual([
-      'missions.tab_today 1/3missions.resets_hours {"count":12}',
-      'missions.tab_week 0/1missions.resets_days {"count":5}',
+    const rows = screen.getAllByRole('button')
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'missions.tab_today 1/3missions.resets_hours {"count":12}▾',
+      'missions.tab_week 0/1missions.resets_days {"count":5}▾',
     ])
-    expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['true', 'false'])
-    expect(screen.getByText('missions.play_5 {"count":5}')).toBeTruthy()
-    expect(screen.queryByText(/week_a/)).toBeNull()
-    expect(container.querySelector('.collapsible-head')).toBeNull()
-    expect(container.textContent).not.toContain('missions.details')
+    expect(rows.map((row) => row.getAttribute('aria-expanded'))).toEqual(['false', 'false'])
+    expect(container.querySelector('.missions-tab .xp-bar-fill').style.width).toBe('33%')
+    // Folded: no mission listed
+    expect(screen.queryByText('missions.play_5 {"count":5}')).toBeNull()
+    expect(container.querySelector('#missions-panel')).toBeNull()
     expect(container.textContent).not.toContain('missions.per_game')
     expect(container.textContent).not.toContain('missions.resets_daily')
     expect(container.textContent).not.toContain('missions.resets_weekly')
+  })
+
+  it('unfolds a period when its row is tapped, switches to the other one, and folds again on a second tap', () => {
+    render_({ daily: [entry('play_5', 5)], weekly: [entry('week_a', 5, 'easy')] })
+    const [today, week] = screen.getAllByRole('button')
+    fireEvent.click(today)
+    expect(today.getAttribute('aria-expanded')).toBe('true')
+    expect(screen.getByText('missions.play_5 {"count":5}')).toBeTruthy()
+    expect(screen.queryByText(/week_a/)).toBeNull()
+    fireEvent.click(week)
+    expect([today, week].map((row) => row.getAttribute('aria-expanded'))).toEqual(['false', 'true'])
+    expect(screen.getByText(/week_a/)).toBeTruthy()
+    fireEvent.click(week)
+    expect(week.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByText(/week_a/)).toBeNull()
   })
 
   it('pays XP only for the daily missions, then XP plus fragments by tier on the week tab, with the bonus line', () => {
@@ -81,11 +97,12 @@ describe('MissionsCard', () => {
       dailyBonus: false,
       weeklyBonus: true,
     })
+    fireEvent.click(screen.getAllByRole('button')[0])
     expect(container.querySelector('.mission-row .mission-reward').textContent).toBe('missions.reward {"xp":60}')
     expect(container.querySelector('.missions-bonus').textContent).toContain('missions.bonus {"count":3}')
     expect(container.querySelector('.missions-bonus').textContent).toContain('missions.reward {"xp":40}')
-    fireEvent.click(screen.getAllByRole('tab')[1])
-    expect(screen.getAllByRole('tab').map((tab) => tab.getAttribute('aria-selected'))).toEqual(['false', 'true'])
+    fireEvent.click(screen.getAllByRole('button')[1])
+    expect(screen.getAllByRole('button').map((row) => row.getAttribute('aria-expanded'))).toEqual(['false', 'true'])
     const rewards = [...container.querySelectorAll('.mission-row .mission-reward')].map((node) => node.textContent)
     expect(rewards).toEqual(['missions.reward {"xp":150} · 1 ◆', 'missions.reward {"xp":400} · 3 ◆'])
     const bonus = container.querySelector('.missions-bonus')

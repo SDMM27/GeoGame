@@ -129,6 +129,48 @@
   color: var(--sd-muted);
 }
 
+/* ---------- Layout: boarding passes, then the departures board, then the passport ---------- */
+/* One column on phones and tablets; on a wide screen the passport becomes a rail beside the boarding passes and the
+   departures board runs underneath at full width. */
+.home-flight-grid {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+
+@media (min-width: 1100px) {
+  .home-flight-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+    grid-template-areas:
+      "daily passport"
+      "games games";
+    align-items: start;
+    column-gap: 32px;
+  }
+
+  .home-daily { grid-area: daily; }
+  .home-games { grid-area: games; }
+
+  .home-flight-grid .passport {
+    grid-area: passport;
+    gap: 18px;
+    padding: 24px;
+  }
+
+  .home-flight-grid .passport-head { gap: 14px; }
+  .home-flight-grid .passport-intro,
+  .home-flight-grid .passport-stamps-wrap { flex-basis: 100%; }
+  .home-flight-grid .passport-stamps { gap: 10px; }
+  .home-flight-grid .passport-stamp { width: 80px; height: 80px; padding: 6px; }
+  .home-flight-grid .passport-stamp-label { font-size: 1rem; }
+  .home-flight-grid .passport-stamp-top,
+  .home-flight-grid .passport-stamp-bottom { font-size: 0.48rem; }
+
+  /* Two columns of passes beside the rail (three when they had the whole width) */
+  .home-flight-grid .boarding-passes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 /* ---------- Boarding passes ---------- */
 .boarding-passes {
   display: grid;
@@ -671,6 +713,50 @@
 }
 
 @media (max-width: 600px) {
+  /* A shorter hero: a smaller globe, no lead, the two panels side by side, the button across */
+  .flight-hero { gap: 12px; padding-top: 8px; }
+  .flight-hero .flight-globe { max-width: 220px; }
+  .flight-hero-copy { gap: 12px; align-items: stretch; }
+  .flight-hero-motto { display: none; }
+  .flight-hero-title { font-size: 2.1rem; }
+  .flight-hero-lead { display: none; }
+  .flight-hero-panels { flex-wrap: nowrap; gap: 8px; }
+  .flight-panel { flex: 1 1 0; min-width: 0; padding: 8px 12px; }
+  .flight-panel-value { font-size: 1.3rem; }
+  .flight-cta { justify-content: center; }
+
+  .flight-section-head h2 { font-size: 1.5rem; }
+
+  /* Boarding passes on one line: title and today's status on the left, the buttons on the right, no stub */
+  .boarding-passes { gap: 10px; }
+
+  .boarding-pass { --notch: 0px; }
+  .boarding-pass-stub { display: none; }
+  .boarding-pass-main::before { border-radius: 18px; border-right: 1px solid var(--ticket-line); }
+
+  .boarding-pass-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "title actions"
+      "top actions";
+    align-items: center;
+    gap: 4px 10px;
+    padding: 10px 12px;
+  }
+
+  .boarding-pass-top { grid-area: top; justify-content: flex-start; }
+  .boarding-pass-status { padding: 1px 8px; font-size: 0.68rem; }
+  .boarding-pass-title { grid-area: title; gap: 8px; font-size: 1rem; line-height: 1.15; }
+  /* GameEmblem sizes itself inline */
+  .boarding-pass-title .game-emblem { width: 28px !important; height: 28px !important; }
+  .boarding-pass-title-label { overflow-wrap: anywhere; }
+  .boarding-pass-desc { display: none; }
+  .boarding-pass-actions { grid-area: actions; gap: 6px; }
+  /* « Play » last, so it lines up on the right edge whatever buttons the pass has */
+  .boarding-pass-board { order: 1; flex-grow: 0; padding: 10px 12px; }
+  .boarding-pass-more { width: 40px; }
+
   .departures-brief {
     display: none;
   }
@@ -692,14 +778,6 @@
   .passport-stamp {
     width: 96px;
     height: 96px;
-  }
-
-  .boarding-pass {
-    --stub: 84px;
-  }
-
-  .boarding-pass-stub {
-    padding: 16px 10px;
   }
 }
 

@@ -1,5 +1,6 @@
-// Play tab: the signed-in player's level, the dailies played and the streak on one line, and the daily and weekly
-// missions (paying XP, see @shared/utils/missions) in a tab each, or an invitation to sign in for a visitor.
+// Play tab: the signed-in player's level, the dailies played and the streak on one line, then one folded row per period
+// (the day, the week) with its progress bar. A row unfolds that period's missions (paying XP, see
+// @shared/utils/missions) and folds them again on a second tap. A visitor gets an invitation to sign in.
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import { router } from 'expo-router'
 import type { TFunction } from 'i18next'
@@ -132,6 +133,7 @@ export function MissionsCard({ uid, missions }: { uid: string | null | undefined
   const styles = useStyles()
   const colors = useColors()
   const [selected, setSelected] = useState<TabId>('daily')
+  const [open, setOpen] = useState(false)
 
   if (!uid) {
     return (
@@ -170,27 +172,38 @@ export function MissionsCard({ uid, missions }: { uid: string | null | undefined
         {missions.xp && <Pill label={t('level.label', { level: (missions.xp as Xp).level })} color={colors.onAccent} background={colors.accent} />}
       </View>
       {dailies || streak ? <SummaryLine dailies={dailies} streak={streak} /> : null}
-      <View style={styles.tabs} accessibilityRole="tablist">
+      <View style={styles.tabs}>
         {tabs.map((tab) => {
-          const active = selected === tab.id
+          const shown = open && selected === tab.id
+          const done = doneCount(tab.entries)
+          const total = tab.entries.length
           return (
             <Touchable
               key={tab.id}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              onPress={() => setSelected(tab.id)}
-              style={[styles.tab, active && { borderColor: colors.accent }]}>
-              <Text variant="bodyStrong" color={active ? colors.accent : undefined} style={{ fontSize: 14 }}>
-                {`${tab.label} ${doneCount(tab.entries)}/${tab.entries.length}`}
-              </Text>
+              accessibilityRole="button"
+              accessibilityState={{ expanded: shown }}
+              onPress={() => {
+                setOpen(!shown)
+                setSelected(tab.id)
+              }}
+              style={[styles.tab, shown && { borderColor: colors.accent }]}>
+              <View style={styles.tabLine}>
+                <Text variant="bodyStrong" color={shown ? colors.accent : undefined} style={{ fontSize: 14 }}>
+                  {`${tab.label} ${done}/${total}`}
+                </Text>
+                <MaterialCommunityIcons name={shown ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textMuted} />
+              </View>
               <Text variant="caption" style={{ fontSize: 11 }}>
                 {tab.left}
               </Text>
+              <View style={styles.track}>
+                <View style={[styles.fill, { backgroundColor: colors.success, width: `${total ? (done / total) * 100 : 0}%` }]} />
+              </View>
             </Touchable>
           )
         })}
       </View>
-      {entries.length > 0 && (
+      {open && entries.length > 0 && (
         <View style={styles.group}>
           {entries.map((entry) => (
             <MissionRow key={entry.mission.id} entry={entry} reward={selected === 'daily' ? DAILY_REWARD : WEEKLY_TIERS[entry.mission.tier ?? 'easy']} />
@@ -235,13 +248,14 @@ const useStyles = makeStyles((colors) => ({
     flex: 1,
     minHeight: 44,
     justifyContent: 'center',
-    gap: 2,
+    gap: 4,
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
   },
+  tabLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.xs },
   mission: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   missionIcon: { width: 36, height: 36, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   missionTop: { flexDirection: 'row', alignItems: 'center', gap: space.sm },

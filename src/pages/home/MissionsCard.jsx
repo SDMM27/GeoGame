@@ -1,5 +1,6 @@
-// Home page: the player's level, the dailies played and the streak on one line, and the day's and week's missions
-// (one tab each) with their progress. Visitors get an invitation.
+// Home page: the player's level, the dailies played and the streak on one line, then one compact row per period
+// (the day, the week) with its progress. A row unfolds that period's missions; it folds them again when tapped twice.
+// Visitors get an invitation.
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -83,6 +84,7 @@ export default function MissionsCard({ missions }) {
   const { t } = useTranslation()
   const { account } = useAccount()
   const [selected, setSelected] = useState('daily')
+  const [open, setOpen] = useState(false)
 
   if (!account) {
     return (
@@ -119,24 +121,38 @@ export default function MissionsCard({ missions }) {
           {streak && <span className="missions-streak">🔥 {t('missions.streak_short', { count: streak.count })}</span>}
         </p>
       )}
-      <div className="missions-tabs" role="tablist">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            id={`missions-tab-${tab.id}`}
-            aria-selected={selected === tab.id}
-            aria-controls="missions-panel"
-            className={`missions-tab${selected === tab.id ? ' missions-tab--active' : ''}`}
-            onClick={() => setSelected(tab.id)}
-          >
-            <strong>{tab.label} {doneCount(tab.entries)}/{tab.entries.length}</strong>
-            <small>{tab.left}</small>
-          </button>
-        ))}
+      <div className="missions-tabs">
+        {tabs.map((tab) => {
+          const done = doneCount(tab.entries)
+          const total = tab.entries.length
+          const shown = open && selected === tab.id
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              id={`missions-tab-${tab.id}`}
+              aria-expanded={shown}
+              aria-controls="missions-panel"
+              className={`missions-tab${shown ? ' missions-tab--active' : ''}`}
+              onClick={() => {
+                setOpen(!shown)
+                setSelected(tab.id)
+              }}
+            >
+              <span className="missions-tab-line">
+                <strong>{tab.label} {done}/{total}</strong>
+                <small>{tab.left}</small>
+                <span className="missions-tab-chevron" aria-hidden="true">▾</span>
+              </span>
+              <span className="xp-bar" aria-hidden="true">
+                <span className="xp-bar-fill" style={{ width: `${total ? Math.round((done / total) * 100) : 0}%` }} />
+              </span>
+            </button>
+          )
+        })}
       </div>
-      <div id="missions-panel" role="tabpanel" aria-labelledby={`missions-tab-${selected}`}>
+      {open && (
+      <div id="missions-panel" role="region" aria-labelledby={`missions-tab-${selected}`}>
         {missions.loading && !daily.length ? (
           <p className="missions-loading">…</p>
         ) : selected === 'daily' ? (
@@ -166,6 +182,7 @@ export default function MissionsCard({ missions }) {
           </>
         )}
       </div>
+      )}
     </article>
   )
 }

@@ -4,7 +4,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, ScrollView, TextInput, View } from 'react-native'
+import { Modal, ScrollView, TextInput, View } from 'react-native'
 
 import { useDecoration } from '@shared/hooks/useDecoration'
 import { useXp } from '@shared/hooks/useXp'
@@ -16,6 +16,7 @@ import { readHistoricalFlags } from '@shared/utils/historicalFlagCollection'
 import { fetchPublicData, onPublicDataPatched } from '@shared/utils/publicProfile'
 
 import { Kicker, ScreenTitle } from '@/components/flight'
+import { ModalBackdrop } from '@/components/ModalBackdrop'
 import { Button, Text, Touchable } from '@/components/ui'
 import { useTestMode } from '@/testMode'
 import { makeStyles, radius, space, useColors } from '@/theme'
@@ -75,6 +76,9 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
   // The choice being saved, shown instead of the saved one meanwhile
   const [pending, setPending] = useState<Decoration | null>(null)
   const [failed, setFailed] = useState(false)
+  // Three even columns: the tile width comes from the measured list width, so tiles line up whatever their label
+  const [gridWidth, setGridWidth] = useState(0)
+  const tile = gridWidth ? { width: Math.floor((gridWidth - 2 * space.sm) / 3) } : null
   const current = pending ?? saved
   const { nameColor } = decorationStyle(current)
 
@@ -126,11 +130,12 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
         icon={<MaterialCommunityIcons name="palette-outline" size={20} color={colors.text} />}
       />
       <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
-        <Pressable style={styles.backdrop} onPress={() => setOpen(false)} accessibilityLabel={t('decorations.close')}>
-          <Pressable style={styles.sheet} onPress={(event) => event.stopPropagation()}>
+        <ModalBackdrop style={styles.backdrop} onClose={() => setOpen(false)} label={t('decorations.close')}>
+          <View style={styles.sheet}>
             <ScreenTitle size={20}>{t('decorations.title')}</ScreenTitle>
             <Text variant="caption">{t('decorations.hint')}</Text>
-            <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: space.lg }}>
+            <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: space.lg }}
+              onLayout={(event) => setGridWidth(event.nativeEvent.layout.width)}>
               <View style={styles.preview} accessibilityLabel={t('decorations.preview')}>
                 <Avatar username={username} size={56} decoration={current} />
                 <Text variant="title" numberOfLines={1} color={nameColor ?? undefined} style={{ flexShrink: 1 }}>
@@ -151,9 +156,9 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
                         accessibilityState={{ selected, disabled: !!locked }}
                         disabled={!!locked}
                         onPress={() => choose({ frame: item.id })}
-                        style={[styles.option, selected && styles.optionSelected, !!locked && { opacity: 0.45 }]}>
+                        style={[styles.option, tile, selected && styles.optionSelected, !!locked && { opacity: 0.45 }]}>
                         <Avatar username={username} size={36} decoration={{ frame: item.id, color: DEFAULT_DECORATION.color }} />
-                        <Text variant="caption" numberOfLines={1} color={selected ? colors.text : colors.textMuted}>
+                        <Text variant="caption" numberOfLines={2} style={styles.name} color={selected ? colors.text : colors.textMuted}>
                           {t(`decorations.frame.${item.id}`)}
                         </Text>
                         {locked && (
@@ -180,9 +185,9 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
                         accessibilityState={{ selected, disabled: !!locked }}
                         disabled={!!locked}
                         onPress={() => choose({ color: item.id })}
-                        style={[styles.option, selected && styles.optionSelected, !!locked && { opacity: 0.45 }]}>
+                        style={[styles.option, tile, selected && styles.optionSelected, !!locked && { opacity: 0.45 }]}>
                         <View style={[styles.swatch, { backgroundColor: item.value ?? colors.textMuted }]} />
-                        <Text variant="caption" numberOfLines={1} color={selected ? colors.text : colors.textMuted}>
+                        <Text variant="caption" numberOfLines={2} style={styles.name} color={selected ? colors.text : colors.textMuted}>
                           {t(`decorations.color.${item.id}`)}
                         </Text>
                         {locked && (
@@ -220,9 +225,9 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
                         accessibilityRole="radio"
                         accessibilityState={{ selected: !current.flag }}
                         onPress={() => chooseFlag(null)}
-                        style={[styles.option, !current.flag && styles.optionSelected]}>
+                        style={[styles.option, tile, !current.flag && styles.optionSelected]}>
                         <Avatar username={username} size={36} flag={null} />
-                        <Text variant="caption" numberOfLines={1} color={!current.flag ? colors.text : colors.textMuted}>
+                        <Text variant="caption" numberOfLines={2} style={styles.name} color={!current.flag ? colors.text : colors.textMuted}>
                           {t('decorations.flag_none')}
                         </Text>
                       </Touchable>
@@ -236,9 +241,9 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
                             accessibilityState={{ selected }}
                             accessibilityLabel={t('decorations.flag_alt', { country: countryName(iso) })}
                             onPress={() => chooseFlag(iso)}
-                            style={[styles.option, selected && styles.optionSelected]}>
+                            style={[styles.option, tile, selected && styles.optionSelected]}>
                             <FlagDisc iso={iso} size={36} />
-                            <Text variant="caption" numberOfLines={1} color={selected ? colors.text : colors.textMuted} style={{ maxWidth: 76 }}>
+                            <Text variant="caption" numberOfLines={2} style={styles.name} color={selected ? colors.text : colors.textMuted}>
                               {countryName(iso)}
                             </Text>
                           </Touchable>
@@ -263,8 +268,8 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
               </Text>
             )}
             <Button label={t('decorations.close')} variant="secondary" onPress={() => setOpen(false)} />
-          </Pressable>
-        </Pressable>
+          </View>
+        </ModalBackdrop>
       </Modal>
     </>
   )
@@ -286,16 +291,17 @@ const useStyles = makeStyles((colors) => ({
   preview: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.bg },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   option: {
-    minWidth: 76,
+    minHeight: 92,
     alignItems: 'center',
     gap: 4,
-    paddingHorizontal: space.sm,
+    paddingHorizontal: space.xs,
     paddingVertical: space.sm,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.bg,
   },
+  name: { textAlign: 'center' },
   optionSelected: { borderColor: colors.accent, backgroundColor: `${colors.accent}1F` },
   search: {
     paddingHorizontal: space.md,

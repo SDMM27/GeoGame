@@ -2,10 +2,10 @@
 // stopovers, dashed great-circle routes, a plane flying Paris → Tokyo, and the « Find: <city> » mini-game (spin the
 // globe until the city sits in the reticle). Under reduced motion mountCanvas draws one still frame, redrawn when the
 // player drags: no spin, no plane, no dash animation, but the game still works by hand.
-import { geoCircle, geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath, geoRotation } from 'd3-geo'
+import { geoDistance, geoGraticule10, geoInterpolate, geoOrthographic, geoPath, geoRotation } from 'd3-geo'
 import { alpha, mono } from '@sdmm/design/js'
 import { discoFrameTime, discoRgb } from '../../utils/globeSkins'
-import { CITY_LIGHTS, antipode, cityLightLevels, skyPaletteAt, subsolarPoint } from '../../utils/sunlight'
+import { CITY_LIGHTS, cityLightLevels, skyPaletteAt, subsolarPoint } from '../../utils/sunlight'
 
 export const CITIES = [
   { code: 'TYO', key: 'tokyo', at: [139.7, 35.7] },
@@ -45,9 +45,9 @@ const wrap = (deg) => ((((deg + 180) % 360) + 360) % 360) - 180
 
 const readVar = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback
 
-// The day/night skins (globeSkins `sun`). Twilight bands of the terminator skin: [radius around the night point, fill]
-// — a warm golden hour, then the night darkening by steps (civil, nautical, astronomical twilight).
-const TWILIGHT = [[97, 'rgba(255,170,90,0.16)'], [90, 'rgba(3,6,18,0.28)'], [84, 'rgba(3,6,18,0.18)'], [78, 'rgba(3,6,18,0.14)'], [72, 'rgba(3,6,18,0.1)']]
+// The day/night skins (globeSkins `sun`).
+// The sunlit skin's night: a deep blue veil, light enough that the land stays readable under the city lights.
+const NIGHT_SHADE = 135 // alpha out of 255
 const SUNLIT_BUFFER = 160 // px: the per-pixel light of the sunlit skin is computed at most this wide, then scaled up
 const RAD = Math.PI / 180
 
@@ -74,7 +74,7 @@ function paintSunlight(image, n, sun) {
         d[k] = 255; d[k + 1] = 245; d[k + 2] = 220; d[k + 3] = Math.min(140, glint * 160)
       } else {
         const rim = Math.max(0, 1 - Math.abs(dot + 0.02) / 0.08) * 0.35
-        d[k] = 2 + rim * 200; d[k + 1] = 5 + rim * 90; d[k + 2] = 16 + rim * 30; d[k + 3] = (1 - lit) * 215 + 18 * (1 - nz)
+        d[k] = 6 + rim * 200; d[k + 1] = 14 + rim * 90; d[k + 2] = 42 + rim * 30; d[k + 3] = (1 - lit) * NIGHT_SHADE + 18 * (1 - nz)
       }
     }
   }
@@ -191,25 +191,6 @@ export function createGlobeScene(land, events) {
     }
   }
 
-  let twilight = { key: '', bands: [] } // the twilight circles, rebuilt only when the sun has moved
-  const drawTerminator = (ctx, path, sun) => {
-    const night = antipode(sun)
-    const key = night.map((v) => v.toFixed(1)).join()
-    if (twilight.key !== key) twilight = { key, bands: TWILIGHT.map(([radius, fill]) => [geoCircle().center(night).radius(radius)(), fill]) }
-    ctx.save(); ctx.beginPath(); path(sphere); ctx.clip()
-    for (const [band, fill] of twilight.bands) {
-      ctx.beginPath(); path(band); ctx.fillStyle = fill; ctx.fill()
-    }
-    ctx.restore()
-    // The sun's glow where it stands overhead, when on this side
-    if (geoDistance(sun, [view.lon, view.lat]) < Math.PI / 2) {
-      const [x, y] = projection(sun)
-      const glow = ctx.createRadialGradient(x, y, 0, x, y, 22)
-      glow.addColorStop(0, 'rgba(255,210,122,0.85)'); glow.addColorStop(0.3, 'rgba(255,210,122,0.35)'); glow.addColorStop(1, 'rgba(255,210,122,0)')
-      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill()
-    }
-  }
-
   const drawSunlit = (ctx, cx, cy, r, sun) => {
     const n = Math.min(SUNLIT_BUFFER, Math.ceil(r * 2))
     if (sunlitBuffer?.n !== n) {
@@ -271,9 +252,10 @@ export function createGlobeScene(land, events) {
     ctx.fillStyle = disco ? `rgb(${Math.round(dr * 255)}, ${Math.round(dg * 255)}, ${Math.round(db * 255)})` : colors.land
     ctx.fill()
     ctx.lineWidth = 0.7; ctx.strokeStyle = colors.landEdge; ctx.stroke()
-    if (skin?.sun === 'terminator') drawTerminator(ctx, path, sun)
-    if (skin?.sun === 'sunlit') drawSunlit(ctx, cx, cy, r, sun)
-    if (skin?.sun === 'terminator' || skin?.sun === 'sunlit') drawCityLights(ctx, sun, skin.sun === 'sunlit' ? -3 : -4)
+    if (skin?.sun === 'sunlit') {
+      drawSunlit(ctx, cx, cy, r, sun)
+      drawCityLights(ctx, sun, -3)
+    }
 
     // Routes: dashes that run along the arcs
     ctx.save()

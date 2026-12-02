@@ -61,6 +61,11 @@ describe('globe skins', () => {
     expect(activeSkin('gold', { level: 30 }).id).toBe('gold')
   })
 
+  it('gives the wearers of the removed terminator skin the sunlit one', () => {
+    expect(globeSkin('terminator').id).toBe('sunlit')
+    expect(activeSkin('terminator', { level: 10 }).id).toBe('sunlit')
+  })
+
   it('fires the easter egg once, on the find that reaches the threshold', () => {
     expect(reachesEasterEgg(EASTER_EGG_SCORE - 100, EASTER_EGG_SCORE)).toBe(true)
     expect(reachesEasterEgg(EASTER_EGG_SCORE, EASTER_EGG_SCORE + 100)).toBe(false)

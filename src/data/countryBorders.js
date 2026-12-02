@@ -189,7 +189,6 @@ export const countryBorders = {
     "TN",
     "LY",
     "NE",
-    "EH",
     "MR",
     "ML",
     "MA"
@@ -247,11 +246,6 @@ export const countryBorders = {
     "BJ",
     "BF",
     "GH"
-  ],
-  "EH": [
-    "DZ",
-    "MR",
-    "MA"
   ],
   "IE": [
     "GB"
@@ -483,7 +477,7 @@ export const countryBorders = {
     "DZ",
     "ML",
     "SN",
-    "EH"
+    "MA"
   ],
   "SK": [
     "AT",
@@ -965,7 +959,7 @@ export const countryBorders = {
   ],
   "MA": [
     "DZ",
-    "EH",
+    "MR",
     "ES"
   ],
   "BA": [

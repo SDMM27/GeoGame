@@ -235,10 +235,6 @@
     "axis": "h",
     "band": 1
   },
-  "EH": {
-    "axis": "h",
-    "band": 0
-  },
   "ER": {
     "axis": "h",
     "band": 0

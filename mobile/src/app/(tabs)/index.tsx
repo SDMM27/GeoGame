@@ -275,37 +275,6 @@ export default function HomeScreen() {
         </DeparturesBoard>
       </View>
 
-      <View style={[styles.pad, { marginTop: space.xxl }]}>
-        <MissionsCard uid={account?.uid} missions={missions} />
-        <ReviewCard />
-      </View>
-
-      <View style={[styles.pad, { marginTop: space.md }]}>
-        <LeagueCard uid={account?.username ? account.uid : undefined} />
-      </View>
-
-      {/* Ascension first: a short climb from easy countries, the mode the home page puts forward */}
-      <View style={[styles.pad, { marginTop: space.xxl }]}>
-        <Touchable
-          accessibilityRole="button"
-          onPress={() => router.push({ pathname: '/play/[game]', params: { game: 'placement', mode: 'ascension' } })}
-          style={styles.ascension}>
-          <View style={styles.ascensionIcon}>
-            <MaterialCommunityIcons name="stairs-up" size={28} color={gameColors.placement} />
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Kicker color={gameColors.placement}>{t('home.special_flight')}</Kicker>
-            <Text variant="heading" style={{ fontSize: 18 }}>
-              {t('mobile.setup.ascension')}
-            </Text>
-            <Text variant="caption" numberOfLines={2}>
-              {t('mobile.home.ascension_subtitle')}
-            </Text>
-          </View>
-          <MaterialCommunityIcons name="chevron-right" size={24} color={gameColors.placement} />
-        </Touchable>
-      </View>
-
       <SectionHead title={t('home.board_title')} note={t('mobile.home.games_subtitle')} />
       <View style={styles.pad}>
         <Animated.View entering={reduceMotion ? undefined : FadeInDown.delay(80).springify().damping(18)}>
@@ -332,6 +301,37 @@ export default function HomeScreen() {
             </Touchable>
           </DeparturesBoard>
         </Animated.View>
+      </View>
+
+      {/* Ascension under the board: a short climb from easy countries, the mode the home page puts forward */}
+      <View style={[styles.pad, { marginTop: space.md }]}>
+        <Touchable
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/play/[game]', params: { game: 'placement', mode: 'ascension' } })}
+          style={styles.ascension}>
+          <View style={styles.ascensionIcon}>
+            <MaterialCommunityIcons name="stairs-up" size={28} color={gameColors.placement} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Kicker color={gameColors.placement}>{t('home.special_flight')}</Kicker>
+            <Text variant="heading" style={{ fontSize: 18 }}>
+              {t('mobile.setup.ascension')}
+            </Text>
+            <Text variant="caption" numberOfLines={2}>
+              {t('mobile.home.ascension_subtitle')}
+            </Text>
+          </View>
+          <MaterialCommunityIcons name="chevron-right" size={24} color={gameColors.placement} />
+        </Touchable>
+      </View>
+
+      <View style={[styles.pad, { marginTop: space.xxl }]}>
+        <MissionsCard uid={account?.uid} missions={missions} />
+        <ReviewCard />
+      </View>
+
+      <View style={[styles.pad, { marginTop: space.md }]}>
+        <LeagueCard uid={account?.username ? account.uid : undefined} />
       </View>
 
       <LeagueVictoryOverlay uid={account?.username ? account.uid : undefined} />

@@ -72,7 +72,7 @@ const FLAG_TWINS = [
   ['BE', 'DE', 'UG'],
   ['QA', 'BH'],
   ['YE', 'EG', 'SY', 'IQ', 'SD'],
-  ['JO', 'PS', 'SD', 'KW', 'AE', 'EH'],
+  ['JO', 'PS', 'SD', 'KW', 'AE'],
   ['BO', 'GH', 'LT', 'ET'],
   ['KR', 'JP', 'BD', 'PW'],
   ['DZ', 'PK', 'TM', 'MR'],

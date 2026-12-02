@@ -18,8 +18,9 @@
 .missions-tab {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  align-items: stretch;
+  gap: 7px;
+  min-height: 44px;
   padding: 8px 12px;
   border-radius: var(--sd-radius-md);
   border: 1px solid var(--sd-line);
@@ -29,8 +30,13 @@
   text-align: left;
   cursor: pointer;
 }
+.missions-tab-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .missions-tab strong { font-size: 0.85rem; }
 .missions-tab small { color: var(--sd-muted); font-size: 0.7rem; }
+.missions-tab-chevron { margin-left: auto; color: var(--sd-muted); transition: transform var(--sd-dur-fast); }
+.missions-tab--active .missions-tab-chevron { transform: rotate(180deg); }
+.missions-tab .xp-bar { height: 6px; }
+.missions-tab:hover { border-color: var(--gg-accent-line); }
 .missions-tab--active { background: var(--sd-bg); border-color: var(--gg-accent-line); }
 .missions-tab--active strong { color: var(--sd-accent-strong); }
 

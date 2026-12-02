@@ -31,7 +31,7 @@ type Card = { id: number; iso: string; pieces: number; added: number; fragments:
 
 const W = 60
 const H = 40
-const DURATION = 3200
+const DURATION = 5000
 
 export function FragmentToast() {
   const styles = useStyles()

@@ -204,7 +204,7 @@ describe('FragmentToast', () => {
     expect(screen.getByText(/level\.fragments/).textContent).toContain('"count":2')
     expect(screen.getByText(/collection\.pieces/).textContent).toContain('"count":2,"total":4')
     expect(screen.getByTestId('fragment-flag').children).toHaveLength(4)
-    act(() => vi.advanceTimersByTime(3300))
+    act(() => vi.advanceTimersByTime(5100))
     expect(screen.queryByTestId('fragment-flag')).toBeNull()
   })
 
@@ -222,6 +222,26 @@ describe('FragmentToast', () => {
     expect(text).toContain('missions.reward_line')
     expect(text).toContain('missions.reward_dailies_all')
     expect(text).toContain('missions.reward_streak {\\"days\\":7}')
+    expect(text).toContain('missions.fragments {\\"count\\":2}')
+  })
+
+  it('says when the missions, a level or a perfect score paid fragments', () => {
+    render(<FragmentToast />)
+    claim({
+      fragments: 6,
+      level: 4,
+      sources: { missions: 3, levels: 1 },
+      records: [
+        { kind: 'record', game: 'FLAGS', mode: 'Facile', xp: 15, fragments: 0 },
+        { kind: 'perfect', game: 'FLAGS', mode: 'Facile', xp: 75, fragments: 2 },
+      ],
+      demoFlags,
+    })
+    const text = screen.getByRole('status').textContent
+    expect(text).toContain('missions.reward_missions')
+    expect(text).toContain('missions.fragments {\\"count\\":3}')
+    expect(text).toContain('missions.reward_level {\\"level\\":4}')
+    expect(text).toContain('missions.reward_perfect')
     expect(text).toContain('missions.fragments {\\"count\\":2}')
   })
 

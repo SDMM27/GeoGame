@@ -462,17 +462,19 @@ export function readXp(data, day, week) {
 }
 
 /**
- * What `games` earn on top of the `state` already paid (readXp at `now`): { gained, fragments, seals, rewards, state } with
+ * What `games` earn on top of the `state` already paid (readXp at `now`): { gained, fragments, sources, seals, rewards, state } with
  * the new state to store, `seals` earned by the weekly bonus and by the multiples of LEVEL_SEAL_EVERY levels crossed,
  * `fragments` earned by the missions, bonuses, levels, dailies and streak newly paid, `rewards` the
  * detail of the last two ([{ kind: 'dailies_all' | 'dailies_won_3' | 'dailies_won_all' | 'streak', fragments,
- * streak?: days }]), and `levelUp` when the level went up. Missions done but already paid pay nothing. A player with no
+ * streak?: days }]), `sources` the fragments of the missions (bonuses included) and of the levels ({ missions, levels }),
+ * and `levelUp` when the level went up. Missions done but already paid pay nothing. A player with no
  * stored streak (state.streak null) should be given seedStreak() first (the server does), which pays nothing.
  */
 export function grantXp(state, games, now) {
   const progress = missionsAt(games, now)
   let gained = 0
   let fragments = 0
+  let missionFragments = 0
   const pay = (paid, entries, rewardOf, bonusXp, bonusFragments) => {
     const next = [...paid]
     for (const { mission, done } of entries) {
@@ -480,13 +482,13 @@ export function grantXp(state, games, now) {
         next.push(mission.id)
         const reward = rewardOf(mission)
         gained += reward.xp
-        fragments += reward.fragments
+        missionFragments += reward.fragments
       }
     }
     if (entries.every((entry) => entry.done) && !next.includes(BONUS_ID)) {
       next.push(BONUS_ID)
       gained += bonusXp
-      fragments += bonusFragments
+      missionFragments += bonusFragments
     }
     return next
   }
@@ -498,7 +500,8 @@ export function grantXp(state, games, now) {
   const total = state.total + gained
   const { level } = levelOf(total)
   // state.level is levelOf(stored total) (readXp), so each level gained is paid once.
-  fragments += (level - state.level) * LEVEL_UP_FRAGMENTS
+  const levelFragments = (level - state.level) * LEVEL_UP_FRAGMENTS
+  fragments += missionFragments + levelFragments
   const seals =
     (!state.weekMissions.includes(BONUS_ID) && weekMissions.includes(BONUS_ID) ? WEEKLY_BONUS_SEALS : 0) +
     Math.floor(level / LEVEL_SEAL_EVERY) -
@@ -517,6 +520,7 @@ export function grantXp(state, games, now) {
   return {
     gained,
     fragments,
+    sources: { missions: missionFragments, levels: levelFragments },
     seals,
     rewards,
     levelUp: level > state.level,

@@ -36,7 +36,7 @@ if (typeof __DEV__ !== 'undefined' && __DEV__) globalThis.__emitXpClaimed = (cla
 let pushApi = null
 let inFlight = null
 
-// Asks the server to pay the signed-in player `uid`. Resolves with { xp, gained, levelUp, flags, fragments, rewards, unlockedFlags, seals,
+// Asks the server to pay the signed-in player `uid`. Resolves with { xp, gained, levelUp, flags, fragments, rewards, sources, unlockedFlags, seals,
 // scrolls, unlockedScrolls }, or null (signed out,
 // offline, refused). Calls made while one runs share it, unless `again` is set: a new score may have been saved after the
 // running claim read the scores, so that call waits for it and starts another.
@@ -49,7 +49,7 @@ export async function claimXp(uid, { again = false } = {}) {
       const response = await (await pushApi).callPush('xp', {})
       if (response?.status !== 200 || !response.body?.xp) return null
       const {
-        xp, gained, levelUp, flags, fragments, rewards, records, unlockedFlags, seals, scrolls, unlockedScrolls,
+        xp, gained, levelUp, flags, fragments, rewards, sources, records, unlockedFlags, seals, scrolls, unlockedScrolls,
         classicFragments, historicalFragments, historicalFlags, unlockedHistoricalFlags,
       } = response.body
       // An older server answers without flags or scrolls: keep what the cache holds
@@ -63,6 +63,8 @@ export async function claimXp(uid, { again = false } = {}) {
           fragments: classicFragments ?? fragments ?? 0,
           historicalFragments: historicalFragments ?? 0,
           rewards: rewards ?? [],
+          // Fragments of the missions and of the levels ({ missions, levels }); an older server sends none
+          sources: sources ?? null,
           records: records ?? [],
           unlockedFlags: unlockedFlags ?? [],
           unlockedHistoricalFlags: unlockedHistoricalFlags ?? [],

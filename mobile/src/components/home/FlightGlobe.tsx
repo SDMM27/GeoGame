@@ -68,7 +68,6 @@ import {
 const MAX_SIZE = 340
 const LAND_EFFECT = Skia.RuntimeEffect.Make(GLOBE_LAND_SHADER)
 const SUN_EFFECT = Skia.RuntimeEffect.Make(GLOBE_SUN_SHADER)
-const SUN_MODE = { terminator: 1, sunlit: 2 } as const
 const EMPTY_PATH = Skia.Path.Make()
 
 // The globe's colors come from the theme, like the web's --gg-globe-* tokens: light land on navy in the dark theme,
@@ -187,15 +186,15 @@ export function FlightGlobe({
     }
   }, [skin.sun])
   const look = useMemo(() => resolveGlobePalette(skin, colors, scheme, now), [skin, colors, scheme, now])
-  const sunMode = skin.sun === 'terminator' || skin.sun === 'sunlit' ? SUN_MODE[skin.sun] : 0
+  const sunlit = skin.sun === 'sunlit'
   const sun = useMemo(() => subsolarPoint(now), [now])
   const sunDirection = useMemo(() => sunVector(sun), [sun])
   // Unit vectors of the cities lit at night, flattened (x, y, z, x, y, z…)
   const lights = useMemo(() => {
-    if (!sunMode) return [] as number[]
-    const levels: number[] = cityLightLevels(sun, sunMode === SUN_MODE.sunlit ? -3 : -4)
+    if (!sunlit) return [] as number[]
+    const levels: number[] = cityLightLevels(sun, -3)
     return (CITY_LIGHTS as [number, number][]).flatMap(([lon, lat], i) => (levels[i] > 0.25 ? toVector(lon, lat) : []))
-  }, [sun, sunMode])
+  }, [sun, sunlit])
   const ink: Ink = useMemo(
     () => ({ accent: colors.accent, muted: colors.textMuted, text: look.reticle, halo: look.reticleHalo }),
     [colors, look]
@@ -204,7 +203,8 @@ export function FlightGlobe({
   const reticleInk = look.reticle
   const reduced = useReducedMotion()
   const { width } = useWindowDimensions()
-  const size = Math.round(Math.min(width - space.lg * 2, MAX_SIZE))
+  // Three quarters of a phone's width: the dailies and the games start within the first screen
+  const size = Math.round(Math.min(width * 0.75, width - space.lg * 2, MAX_SIZE))
   const c = size / 2
   const r = size * 0.4
   const [target, setTarget] = useState(0)
@@ -238,7 +238,7 @@ export function FlightGlobe({
   const sunUniforms = useDerivedValue(() => ({
     center: [c, c], radius: r,
     east: basis.value.slice(0, 3), north: basis.value.slice(3, 6), forward: basis.value.slice(6, 9),
-    sun: sunDirection, mode: sunMode,
+    sun: sunDirection,
   }))
   // The party's progress, 0 -> 1 (-1 when there is none): the confetti only moves when it changes
   const partyProgress = useDerivedValue(() => (state.value.party > 0 ? 1 - state.value.party / PARTY_SECONDS : -1))
@@ -486,12 +486,12 @@ export function FlightGlobe({
                   <Path path={landPath} style="stroke" strokeWidth={0.7} color={look.landEdge} />
                 </>
               )}
-              {sunMode > 0 && SUN_EFFECT && (
+              {sunlit && SUN_EFFECT && (
                 <Circle cx={c} cy={c} r={r}>
                   <Shader source={SUN_EFFECT} uniforms={sunUniforms} />
                 </Circle>
               )}
-              {sunMode > 0 && (
+              {sunlit && (
                 <>
                   {/* A plain translucent disc, not a blur: a blur costs an offscreen pass every frame */}
                   <Path path={lightGlowPath} color="rgba(255,200,97,0.35)" />

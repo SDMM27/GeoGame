@@ -32,8 +32,8 @@ const entry = (id: string, progress: number, target: number, paid = false, tier?
 })
 
 const texts = (tree: ReturnType<typeof create>) => JSON.stringify(tree.toJSON())
-const tabs = (tree: ReturnType<typeof create>) =>
-  tree.root.findAll((node) => typeof node.type !== 'string' && node.props.accessibilityRole === 'tab' && typeof node.props.onPress === 'function')
+const rows = (tree: ReturnType<typeof create>) =>
+  tree.root.findAll((node) => typeof node.type !== 'string' && node.props.accessibilityRole === 'button' && typeof node.props.onPress === 'function' && node.props.accessibilityState)
 const XP = { total: 130, level: 2, into: 30, needed: 150 }
 
 const mount = (missions: unknown, uid: string | null = 'u1') => {
@@ -50,7 +50,7 @@ describe('MissionsCard', () => {
   it('invites a visitor to sign in', () => {
     const tree = mount({ loading: false, xp: null, daily: [], weekly: [] }, null)
     expect(texts(tree)).toContain('missions.sign_in')
-    expect(tabs(tree)).toHaveLength(0)
+    expect(rows(tree)).toHaveLength(0)
   })
 
   it('shows the dailies played and the streak on one line, without the fragment tiers', () => {
@@ -71,7 +71,7 @@ describe('MissionsCard', () => {
     expect(out).not.toContain('missions.streak_next')
   })
 
-  it('has a tab for the day (selected) and one for the week, with their counts and the time left, and no fold or help line', () => {
+  it('folds the day and the week into one row each, with their counts and the time left, and no help line', () => {
     const tree = mount({
       loading: false,
       xp: XP,
@@ -80,23 +80,42 @@ describe('MissionsCard', () => {
       dailyBonus: false,
       weeklyBonus: false,
     })
-    const [today, week] = tabs(tree)
-    expect(today.props.accessibilityState).toEqual({ selected: true })
-    expect(week.props.accessibilityState).toEqual({ selected: false })
+    const [today, week] = rows(tree)
+    expect(today.props.accessibilityState).toEqual({ expanded: false })
+    expect(week.props.accessibilityState).toEqual({ expanded: false })
     const out = texts(tree)
     expect(out).toContain('missions.tab_today')
     expect(out).toContain('1/3')
     expect(out).toContain('0/1')
     expect(out).toContain('missions.resets_hours {\\"count\\":12}')
     expect(out).toContain('missions.resets_days {\\"count\\":5}')
-    expect(out).toContain('missions.play_5')
+    // Folded: no mission listed
+    expect(out).not.toContain('missions.play_5')
     expect(out).not.toContain('missions.week_a')
-    expect(out).not.toContain('missions.details')
-    expect(out).not.toContain('missions.summary')
     expect(out).not.toContain('missions.per_game')
     expect(out).not.toContain('missions.resets_daily')
     expect(out).not.toContain('missions.resets_weekly')
     expect(out).not.toContain('missions.sign_in')
+  })
+
+  it('unfolds a period when its row is tapped, switches to the other one, and folds again on a second tap', () => {
+    const tree = mount({
+      loading: false,
+      xp: XP,
+      daily: [entry('play_5', 0, 5)],
+      weekly: [entry('week_a', 0, 5, false, 'easy')],
+      dailyBonus: false,
+      weeklyBonus: false,
+    })
+    act(() => rows(tree)[0].props.onPress())
+    expect(rows(tree).map((row) => row.props.accessibilityState)).toEqual([{ expanded: true }, { expanded: false }])
+    expect(texts(tree)).toContain('missions.play_5')
+    act(() => rows(tree)[1].props.onPress())
+    expect(rows(tree).map((row) => row.props.accessibilityState)).toEqual([{ expanded: false }, { expanded: true }])
+    expect(texts(tree)).toContain('missions.week_a')
+    expect(texts(tree)).not.toContain('missions.play_5')
+    act(() => rows(tree)[1].props.onPress())
+    expect(texts(tree)).not.toContain('missions.week_a')
   })
 
   it('pays XP only for the daily missions, then XP plus fragments by tier on the week tab, with the bonus line', () => {
@@ -108,13 +127,14 @@ describe('MissionsCard', () => {
       dailyBonus: false,
       weeklyBonus: false,
     })
+    act(() => rows(tree)[0].props.onPress())
     let out = texts(tree)
     expect(out).toContain('missions.reward {\\"xp\\":60}')
     expect(out).toContain('missions.reward {\\"xp\\":40}')
     expect(out).toContain('missions.bonus {\\"count\\":3}')
     expect(out).not.toContain('◆')
-    act(() => tabs(tree)[1].props.onPress())
-    expect(tabs(tree)[1].props.accessibilityState).toEqual({ selected: true })
+    act(() => rows(tree)[1].props.onPress())
+    expect(rows(tree)[1].props.accessibilityState).toEqual({ expanded: true })
     out = texts(tree)
     expect(out).toContain('missions.week_b')
     expect(out).not.toContain('missions.play_3')

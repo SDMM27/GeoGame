@@ -8,6 +8,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions }
 import Animated, { FadeIn, LinearTransition, ZoomIn } from 'react-native-reanimated'
 
 import useBorderGuessState, { ROOM_MAX_ATTEMPTS, roomRoundErrors } from '@shared/hooks/useBorderGuessState'
+import { useMistakesAddedSince } from '@shared/hooks/useMistakesAddedSince'
 import { formatTime } from '@shared/utils/formatTime'
 import { useDailyPlayedElsewhere } from '@shared/hooks/useDailyPlayedElsewhere'
 import { GAME_TYPES } from '@shared/utils/gameTypes'
@@ -20,6 +21,7 @@ import { DailyPlayedElsewhere } from '@/components/game/DailyPlayedElsewhere'
 import { GameHud } from '@/components/game/GameHud'
 import { BorderGuessRow, type BorderGuess } from '@/components/game/GuessCards'
 import { GuessInputBar } from '@/components/game/GuessInputBar'
+import { MistakesNudge } from '@/components/game/MistakesNudge'
 import { ResultsSheet } from '@/components/game/ResultsSheet'
 import { BorderGuessReveal } from '@/components/map/BorderGuessReveal'
 import { CountrySilhouette } from '@/components/map/CountrySilhouette'
@@ -80,6 +82,7 @@ function BorderGuessGame({ mode, play }: { mode: string; play?: RoomPlay }) {
   })
   const [leaderboardVersion, setLeaderboardVersion] = useState(0)
   const elapsed = useElapsed(play ? rounds.startedAt : startedAt, (isDaily && hasStarted && !isComplete) || (!!play && rounds.endedAt == null))
+  const mistakesAdded = useMistakesAddedSince(GAME_TYPES.BORDER_GUESS, isComplete, !isDaily && !play) as number
   const locked = isComplete || (isDaily && !hasStarted)
   const answer = getCountryName(currentCountryISO, i18n.language) || answerName
   useAnnounceResult(isComplete, isSolved, answer)
@@ -179,6 +182,7 @@ function BorderGuessGame({ mode, play }: { mode: string; play?: RoomPlay }) {
                 icon={<MaterialCommunityIcons name="arrow-right" size={20} color={colors.onAccent} />}
                 style={{ alignSelf: 'stretch', marginTop: space.sm }}
               />
+              {!play && <MistakesNudge mode={GAME_TYPES.BORDER_GUESS} count={mistakesAdded} />}
             </Animated.View>
           )}
 

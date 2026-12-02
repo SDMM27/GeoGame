@@ -1,6 +1,6 @@
 // src/pages/CapitalsGamePage.jsx
 import React, { useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
 import { ToastContainer } from 'react-toastify'
@@ -10,11 +10,15 @@ import useAscensionState from '../hooks/useAscensionState'
 import { GAME_TYPES } from '../utils/gameTypes'
 import { setupGameRecord } from '../utils/gameHistory'
 import { useRecordGame } from '../auth'
+import countries from '../data/countriesWithDifficulty_FR.json'
+import { practiceCountries } from '../utils/mistakes'
 import { matchKnownAnswer } from '../utils/answerLexicon'
 import { restartTyping } from '../utils/restartTyping'
 import { getCountryName, getCapitalName, getAllCapitalNames } from '../utils/getCountryName'
 import { GameFlightTag } from '../components/GameEmblem'
 import PhaseIndicator from '../components/PhaseIndicator'
+import { useMistakesAddedSince } from '../hooks/useMistakesAddedSince'
+import MistakesNudge from '../components/MistakesNudge'
 import Form from './form'
 import AscensionForm from './AscensionForm'
 import ShareScoreButton from '../components/ShareScoreButton'
@@ -23,8 +27,9 @@ import './GamePage.css'
 import './FlagGamePage.css'
 import './CapitalsGamePage.css'
 
-function CapitalsGameLayout({ difficulty, isTraining, isAscension, presetName, state, onGameFinished = null, continent }) {
+function CapitalsGameLayout({ difficulty, isTraining, isAscension, presetName, state, onGameFinished = null, continent, practice = false }) {
   const { t, i18n } = useTranslation()
+  const navigate = useNavigate()
   const {
     targetCountry, targetCountryISO, score, timer, stats,
     isGameOver, displayTimer,
@@ -40,6 +45,7 @@ function CapitalsGameLayout({ difficulty, isTraining, isAscension, presetName, s
       ? setupGameRecord({ gameType: GAME_TYPES.CAPITALS, isTraining, isAscension, presetName, difficulty, continent, score, stats, timer })
       : null
   )
+  const mistakesAdded = useMistakesAddedSince(GAME_TYPES.CAPITALS, isGameOver, !onGameFinished && !practice)
 
   const inputRef = useRef(null)
   const [isInputFocused, setIsInputFocused] = useState(false)
@@ -133,7 +139,7 @@ function CapitalsGameLayout({ difficulty, isTraining, isAscension, presetName, s
         <button className="hud-btn hud-btn--see" onClick={seeCountry} disabled={!!revealedName}>
           {t('buttons.see')}
         </button>
-        {!onGameFinished && <button className="hud-btn hud-btn--restart" onClick={restartGame}>↺ Recommencer</button>}
+        {!onGameFinished && !practice && <button className="hud-btn hud-btn--restart" onClick={restartGame}>↺ Recommencer</button>}
       </div>
 
       {/* Contenu principal */}
@@ -188,7 +194,12 @@ function CapitalsGameLayout({ difficulty, isTraining, isAscension, presetName, s
       {isGameOver && targetCountry && (
         <div className="game-over-overlay">
           <div className="game-over-content">
-            {onGameFinished ? (
+            {practice ? (
+              <div className="mp-game-waiting">
+                <p style={{ color: 'var(--gg-success-strong)', fontSize: '1.5rem' }}>{t('mistakes.done')}</p>
+                <p style={{ color: 'var(--sd-muted)' }}>{stats.found} / {stats.total} {t('game_hud.countries')}</p>
+              </div>
+            ) : onGameFinished ? (
               <div className="mp-game-waiting">
                 <p style={{ color: 'var(--gg-success-strong)', fontSize: '1.5rem' }}>{t('game_over.completed')}</p>
                 <p style={{ color: 'var(--sd-muted)' }}>{t('game_over.waiting_players')}</p>
@@ -214,7 +225,14 @@ function CapitalsGameLayout({ difficulty, isTraining, isAscension, presetName, s
                 <Form finalScore={score} difficulty={difficulty} elapsedTime={timer} gameType="CAPITALS" continent={continent} />
               </>
             )}
-            {!onGameFinished && (
+            <MistakesNudge mode={GAME_TYPES.CAPITALS} count={mistakesAdded} />
+            {practice && (
+              <div className="game-over-actions">
+                <button className="hud-btn hud-btn--restart" onClick={() => navigate('/mistakes', { replace: true })}>{t('mistakes.back')}</button>
+                <button className="hud-btn hud-btn--home" onClick={goHome}>{t('buttons.home')}</button>
+              </div>
+            )}
+            {!onGameFinished && !practice && (
               <div className="game-over-actions">
                 <button className="hud-btn hud-btn--restart" onClick={restartGame}>{t('buttons.restart')}</button>
                 <button className="hud-btn hud-btn--home" onClick={goHome}>{t('buttons.home')}</button>
@@ -256,6 +274,21 @@ function StandardCapitalsGame({ difficulty, isTraining, continent }) {
       continent={continent}
     />
   )
+}
+
+// "Rejouer mes erreurs": the countries of the notebook, in a game that is not rated and does not count in the history.
+function PracticeCapitalsGame() {
+  const navigate = useNavigate()
+  const [list] = useState(() => practiceCountries(GAME_TYPES.CAPITALS, countries.features))
+  useEffect(() => {
+    if (!list.length) navigate('/mistakes', { replace: true })
+  }, [list, navigate])
+  return list.length ? <PracticeCapitalsGameBody list={list} /> : null
+}
+
+function PracticeCapitalsGameBody({ list }) {
+  const state = useCapitalsGameState(null, true, list, null, null, null, true)
+  return <CapitalsGameLayout difficulty={null} isTraining isAscension={false} presetName={null} state={state} practice />
 }
 
 function AscensionCapitalsGame({ phases, isTraining, presetName }) {
@@ -359,7 +392,9 @@ function MultiplayerAscensionCapitalsGame({ gameConfig, overridesByDifficulty, o
 }
 
 export default function CapitalsGamePage() {
-  const { difficulty, isTraining, isAscension, phases, presetName, continent } = useLocation().state || {}
+  const { difficulty, isTraining, isAscension, phases, presetName, continent, practice } = useLocation().state || {}
+
+  if (practice) return <PracticeCapitalsGame />
 
   if (isAscension) {
     return (

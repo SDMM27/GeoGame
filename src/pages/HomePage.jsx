@@ -9,6 +9,7 @@ import AppBanner from "../components/AppBanner";
 import LegalLinks from "../components/LegalLinks";
 import MissionsCard from "./home/MissionsCard";
 import LeagueCard from "./home/LeagueCard";
+import ReviewCard from "./home/ReviewCard";
 import LeagueVictoryOverlay from "../components/league/LeagueVictoryOverlay";
 import GameConfigModal from "./home/GameConfigModal";
 import BoardingPass from "./home/flight/BoardingPass";
@@ -176,6 +177,7 @@ export default function HomePage() {
             </div>
             <div className="passport-cards">
               <MissionsCard missions={missions} />
+              <ReviewCard />
               <LeagueCard />
             </div>
           </section>

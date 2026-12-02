@@ -2,12 +2,14 @@
 // Game rules come from the website hooks (useFlagGameState / useCapitalsGameState / useAscensionState).
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import { Image } from 'expo-image'
+import { router } from 'expo-router'
 import { memo, useCallback, useEffect, useEffectEvent, useRef, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native'
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { useMistakesAddedSince } from '@shared/hooks/useMistakesAddedSince'
 import { matchKnownAnswer } from '@shared/utils/answerLexicon'
 import { getMissingFlagMask } from '@shared/utils/missingFlag'
 
@@ -15,6 +17,7 @@ import { announce } from '@/a11y'
 import { setupGameRecord } from '@/account/history'
 import { ANSWER_KEYBOARD_PROPS, useClearedAnswerGuard } from '@/components/game/answerInput'
 import { GameHud } from '@/components/game/GameHud'
+import { MistakesNudge } from '@/components/game/MistakesNudge'
 import { ResultsSheet, type SaveConfig } from '@/components/game/ResultsSheet'
 import { Kicker, ScreenTitle } from '@/components/flight'
 import { Text, Touchable } from '@/components/ui'
@@ -70,6 +73,7 @@ export function TypingGame({
   isTraining,
   ascension,
   play,
+  practice = false,
 }: {
   config: TypingGameConfig
   state: GameState
@@ -78,6 +82,7 @@ export function TypingGame({
   isTraining: boolean
   ascension: { presetName: string | null } | null
   play?: RoomPlay
+  practice?: boolean
 }) {
   const colors = useColors()
   const styles = useStyles()
@@ -103,6 +108,8 @@ export function TypingGame({
     totalPhaseCount,
     phaseStats,
   } = state
+
+  const mistakesAdded = useMistakesAddedSince(config.gameType, isGameOver, !play && !practice) as number
 
   // Submit as soon as the typed text matches an accepted answer, like the website.
   const shouldAutoSubmit = Boolean(
@@ -322,7 +329,7 @@ export function TypingGame({
             timer,
           })}
           share={
-            play
+            play || practice
               ? null
               : {
                   gameType: config.scoreGameType,
@@ -330,10 +337,11 @@ export function TypingGame({
                   details: t(config.shareDetailsKey, { found: stats.found, total: stats.total, time: formatDuration(timer) }),
                 }
           }
-          onReplay={play ? undefined : restartGame}
-          onHome={play?.exit ?? (() => navigate('/'))}
-          homeLabel={play ? t('mobile.multi.back_to_room') : undefined}>
+          onReplay={play || practice ? undefined : restartGame}
+          onHome={play?.exit ?? (practice ? () => router.replace('/mistakes') : () => navigate('/'))}
+          homeLabel={play ? t('mobile.multi.back_to_room') : practice ? t('mistakes.back') : undefined}>
           {play && <Standings code={play.room.id} gameIndex={play.room.gameIndex} />}
+          <MistakesNudge mode={config.gameType} count={mistakesAdded} />
         </ResultsSheet>
       )}
     </View>

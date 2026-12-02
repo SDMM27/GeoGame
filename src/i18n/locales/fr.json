@@ -1837,5 +1837,31 @@
   },
   "route_fallback": {
     "boarding": "Embarquement en cours"
+  },
+  "mistakes": {
+    "title": "Mes erreurs",
+    "device": "Stocké sur cet appareil",
+    "hint": "Trouve-les 2 fois du premier coup pour les retirer",
+    "total_one": "{{count}} pays à revoir",
+    "total_other": "{{count}} pays à revoir",
+    "mode_count": "{{count}} à revoir",
+    "misses_one": "{{count}} erreur",
+    "misses_other": "{{count}} erreurs",
+    "mastery": "{{cleared}}/{{total}} trouvé du premier coup",
+    "replay_one": "Rejouer mes erreurs · {{count}} pays",
+    "replay_other": "Rejouer mes erreurs · {{count}} pays",
+    "soon": "Rejouer ce mode arrive bientôt.",
+    "empty_all": "Rien à revoir pour l’instant. Tes erreurs en solo apparaîtront ici.",
+    "empty_mode": "Plus aucune erreur dans ce mode, bravo !",
+    "done": "Révision terminée !",
+    "back": "Retour à mes erreurs",
+    "modes": "Modes",
+    "added_one": "{{count}} pays ajouté à ton carnet d’erreurs",
+    "added_other": "{{count}} pays ajoutés à ton carnet d’erreurs",
+    "review": "Revoir mes erreurs",
+    "notebook": "Voir mon carnet",
+    "top_mode": "dont {{count}} en {{mode}}",
+    "revise": "Réviser",
+    "open": "Voir mes erreurs"
   }
 }

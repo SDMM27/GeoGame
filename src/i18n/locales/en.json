@@ -1837,5 +1837,31 @@
   },
   "route_fallback": {
     "boarding": "Now boarding"
+  },
+  "mistakes": {
+    "title": "My mistakes",
+    "device": "Stored on this device",
+    "hint": "Find them first try, 2 times, to remove them",
+    "total_one": "{{count}} country to review",
+    "total_other": "{{count}} countries to review",
+    "mode_count": "{{count}} to review",
+    "misses_one": "{{count}} mistake",
+    "misses_other": "{{count}} mistakes",
+    "mastery": "{{cleared}}/{{total}} found first try",
+    "replay_one": "Replay my mistakes · {{count}} country",
+    "replay_other": "Replay my mistakes · {{count}} countries",
+    "soon": "Replaying this mode is coming soon.",
+    "empty_all": "Nothing to review yet. Your solo mistakes will show up here.",
+    "empty_mode": "No mistakes left in this mode, well done!",
+    "done": "Review complete!",
+    "back": "Back to my mistakes",
+    "modes": "Modes",
+    "added_one": "{{count}} country added to your mistakes notebook",
+    "added_other": "{{count}} countries added to your mistakes notebook",
+    "review": "Review my mistakes",
+    "notebook": "See my notebook",
+    "top_mode": "{{count}} in {{mode}}",
+    "revise": "Review",
+    "open": "See my mistakes"
   }
 }

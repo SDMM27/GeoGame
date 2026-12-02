@@ -9,6 +9,7 @@ import { getAllCountryNames, getCountryName } from '../utils/getCountryName'
 import { saveSnapshot } from '../utils/multiplayerSnapshot'
 import { GAME_TYPES } from '../utils/gameTypes'
 import { reportEloAnswer, flushElo } from '../utils/eloReport'
+import { recordAnswer } from '../utils/mistakes'
 
 const DIFFICULTIES = ['Facile', 'Moyen', 'Difficile', 'Impossible', 'Hardcore']
 
@@ -51,7 +52,7 @@ export function getTotalFlagCountriesByContinent(continent) {
 
 let alreadyChosenCountries = []
 
-export default function useFlagGameState(difficulty, isTraining, overrideCountries = null, mpSnapshot = null, mpSnapshotKey = null, continent = null, gameType = GAME_TYPES.FLAGS) {
+export default function useFlagGameState(difficulty, isTraining, overrideCountries = null, mpSnapshot = null, mpSnapshotKey = null, continent = null, gameType = GAME_TYPES.FLAGS, practice = false) {
   const navigate = useNavigate()
   const { t, i18n } = useTranslation()
 
@@ -71,8 +72,13 @@ export default function useFlagGameState(difficulty, isTraining, overrideCountri
   const [clickOnSeeCountry, setClickOnSeeCountry] = useState(false)
   const clickOnSeeCountryRef = useRef(false)
   const gameOverToastShownRef = useRef(false)
-  // Room games (override list) are rated as duels, not as solo answers.
+  // Room games (override list) are rated as duels, not as solo answers. Practice games ("Rejouer mes erreurs",
+  // an override list too) are not rated but still update the mistakes notebook.
   const ratedRef = useRef(!overrideCountries)
+  const reportAnswer = (mode, country, result) => {
+    if (ratedRef.current) reportEloAnswer(mode, country, result)
+    else recordAnswer(mode, country, result)
+  }
 
   // Refs for snapshot saves (always current, avoids stale closures in intervals)
   const statsForSnapRef = useRef({ found: 0, skipped: 0, total: 0, totalErrors: 0 })
@@ -193,6 +199,8 @@ export default function useFlagGameState(difficulty, isTraining, overrideCountri
     const next = overrideCountries
       ? (overrideCountries[orderedIndexRef.current++] ?? null)
       : getRandomCountry(difficulty, continent)
+    // An exhausted override list (room or practice game) keeps showing the last country: no more answers on it.
+    if (!next) targetCountryRef.current = null
     if (next) {
       alreadyChosenCountries.push(next.properties.ADMIN)
       setTargetCountry(next)
@@ -218,7 +226,8 @@ export default function useFlagGameState(difficulty, isTraining, overrideCountri
   const handleSubmit = () => {
     // revealedName is read from state (render closure) as a gate — correct here.
     // consecutiveErrors is read from ref because it may be incremented in the same call.
-    if (!gameStartedRef.current || !targetCountryRef.current || revealedName) return
+    // An empty submit (Enter right after an auto-submitted answer) is not a wrong answer.
+    if (!gameStartedRef.current || !targetCountryRef.current || revealedName || !inputValue.trim()) return
     const props = targetCountryRef.current.properties
     const iso = props.ISO_A2
     const aliases = props.aliases ?? []
@@ -232,7 +241,7 @@ export default function useFlagGameState(difficulty, isTraining, overrideCountri
         const name = getCountryName(props.ISO_A2, i18n.language) || props.ADMIN
         toast.success(t(result.match === 'typo' ? 'toasts.typo_accepted' : 'toasts.found_country', { name }), { containerId: 'topRightToast' })
         incrementScore(props[flagDifficultyProperty(gameType)], consecutiveErrorsRef.current)
-        if (ratedRef.current) reportEloAnswer(gameType, props.ADMIN, { found: true, errors: consecutiveErrorsRef.current })
+        if (ratedRef.current || practice) reportAnswer(gameType, props.ADMIN, { found: true, errors: consecutiveErrorsRef.current })
       }
       // Read now: the updater runs at render time, after changeCountry resets the ref
       const errors = consecutiveErrorsRef.current
@@ -252,7 +261,7 @@ export default function useFlagGameState(difficulty, isTraining, overrideCountri
       if (newErrors >= 3) {
         toast.error(t('toasts.location_reveal', { name: getCountryName(props.ISO_A2, i18n.language) || props.ADMIN }), { containerId: 'topRightToast' })
         setRevealedName(props.ADMIN)
-        if (ratedRef.current) reportEloAnswer(gameType, props.ADMIN, { found: false, errors: newErrors })
+        if (ratedRef.current || practice) reportAnswer(gameType, props.ADMIN, { found: false, errors: newErrors })
       } else {
         toast.error(t('toasts.wrong'), { containerId: 'topRightToast' })
       }
@@ -266,7 +275,7 @@ export default function useFlagGameState(difficulty, isTraining, overrideCountri
     clickOnSeeCountryRef.current = true
     const admin = targetCountryRef.current?.properties?.ADMIN ?? null
     setRevealedName(admin)
-    if (admin && ratedRef.current) reportEloAnswer(gameType, admin, { found: false, errors: consecutiveErrorsRef.current })
+    if (admin && (ratedRef.current || practice)) reportAnswer(gameType, admin, { found: false, errors: consecutiveErrorsRef.current })
   }
 
   // Keep snapshot refs in sync
@@ -342,7 +351,7 @@ export default function useFlagGameState(difficulty, isTraining, overrideCountri
     navigate('/')
   }
 
-  const isGameOver = allProcessed && !isTraining
+  const isGameOver = allProcessed && (!isTraining || practice)
   const displayTimer = isTraining ? '∞' : formatTime(timer)
 
   return {

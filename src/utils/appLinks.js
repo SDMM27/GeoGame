@@ -1,6 +1,8 @@
 // Adresse de l'app web (projet Vercel séparé, dossier mobile/). Surchargée par VITE_APP_URL.
 export const APP_URL = import.meta.env.VITE_APP_URL || 'https://geogame-app.vercel.app'
-// APK Android publié en asset de la dernière release du dépôt public GeoGame-releases (le code reste privé). Surchargé par VITE_APK_URL.
+// Fiche Google Play de l'app Android (paquet com.sdmm27.geogame, mobile/app.json).
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.sdmm27.geogame'
+// APK Android publié en asset de la dernière release du dépôt public GeoGame-releases (le code reste privé), pour les testeurs hors Play Store. Surchargé par VITE_APK_URL.
 export const APK_URL =
   import.meta.env.VITE_APK_URL || 'https://github.com/SDMM27/GeoGame-releases/releases/latest/download/geogame.apk'
 

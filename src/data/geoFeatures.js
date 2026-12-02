@@ -355,7 +355,7 @@ const LAKES = [
 ]
 
 const DESERTS = [
-  desert('sahara', n('le Sahara', 'the Sahara', 'Сахара'), ['DZ', 'LY', 'EG', 'ML', 'NE', 'TD', 'MR', 'SD', 'MA', 'TN', 'EH'], 'Afrique', 'Facile'),
+  desert('sahara', n('le Sahara', 'the Sahara', 'Сахара'), ['DZ', 'LY', 'EG', 'ML', 'NE', 'TD', 'MR', 'SD', 'MA', 'TN'], 'Afrique', 'Facile'),
   desert('kalahari', n('le Kalahari', 'the Kalahari', 'Калахари'), ['BW', 'NA', 'ZA'], 'Afrique', 'Moyen'),
   desert('namib', n('le Namib', 'the Namib', 'Намиб'), ['NA', 'AO'], 'Afrique', 'Moyen'),
   desert('danakil', n('le désert Danakil', 'the Danakil Desert', 'Данакиль'), ['ET', 'ER', 'DJ'], 'Afrique', 'Impossible'),

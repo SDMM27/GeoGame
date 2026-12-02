@@ -363,6 +363,7 @@ describe('XP', () => {
     expect(fragments).toBe(2 * 1 + 2 * 2 + 3 + 2)
     expect(result.gained).toBe(xp)
     expect(result.state.weekMissions).toEqual([...weekly.map((entry) => entry.mission.id), BONUS_ID])
+    expect(result.sources).toEqual({ missions: fragments, levels: (result.state.level - 1) * LEVEL_UP_FRAGMENTS })
     expect(result.fragments).toBe(
       fragments + (result.state.level - 1) * LEVEL_UP_FRAGMENTS + result.rewards.reduce((sum, reward) => sum + reward.fragments, 0),
     )
@@ -378,6 +379,7 @@ describe('XP', () => {
     expect(result.levelUp).toBe(true)
     expect(result.state.level).toBe(2)
     expect(result.fragments).toBe(LEVEL_UP_FRAGMENTS)
+    expect(result.sources).toEqual({ missions: 0, levels: LEVEL_UP_FRAGMENTS })
     // The stored total now gives the new level: nothing more to pay
     expect(readXp({ xp: result.state }, '2026-10-19', '2026-W43').level).toBe(2)
     expect(grantXp(readXp({ xp: result.state }, '2026-10-19', '2026-W43'), [game()], NOW)).toMatchObject({ gained: 0, fragments: 0 })

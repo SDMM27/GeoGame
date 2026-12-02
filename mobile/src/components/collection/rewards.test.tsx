@@ -187,6 +187,19 @@ describe('FragmentToast', () => {
     expect(out).toMatch(/missions.reward_streak .*days.*7/)
   })
 
+  it('says when the missions, a level or a perfect score paid fragments', () => {
+    let tree!: ReturnType<typeof create>
+    act(() => {
+      tree = create(<FragmentToast />)
+    })
+    const records = [{ kind: 'perfect', game: 'FLAGS', mode: 'Facile', xp: 75, fragments: 2 }]
+    act(() => mockListener?.(claim({ fragments: 6, level: 4, sources: { missions: 3, levels: 1 }, records, demoFlags: { unlocked: [], current: 'fr', pieces: 3 } })))
+    const out = texts(tree)
+    expect(out).toContain('missions.reward_missions')
+    expect(out).toMatch(/missions.reward_level .*level.*4/)
+    expect(out).toContain('missions.reward_perfect')
+  })
+
   it('ignores a claim without fragments', () => {
     let tree!: ReturnType<typeof create>
     act(() => {

@@ -8,7 +8,7 @@ import { pieceGrid, piecesFor } from '../../utils/flagCollection'
 import { flagsAfter, pieceStyle, rarityColor, rarityOf, rewardLines } from './claim'
 import './FragmentToast.css'
 
-const DURATION = 3200
+const DURATION = 5000
 
 export default function FragmentToast() {
   const { t } = useTranslation()

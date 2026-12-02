@@ -39,10 +39,10 @@ describe('pieces by rarity', () => {
     expect(piecesOf('ZZ', small)).toBe(3)
   })
 
-  it('costs 911 pieces for the 239 flags', () => {
+  it('costs 907 pieces for the 238 flags', () => {
     const pool = flagPool(countriesMeta.features)
-    expect(pool.reduce((sum, flag) => sum + piecesFor(flag.rarity), 0)).toBe(911)
-    expect(RARITIES.map((rarity) => pool.filter((flag) => flag.rarity === rarity).length)).toEqual([33, 73, 86, 47])
+    expect(pool.reduce((sum, flag) => sum + piecesFor(flag.rarity), 0)).toBe(907)
+    expect(RARITIES.map((rarity) => pool.filter((flag) => flag.rarity === rarity).length)).toEqual([33, 73, 85, 47])
   })
 
   it('cuts each flag into a grid of its pieces', () => {
@@ -61,9 +61,9 @@ describe('flagPool', () => {
     expect(pool).toEqual([{ iso: 'BE', rarity: 'uncommon' }, { iso: 'FR', rarity: 'common' }])
   })
 
-  it('has 239 flags, the same set in the light and in the full data', () => {
+  it('has 238 flags, the same set in the light and in the full data', () => {
     const light = flagPool(countriesMeta.features)
-    expect(light).toHaveLength(239)
+    expect(light).toHaveLength(238)
     expect(flagPool(countriesFull.features).map((flag) => flag.iso)).toEqual(light.map((flag) => flag.iso))
   })
 })
@@ -183,8 +183,8 @@ describe('mastery', () => {
 
   it('on the real data, the targets are the playable countries', () => {
     const sets = masterySets(countriesMeta.features)
-    expect(sets.placement).toHaveLength(236)
-    expect(sets.flags).toHaveLength(229)
-    expect(sets.capitals).toHaveLength(229)
+    expect(sets.placement).toHaveLength(235)
+    expect(sets.flags).toHaveLength(228)
+    expect(sets.capitals).toHaveLength(228)
   })
 })

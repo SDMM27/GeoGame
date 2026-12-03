@@ -19,6 +19,12 @@
   vertical-align: -1px;
 }
 
+/* Duo frame: the second color as an outer ring, a gap of the page background between the two */
+.player-name__ring--duo {
+  margin: 0 7px 0 3px;
+  box-shadow: 0 0 0 1px var(--sd-bg), 0 0 0 2.5px var(--ring-outer);
+}
+
 /* With a flag: a bigger mini avatar, the frame color as border (a subtle one without a frame) */
 .player-name__ring--flag { width: 16px; height: 16px; overflow: hidden; vertical-align: -3px; border-radius: 4px; }
 .player-name__ring--plain { border: 1px solid var(--gg-tint-strong); }

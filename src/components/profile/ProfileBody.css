@@ -34,6 +34,15 @@
 /* Flag as profile picture: a rounded square (a circle would cut the corners, where many flags carry their canton or
    emblem), inside the frame ring (the ring is the border + padding), which follows the same shape */
 .profile-avatar--flag { overflow: hidden; border-radius: 24%; }
+.profile-avatar--duo { position: relative; }
+.profile-avatar--duo::after {
+  content: '';
+  position: absolute;
+  inset: var(--duo-gap);
+  border: var(--duo-width) solid var(--duo-color);
+  border-radius: inherit;
+  pointer-events: none;
+}
 .profile-avatar__flag { width: 100%; height: 100%; border-radius: 18%; }
 
 

@@ -1,0 +1,30 @@
+.title-chip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+  margin-left: 6px;
+  padding: 2px 9px 2px 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--chip-from), var(--chip-to));
+  color: #fff;
+  font: 700 11px/16px system-ui, sans-serif;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.title-chip i {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--chip-disc);
+  font: 800 11px/1 Georgia, serif;
+}
+
+/* In the leaderboard rows: no extra height, a little smaller */
+.title-chip--sm { font-size: 10px; padding-right: 7px; }
+
+.title-chip--md { margin-left: 0; font-size: 12px; }

@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { decorationStyle } from '../../utils/decorations'
 import { Avatar } from './ProfileBody'
 import LevelBadge from './LevelBadge'
+import TitleChip from '../TitleChip'
 
 export default function ProfileHeader({ player, decoration, children }) {
   const { t, i18n } = useTranslation()
+  const { title } = decorationStyle(decoration)
   const since = player.createdAt && new Date(player.createdAt).toLocaleDateString(i18n.language, { month: 'short', year: 'numeric' })
   return (
     <header className="profile-header gg-ticket">
@@ -15,6 +17,11 @@ export default function ProfileHeader({ player, decoration, children }) {
         <div className="profile-header-text">
           <p className="gg-kicker">{t('profile.passport')}</p>
           <h1 style={{ color: decorationStyle(decoration).nameColor ?? undefined }}>{player.username}</h1>
+          {title && (
+            <div className="profile-header-title">
+              <TitleChip title={title} size="md" />
+            </div>
+          )}
           <LevelBadge uid={player.uid} />
           {children}
         </div>

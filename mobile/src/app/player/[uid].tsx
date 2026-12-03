@@ -17,6 +17,7 @@ import { FlagCollection } from '@/components/profile/FlagCollection'
 import { ScrollCollection } from '@/components/profile/ScrollCollection'
 import { LevelBar } from '@/components/profile/LevelBar'
 import { Avatar, ProfileBody } from '@/components/profile/ProfileSections'
+import { TitleChip } from '@/components/TitleChip'
 import { Kicker, ScreenTitle } from '@/components/flight'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import { Text } from '@/components/ui'
@@ -34,7 +35,7 @@ export default function PlayerScreen() {
   const { account } = useAccount()
   const friendships = useFriendships(account?.uid)
   const decoration = useDecoration(uid)
-  const { nameColor } = decorationStyle(decoration)
+  const { nameColor, title } = decorationStyle(decoration)
   const [player, setPlayer] = useState<Player | null | undefined>(undefined)
 
   useEffect(() => {
@@ -67,6 +68,11 @@ export default function PlayerScreen() {
               <ScreenTitle size={26} numberOfLines={1} color={nameColor ?? undefined}>
                 {player.username}
               </ScreenTitle>
+              {title && (
+                <View style={{ flexDirection: 'row' }}>
+                  <TitleChip title={title} size="md" />
+                </View>
+              )}
               {player.createdAt && (
                 <Text variant="caption">
                   {t('profile.member_since', { date: new Date(player.createdAt).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' }) })}

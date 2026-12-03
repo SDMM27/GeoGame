@@ -25,9 +25,9 @@ import { getGameByType } from '@/games'
 import GameEmblem from '@/components/GameEmblem'
 import { ModalBackdrop } from '@/components/ModalBackdrop'
 import { darkColors, fonts, makeStyles, radius, space, useColors, useTheme } from '@/theme'
-import { RING_WIDTH_DOUBLE, ringBorder } from './decorationStyle'
+import { DUO_GAP, RING_REACH, outerRingBorder, ringBorder } from './decorationStyle'
 
-export type Decoration = { frame: string; color: string; flag?: string | null }
+export type Decoration = { frame: string; color: string; flag?: string | null; title?: string | null }
 
 // Whose profile: it keeps the folded state of the sections apart (see ProfileView).
 type Scope = 'own' | 'player'
@@ -73,7 +73,7 @@ export function avatarColor(username: string) {
 // Gap between the ring of a frame and the avatar
 const RING_GAP = 2
 // Room around a decorated avatar, whatever its frame: the same for every frame (or none) so the layout never jumps.
-const RING_ROOM = RING_GAP + RING_WIDTH_DOUBLE
+const RING_ROOM = RING_GAP + RING_REACH
 
 
 // A worn flag is a rounded square, not a disc: a circle would cut the corners, where many flags carry their canton or
@@ -104,7 +104,8 @@ export function FlagDisc({ iso, size }: { iso: string; size: number }) {
 
 // With `decoration` ({ frame, color, flag } ids, see @shared/utils/decorations) the avatar gets room for a frame ring,
 // drawn when the decoration has one. Without it (lists, other screens) the avatar is just the disc; `flag` alone (an ISO
-// code) puts a worn flag on that bare disc. A worn flag replaces the initial.
+// code) puts a worn flag on that bare disc. A worn flag replaces the initial. A duo frame draws a second ring around
+// the first one.
 export function Avatar({
   username,
   size = 44,
@@ -128,15 +129,29 @@ export function Avatar({
       </View>
     )
   if (decoration === undefined) return disc
-  const ring = ringBorder(decorationStyle(decoration).frame)
+  const { frame } = decorationStyle(decoration)
+  const ring = ringBorder(frame)
+  const outerRing = outerRingBorder(frame)
   const outer = size + RING_ROOM * 2
   const ringSize = size + (RING_GAP + (ring?.borderWidth ?? 0)) * 2
   const squared = Boolean(worn && getAvatarFlag(worn) != null)
+  const radiusOf = (box: number) => (squared ? flagRadius(box) : box / 2)
+  const inner = (
+    <View style={[{ width: ringSize, height: ringSize, borderRadius: radiusOf(ringSize), alignItems: 'center', justifyContent: 'center' }, ring]}>
+      {disc}
+    </View>
+  )
+  // The second ring of a duo frame: a bigger box around the first ring, DUO_GAP away from it
+  const outerSize = ringSize + (DUO_GAP + (outerRing?.borderWidth ?? 0)) * 2
   return (
     <View style={{ width: outer, height: outer, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={[{ width: ringSize, height: ringSize, borderRadius: squared ? flagRadius(ringSize) : ringSize / 2, alignItems: 'center', justifyContent: 'center' }, ring]}>
-        {disc}
-      </View>
+      {outerRing ? (
+        <View testID="avatar-outer-ring" style={[{ width: outerSize, height: outerSize, borderRadius: radiusOf(outerSize), alignItems: 'center', justifyContent: 'center' }, outerRing]}>
+          {inner}
+        </View>
+      ) : (
+        inner
+      )}
     </View>
   )
 }

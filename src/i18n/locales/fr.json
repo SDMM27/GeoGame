@@ -1462,6 +1462,10 @@
     "saving": "Enregistrement…",
     "error": "Impossible d’enregistrer, réessaie.",
     "locked": "Niveau {{level}}",
+    "alpha_only": "Réservé aux joueurs de l’alpha",
+    "title_section": "Titre",
+    "title_none": "Aucun titre",
+    "title_chip": "Titre : {{title}}",
     "frame": {
       "none": "Aucun",
       "silver": "Argent",
@@ -1474,7 +1478,8 @@
       "amethyst": "Améthyste",
       "ruby": "Rubis",
       "emerald": "Émeraude",
-      "crown": "Couronne"
+      "crown": "Couronne",
+      "alpha": "Alpha"
     },
     "color": {
       "default": "Par défaut",

@@ -3,7 +3,7 @@ import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react'
 import DecorationPicker from './DecorationPicker'
-import { saveAvatarFlag, saveDecoration } from '../../utils/decorations'
+import { saveAvatarFlag, saveDecoration, saveTitle } from '../../utils/decorations'
 import { fetchPublicData } from '../../utils/publicProfile'
 
 const account = { uid: 'me', username: 'Alice' }
@@ -16,6 +16,7 @@ vi.mock('../../utils/decorations', async (importOriginal) => ({
   ...(await importOriginal()),
   saveDecoration: vi.fn(() => Promise.resolve()),
   saveAvatarFlag: vi.fn(() => Promise.resolve()),
+  saveTitle: vi.fn(() => Promise.resolve()),
 }))
 vi.mock('../../utils/publicProfile', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -27,6 +28,8 @@ const open = () => {
   fireEvent.click(screen.getByText('decorations.open'))
 }
 const option = (label) => screen.getByText(label).closest('button')
+// The alpha title's button: the one holding a chip (the preview's chip is not in a button)
+const alpha = () => screen.getAllByRole('img', { name: 'decorations.title_chip' }).map((chip) => chip.closest('button')).find(Boolean)
 const pressed = (label) => option(label).getAttribute('aria-pressed')
 
 beforeEach(() => {
@@ -56,14 +59,14 @@ describe('DecorationPicker', () => {
     fireEvent.click(option('decorations.frame.gold'))
     expect(pressed('decorations.frame.gold')).toBe('true')
     expect(pressed('decorations.frame.none')).toBe('false')
-    await waitFor(() => expect(saveDecoration).toHaveBeenCalledWith('me', { frame: 'gold', color: 'default', flag: null }, { level: 1 }))
+    await waitFor(() => expect(saveDecoration).toHaveBeenCalledWith('me', { frame: 'gold', color: 'default', flag: null }, { level: 1, titles: [] }))
   })
 
   it('keeps the other half of the choice when a color is picked', async () => {
     open()
     fireEvent.click(option('decorations.frame.ocean'))
     fireEvent.click(option('decorations.color.mint'))
-    await waitFor(() => expect(saveDecoration).toHaveBeenLastCalledWith('me', { frame: 'ocean', color: 'mint', flag: null }, { level: 1 }))
+    await waitFor(() => expect(saveDecoration).toHaveBeenLastCalledWith('me', { frame: 'ocean', color: 'mint', flag: null }, { level: 1, titles: [] }))
   })
 
   it('reverts and shows an error when the save fails', async () => {
@@ -105,7 +108,7 @@ describe('DecorationPicker', () => {
     expect(flag.getAttribute('aria-pressed')).toBe('true')
     await waitFor(() => expect(saveAvatarFlag).toHaveBeenCalledWith('me', 'FR', ['FR', 'JP']))
     fireEvent.click(option('decorations.frame.gold'))
-    await waitFor(() => expect(saveDecoration).toHaveBeenCalledWith('me', { frame: 'gold', color: 'default', flag: 'FR' }, { level: 1 }))
+    await waitFor(() => expect(saveDecoration).toHaveBeenCalledWith('me', { frame: 'gold', color: 'default', flag: 'FR' }, { level: 1, titles: [] }))
   })
 
   it('reverts the flag when the save fails', async () => {
@@ -124,5 +127,42 @@ describe('DecorationPicker', () => {
     fetchPublicData.mockResolvedValueOnce({})
     open()
     expect(await screen.findByText('decorations.flag_empty')).toBeTruthy()
+  })
+
+  it('shows the alpha frame and title as reserved when the account was not granted the title', async () => {
+    open()
+    await screen.findByTitle('France')
+    expect(option('decorations.frame.alpha').disabled).toBe(true)
+    expect(screen.getAllByText('decorations.alpha_only')).toHaveLength(2)
+    expect(alpha().disabled).toBe(true)
+    expect(pressed('decorations.title_none')).toBe('true')
+  })
+
+  it('lets an account with the alpha title wear the frame and the title, and take the title off', async () => {
+    fetchPublicData.mockResolvedValue({ titles: ['alpha'] })
+    open()
+    await waitFor(() => expect(alpha().disabled).toBe(false))
+    expect(option('decorations.frame.alpha').disabled).toBe(false)
+    fireEvent.click(alpha())
+    expect(alpha().getAttribute('aria-pressed')).toBe('true')
+    await waitFor(() => expect(saveTitle).toHaveBeenCalledWith('me', 'alpha', ['alpha']))
+    expect(screen.getAllByRole('img', { name: 'decorations.title_chip' })).toHaveLength(2)
+    fireEvent.click(option('decorations.frame.alpha'))
+    await waitFor(() => expect(saveDecoration).toHaveBeenCalledWith('me', { frame: 'alpha', color: 'default', flag: null, title: 'alpha' }, { level: 1, titles: ['alpha'] }))
+    fireEvent.click(option('decorations.title_none'))
+    await waitFor(() => expect(saveTitle).toHaveBeenLastCalledWith('me', null, ['alpha']))
+    fetchPublicData.mockResolvedValue({ flags: { unlocked: ['FR', 'JP'] } })
+  })
+
+  it('reverts the title when the save fails', async () => {
+    fetchPublicData.mockResolvedValue({ titles: ['alpha'] })
+    saveTitle.mockRejectedValueOnce(new Error('denied'))
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    open()
+    await waitFor(() => expect(alpha().disabled).toBe(false))
+    fireEvent.click(alpha())
+    await waitFor(() => expect(screen.getByText('decorations.error')).toBeTruthy())
+    expect(alpha().getAttribute('aria-pressed')).toBe('false')
+    fetchPublicData.mockResolvedValue({ flags: { unlocked: ['FR', 'JP'] } })
   })
 })

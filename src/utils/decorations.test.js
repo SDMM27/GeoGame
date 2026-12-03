@@ -11,7 +11,9 @@ import {
   isUnlocked,
   readAvatarFlag,
   readDecoration,
+  readTitle,
 } from './decorations'
+import { TITLES, readTitles } from './titles'
 
 describe('decorations', () => {
   it('has unique ids and a default in each slot', () => {
@@ -23,7 +25,7 @@ describe('decorations', () => {
   })
 
   it('reads known ids and falls back to the default for anything else', () => {
-    expect(readDecoration({ decoration: { frame: 'gold', color: 'sky' } })).toEqual({ frame: 'gold', color: 'sky', flag: null })
+    expect(readDecoration({ decoration: { frame: 'gold', color: 'sky' } })).toEqual({ frame: 'gold', color: 'sky', flag: null, title: null })
     expect(readDecoration({ decoration: { frame: 'unknown', color: 3 } })).toEqual(DEFAULT_DECORATION)
     expect(readDecoration({ decoration: 'gold' })).toEqual(DEFAULT_DECORATION)
     expect(readDecoration(undefined)).toEqual(DEFAULT_DECORATION)
@@ -49,12 +51,14 @@ describe('decorations', () => {
       frame: { color: '#F5B83D', style: 'double' },
       nameColor: '#7AA2FF',
       flag: null,
+      title: null,
     })
     expect(decorationStyle({ frame: 'none', color: 'default', flag: 'JP' }).flag).toBe('JP')
-    expect(decorationStyle(DEFAULT_DECORATION)).toEqual({ frame: null, nameColor: null, flag: null })
-    expect(decorationStyle(null)).toEqual({ frame: null, nameColor: null, flag: null })
+    expect(decorationStyle(DEFAULT_DECORATION)).toEqual({ frame: null, nameColor: null, flag: null, title: null })
+    expect(decorationStyle(null)).toEqual({ frame: null, nameColor: null, flag: null, title: null })
     expect(isDefaultDecoration({ ...DEFAULT_DECORATION, flag: 'FR' })).toBe(false)
     expect(isDefaultDecoration(DEFAULT_DECORATION)).toBe(true)
+    expect(isDefaultDecoration({ ...DEFAULT_DECORATION, title: 'alpha' })).toBe(false)
     expect(isDefaultDecoration({ frame: 'gold', color: 'default' })).toBe(false)
   })
 
@@ -82,5 +86,47 @@ describe('decorations', () => {
     expect(isUnlocked(sunrise, { level: 2 })).toBe(false)
     expect(isUnlocked(sunrise, { level: 3 })).toBe(true)
     expect(isUnlocked(sunrise)).toBe(false)
+  })
+
+  it('unlocks title items only for the accounts holding that title', () => {
+    const alpha = FRAMES.find((item) => item.id === 'alpha')
+    expect(isUnlocked(alpha)).toBe(false)
+    expect(isUnlocked(alpha, { level: 99 })).toBe(false)
+    expect(isUnlocked(alpha, { titles: [] })).toBe(false)
+    expect(isUnlocked(alpha, { titles: ['alpha'] })).toBe(true)
+  })
+
+  it('reads the worn title only when it is granted and known', () => {
+    expect(readTitles({ titles: ['alpha', 'unknown', 3] })).toEqual(['alpha'])
+    expect(readTitles({ titles: 'alpha' })).toEqual([])
+    expect(readTitle({ title: 'alpha', titles: ['alpha'] })).toBe('alpha')
+    expect(readTitle({ title: 'alpha', titles: [] })).toBe(null)
+    expect(readTitle({ title: 'alpha' })).toBe(null)
+    expect(readTitle({ title: 'unknown', titles: ['unknown'] })).toBe(null)
+    expect(readDecoration({ title: 'alpha', titles: ['alpha'] })).toEqual({ ...DEFAULT_DECORATION, title: 'alpha' })
+    expect(decorationStyle({ ...DEFAULT_DECORATION, title: 'alpha' }).title).toBe(TITLES[0])
+  })
+
+  it('falls back to the default frame when the title that unlocks it is gone', () => {
+    const decoration = { frame: 'alpha', color: 'sky' }
+    expect(readDecoration({ decoration, titles: ['alpha'] }).frame).toBe('alpha')
+    expect(readDecoration({ decoration, titles: [] }).frame).toBe('none')
+    expect(readDecoration({ decoration }).frame).toBe('none')
+    expect(readDecoration({ decoration, titles: [] }).color).toBe('sky')
+  })
+
+  it('draws the duo frame with both of its colors', () => {
+    expect(decorationStyle({ frame: 'alpha', color: 'default' }).frame).toEqual({ color: '#6d4bff', color2: '#2f8cff', style: 'duo' })
+  })
+
+  it('has the same title-locked items as firestore.rules', () => {
+    const rules = readFileSync('firestore.rules', 'utf8')
+    const map = rules.match(/function decorationTitle\(id\) \{\s*return \{([^}]*)\}/)[1]
+    const inRules = Object.fromEntries([...map.matchAll(/'([^']+)':\s*'([^']+)'/g)].map(([, id, title]) => [id, title]))
+    const inCatalog = Object.fromEntries(
+      [...FRAMES, ...NAME_COLORS].filter((item) => item.unlock.kind === 'title').map((item) => [item.id, item.unlock.title])
+    )
+    expect(inRules).toEqual(inCatalog)
+    for (const title of Object.values(inCatalog)) expect(TITLES.some((item) => item.id === title)).toBe(true)
   })
 })

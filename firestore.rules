@@ -173,6 +173,8 @@ service cloud.firestore {
     // users/{uid}.decoration (src/utils/decorations.js): the frame and name color the player picked from the catalog.
     // Ids only; the client drops unknown ones. An item unlocked at a level (decorationLevel, same levels as the
     // catalog: src/utils/decorations.test.js checks it) needs that level in users/{uid}.xp, which only the server writes.
+    // An item unlocked by a title (decorationTitle, checked against the catalog the same way) needs that title in
+    // users/{uid}.titles, which only the server writes (scripts/grantTitle.mjs).
     function decorationLevel(id) {
       return {
         'sunrise': 3, 'glacier': 6, 'amethyst': 10, 'ruby': 15, 'emerald': 20, 'crown': 30,
@@ -184,13 +186,32 @@ service cloud.firestore {
       return data.get('xp', {}).get('level', 1);
     }
 
-    function validDecoration(decoration, level) {
+    function decorationTitle(id) {
+      return {
+        'alpha': 'alpha'
+      }.get(id, '');
+    }
+
+    function holdsTitle(id, titles) {
+      return decorationTitle(id) == '' || decorationTitle(id) in titles;
+    }
+
+    function validDecoration(decoration, level, titles) {
       return decoration is map
         && decoration.keys().hasOnly(['frame', 'color'])
         && decoration.keys().hasAll(['frame', 'color'])
         && decoration.frame is string && decoration.frame.size() > 0 && decoration.frame.size() <= 40
         && decoration.color is string && decoration.color.size() > 0 && decoration.color.size() <= 40
-        && level is int && decorationLevel(decoration.frame) <= level && decorationLevel(decoration.color) <= level;
+        && level is int && decorationLevel(decoration.frame) <= level && decorationLevel(decoration.color) <= level
+        && titles is list && holdsTitle(decoration.frame, titles) && holdsTitle(decoration.color, titles);
+    }
+
+    // users/{uid}.title (src/utils/decorations.js): the title the player wears next to their name, removed for none.
+    // Only one of users/{uid}.titles, the titles granted by the admin (scripts/grantTitle.mjs). A field of its own, not
+    // part of `decoration`, like avatarFlag: an older app saving { frame, color } can't wipe it.
+    function validTitle(next, current) {
+      return !('title' in next)
+        || (next.title is string && next.title in current.get('titles', []));
     }
 
     // users/{uid}.avatarFlag (src/utils/decorations.js): the flag shown as the profile picture, removed for none. Only a
@@ -205,13 +226,15 @@ service cloud.firestore {
 
     // users/{uid}.xp (src/utils/missions.js), users/{uid}.flags (src/utils/flagCollection.js) and users/{uid}.scrolls
     // (src/utils/scrollCollection.js): XP, missions paid and the flag and scroll collections, written by the server only;
-    // the hasOnly below keeps them out of any client update.
+    // the hasOnly below keeps them out of any client update. users/{uid}.titles (granted titles, scripts/grantTitle.mjs)
+    // is server-only too: only `title`, the one worn, is client-writable.
     match /users/{uid} {
       allow read: if true;
       allow update: if isPlayer() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['badges', 'challenges', 'decoration', 'avatarFlag'])
-        && (!('decoration' in request.resource.data.diff(resource.data).affectedKeys()) || validDecoration(request.resource.data.decoration, playerLevel(resource.data)))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['badges', 'challenges', 'decoration', 'avatarFlag', 'title'])
+        && (!('decoration' in request.resource.data.diff(resource.data).affectedKeys()) || validDecoration(request.resource.data.decoration, playerLevel(resource.data), resource.data.get('titles', [])))
         && (!('avatarFlag' in request.resource.data.diff(resource.data).affectedKeys()) || validAvatarFlag(request.resource.data, resource.data))
+        && (!('title' in request.resource.data.diff(resource.data).affectedKeys()) || validTitle(request.resource.data, resource.data))
         && (!('badges' in request.resource.data.diff(resource.data).affectedKeys()) || validBadges(request.resource.data.badges))
         && (!('challenges' in request.resource.data.diff(resource.data).affectedKeys()) || validChallenges(request.resource.data.challenges));
       // Community directory (src/utils/community.js): users/{uid}.communityAt is the opt-in. Joining stamps the

@@ -1462,6 +1462,10 @@
     "saving": "Wird gespeichert…",
     "error": "Speichern fehlgeschlagen, versuch es noch einmal.",
     "locked": "Level {{level}}",
+    "alpha_only": "Nur für Alpha-Spieler",
+    "title_section": "Titel",
+    "title_none": "Kein Titel",
+    "title_chip": "Titel: {{title}}",
     "frame": {
       "none": "Keiner",
       "silver": "Silber",
@@ -1474,7 +1478,8 @@
       "amethyst": "Amethyst",
       "ruby": "Rubin",
       "emerald": "Smaragd",
-      "crown": "Krone"
+      "crown": "Krone",
+      "alpha": "Alpha"
     },
     "color": {
       "default": "Standard",

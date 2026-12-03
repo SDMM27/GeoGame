@@ -1,7 +1,7 @@
 import { Text, TextInput } from 'react-native'
 import { act, create } from 'react-test-renderer'
 
-import { saveAvatarFlag, saveDecoration } from '@shared/utils/decorations'
+import { saveAvatarFlag, saveDecoration, saveTitle } from '@shared/utils/decorations'
 import { fetchPublicData, patchPublicData } from '@shared/utils/publicProfile'
 import { useTestMode } from '@/testMode'
 
@@ -19,6 +19,7 @@ jest.mock('@shared/utils/decorations', () => {
     ...real,
     saveAvatarFlag: jest.fn(() => Promise.resolve()),
     saveDecoration: jest.fn(() => Promise.resolve()),
+    saveTitle: jest.fn(() => Promise.resolve()),
   }
 })
 // Only the pool is mocked: the real readFlags runs, imported from the module that exports it
@@ -43,8 +44,8 @@ jest.mock('react-i18next', () => ({
   useTranslation: () => ({ i18n: { language: 'fr' }, t: (key: string) => key }),
 }))
 
-async function open(count: number) {
-  ;(fetchPublicData as jest.Mock).mockResolvedValue({ flags: { unlocked: mockUnlocked(count), pieces: 2 } })
+async function open(count: number, extra: object = {}) {
+  ;(fetchPublicData as jest.Mock).mockResolvedValue({ flags: { unlocked: mockUnlocked(count), pieces: 2 }, ...extra })
   let tree!: ReturnType<typeof create>
   await act(async () => {
     tree = create(<DecorationPicker uid="u1" username="alice" />)
@@ -58,9 +59,55 @@ const options = (tree: ReturnType<typeof create>) => tree.root.findAll((node) =>
 const searchBox = (tree: ReturnType<typeof create>) => tree.root.findAll((node) => node.type === TextInput)
 const text = (tree: ReturnType<typeof create>) => JSON.stringify(tree.root.findAllByType(Text).map((node) => node.props.children))
 
+// The first render of the picker loads the whole flag catalog and its images: on a loaded CI runner it can go past
+// jest's default 5 s, whatever test comes first.
+jest.setTimeout(20000)
+
 beforeEach(() => {
   jest.clearAllMocks()
   ;(useTestMode as jest.Mock).mockReturnValue(false)
+})
+
+describe('DecorationPicker titles', () => {
+  const alphaOption = (tree: ReturnType<typeof create>) => tree.root.findByProps({ testID: 'title-option-alpha' })
+  const frameOption = (tree: ReturnType<typeof create>) =>
+    tree.root.findAll((node) => node.props.accessibilityRole === 'radio' && node.type === Touchable && !node.props.testID).find((node) => node.findAllByType(Text).some((label) => label.props.children === 'decorations.frame.alpha'))!
+
+  it('shows the alpha frame and title as reserved to an account without the title', async () => {
+    const tree = await open(5)
+    expect(alphaOption(tree).props.disabled).toBe(true)
+    expect(frameOption(tree).props.disabled).toBe(true)
+    expect(text(tree)).toContain('decorations.alpha_only')
+    expect(tree.root.findByProps({ testID: 'title-none' }).props.accessibilityState.selected).toBe(true)
+  })
+
+  it('wears and takes off a granted title, and unlocks the frame', async () => {
+    const tree = await open(5, { titles: ['alpha'] })
+    expect(alphaOption(tree).props.disabled).toBe(false)
+    expect(frameOption(tree).props.disabled).toBe(false)
+    await act(async () => {
+      alphaOption(tree).props.onPress()
+    })
+    expect(saveTitle).toHaveBeenCalledWith('u1', 'alpha', ['alpha'])
+    await act(async () => {
+      tree.root.findByProps({ testID: 'title-none' }).props.onPress()
+    })
+    expect(saveTitle).toHaveBeenLastCalledWith('u1', null, ['alpha'])
+    await act(async () => {
+      frameOption(tree).props.onPress()
+    })
+    expect((saveDecoration as jest.Mock).mock.calls[0][2]).toEqual({ level: 1, titles: ['alpha'] })
+  })
+
+  it('reports a failed save', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {})
+    ;(saveTitle as jest.Mock).mockRejectedValueOnce(new Error('denied'))
+    const tree = await open(5, { titles: ['alpha'] })
+    await act(async () => {
+      alphaOption(tree).props.onPress()
+    })
+    expect(text(tree)).toContain('decorations.error')
+  })
 })
 
 describe('DecorationPicker flags', () => {

@@ -1,14 +1,15 @@
 // A player's name in a leaderboard row, in the color they picked and after a small ring when they wear a frame (with the
-// flag they wear inside, if any)
-// (see @shared/utils/decorations). Without a uid (guest score) it's the plain name.
+// flag they wear inside, if any), then the chip of the title they wear
+// (see @shared/utils/decorations). A duo frame is a small ring with a second color around it. Without a uid (guest score) it's the plain name.
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
 import { useDecoration } from '@shared/hooks/useDecoration'
 import { decorationStyle } from '@shared/utils/decorations'
 
-import { ringBorder } from '@/components/profile/decorationStyle'
+import { DUO_OUTER_WIDTH, outerRingBorder, ringBorder } from '@/components/profile/decorationStyle'
 import { FlagDisc } from '@/components/profile/ProfileSections'
+import { TitleChip } from '@/components/TitleChip'
 import { getAvatarFlag } from '@/historicalFlags'
 import { makeStyles } from '@/theme'
 import { Text } from '../ui'
@@ -30,20 +31,24 @@ export function DecoratedName({
   children: ReactNode
 }) {
   const styles = useStyles()
-  const { frame, nameColor, flag } = decorationStyle(useDecoration(uid))
+  const { frame, nameColor, flag, title } = decorationStyle(useDecoration(uid))
   const ring = ringBorder(frame)
+  // Second ring of a duo frame, as an outline around the marker (a View border would push the name)
+  const duo = outerRingBorder(frame)
+  const outline = duo ? { marginHorizontal: 2, outlineColor: duo.borderColor, outlineWidth: DUO_OUTER_WIDTH, outlineOffset: 1 } : null
   return (
     <View style={[styles.name, fill && { flex: 1 }]}>
       {flag && getAvatarFlag(flag) != null ? (
-        <View style={[styles.marker, styles.flagMarker, ring ? [ring, { borderWidth: 2 }] : null]} testID="name-flag">
+        <View style={[styles.marker, styles.flagMarker, ring ? [ring, { borderWidth: 2 }] : null, outline]} testID="name-flag">
           <FlagDisc iso={flag} size={ring ? 8 : 10} />
         </View>
       ) : ring ? (
-        <View style={[styles.marker, ring, { borderWidth: 2 }]} />
+        <View style={[styles.marker, ring, { borderWidth: 2 }, outline]} />
       ) : null}
       <Text variant="body" numberOfLines={1} color={nameColor ?? color} style={{ flexShrink: 1 }} onPress={onPress}>
         {children}
       </Text>
+      <TitleChip title={title} />
     </View>
   )
 }

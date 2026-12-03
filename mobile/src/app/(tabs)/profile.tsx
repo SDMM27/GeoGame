@@ -42,6 +42,7 @@ import { ScrollCollection } from '@/components/profile/ScrollCollection'
 import { Kicker, ScreenTitle } from '@/components/flight'
 import { LevelBar } from '@/components/profile/LevelBar'
 import { Avatar, ProfileBody } from '@/components/profile/ProfileSections'
+import { TitleChip } from '@/components/TitleChip'
 import { CollapsibleSection } from '@/components/CollapsibleSection'
 import { Button, Pill, Segmented, Text, Touchable } from '@/components/ui'
 import { forgetDevice, useDailyReminder, useWebPushPermission } from '@/notifications/push'
@@ -844,7 +845,7 @@ function Profile({ account, focused }: { account: Account; focused: boolean }) {
   const friendships = useFriendships(account.uid)
   const username = account.username ?? '?'
   const decoration = useDecoration(account.uid)
-  const { nameColor } = decorationStyle(decoration)
+  const { nameColor, title } = decorationStyle(decoration)
 
   return (
     <View style={{ gap: space.xl }}>
@@ -861,6 +862,11 @@ function Profile({ account, focused }: { account: Account; focused: boolean }) {
               <ScreenTitle size={30} numberOfLines={1} adjustsFontSizeToFit color={nameColor ?? undefined}>
                 {username}
               </ScreenTitle>
+              {title && (
+                <View style={{ flexDirection: 'row' }}>
+                  <TitleChip title={title} size="md" />
+                </View>
+              )}
               {account.createdAt && (
                 <Text variant="caption">
                   {t('profile.member_since', { date: new Date(account.createdAt).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' }) })}

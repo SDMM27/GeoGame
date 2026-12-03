@@ -1462,6 +1462,10 @@
     "saving": "Salvataggio…",
     "error": "Impossibile salvare, riprova.",
     "locked": "Livello {{level}}",
+    "alpha_only": "Riservato ai giocatori dell’alpha",
+    "title_section": "Titolo",
+    "title_none": "Nessun titolo",
+    "title_chip": "Titolo: {{title}}",
     "frame": {
       "none": "Nessuna",
       "silver": "Argento",
@@ -1474,7 +1478,8 @@
       "amethyst": "Ametista",
       "ruby": "Rubino",
       "emerald": "Smeraldo",
-      "crown": "Corona"
+      "crown": "Corona",
+      "alpha": "Alpha"
     },
     "color": {
       "default": "Predefinito",

@@ -326,6 +326,59 @@ describe('profile decoration', () => {
   })
 })
 
+describe('profile title', () => {
+  const grant = (titles) => env.withSecurityRulesDisabled((context) => context.firestore().doc('users/alice').update({ titles }))
+  const ref = () => as('alice').doc('users/alice')
+
+  it('lets an account wear a title it was granted, take it off and wear it again', async () => {
+    await grant(['alpha'])
+    await assertSucceeds(ref().update({ title: 'alpha' }))
+    await assertSucceeds(ref().update({ title: firebase.firestore.FieldValue.delete() }))
+    await assertSucceeds(ref().update({ title: 'alpha', decoration: { frame: 'gold', color: 'sky' } }))
+  })
+
+  it('refuses a title that was not granted, or a malformed one', async () => {
+    await assertFails(ref().update({ title: 'alpha' }))
+    await grant(['other'])
+    await assertFails(ref().update({ title: 'alpha' }))
+    await grant(['alpha'])
+    await assertFails(ref().update({ title: 'unknown' }))
+    await assertFails(ref().update({ title: ['alpha'] }))
+    await assertFails(ref().update({ title: null }))
+  })
+
+  it('never lets a client write the granted titles', async () => {
+    await assertFails(ref().update({ titles: ['alpha'] }))
+    await assertFails(ref().update({ titles: ['alpha'], title: 'alpha' }))
+    await grant(['alpha'])
+    await assertFails(ref().update({ titles: ['alpha', 'other'] }))
+    await assertFails(ref().update({ titles: firebase.firestore.FieldValue.delete() }))
+  })
+
+  it("refuses someone else's title, and a visitor's", async () => {
+    await grant(['alpha'])
+    await assertFails(as('mallory').doc('users/alice').update({ title: 'alpha' }))
+    await assertFails(anonymous().doc('users/alice').update({ title: 'alpha' }))
+  })
+
+  it('only gives the alpha frame to an account holding the alpha title', async () => {
+    const update = (value) => ref().update({ decoration: value })
+    await assertFails(update({ frame: 'alpha', color: 'default' }))
+    await grant(['other'])
+    await assertFails(update({ frame: 'alpha', color: 'default' }))
+    await grant(['alpha'])
+    await assertSucceeds(update({ frame: 'alpha', color: 'default' }))
+    await assertSucceeds(update({ frame: 'gold', color: 'sky' }))
+  })
+
+  it('keeps accepting what an older client writes: a known frame and a color, no title', async () => {
+    await assertSucceeds(ref().update({ decoration: { frame: 'gold', color: 'mint' } }))
+    await grant(['alpha'])
+    await assertSucceeds(ref().update({ title: 'alpha' }))
+    await assertSucceeds(ref().update({ decoration: { frame: 'gold', color: 'mint' } }))
+  })
+})
+
 describe('avatar flag', () => {
   const unlock = (flags) =>
     env.withSecurityRulesDisabled((context) => context.firestore().doc('users/alice').update({ flags: { unlocked: flags, current: null, pieces: 0 } }))

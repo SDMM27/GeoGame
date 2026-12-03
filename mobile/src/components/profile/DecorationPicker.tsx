@@ -1,5 +1,6 @@
-// Own profile: a button opening a sheet where the player picks the frame around their avatar and the color of their
-// name (catalog in @shared/utils/decorations), and the flag of their collection worn as their picture. A tap saves at once; the choice shows right away and is reverted if the
+// Own profile: a button opening a sheet where the player picks the frame around their avatar, the color of their
+// name (catalog in @shared/utils/decorations), the title next to it (the ones the admin granted) and the flag of their
+// collection worn as their picture. A tap saves at once; the choice shows right away and is reverted if the
 // write fails.
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import { useEffect, useMemo, useState } from 'react'
@@ -8,7 +9,8 @@ import { Modal, ScrollView, TextInput, View } from 'react-native'
 
 import { useDecoration } from '@shared/hooks/useDecoration'
 import { useXp } from '@shared/hooks/useXp'
-import { avatarFlagName, DEFAULT_DECORATION, decorationStyle, FRAMES, isUnlocked, NAME_COLORS, previewAvatarFlag, saveAvatarFlag, saveDecoration } from '@shared/utils/decorations'
+import { avatarFlagName, DEFAULT_DECORATION, decorationStyle, FRAMES, isUnlocked, NAME_COLORS, previewAvatarFlag, saveAvatarFlag, saveDecoration, saveTitle } from '@shared/utils/decorations'
+import { TITLES, readTitles } from '@shared/utils/titles'
 import { HISTORICAL_FLAGS } from '@shared/data/historicalFlags'
 import { readFlags } from '@shared/utils/flagCollection'
 import { FLAG_POOL } from '@shared/utils/flagCollectionData'
@@ -17,12 +19,13 @@ import { fetchPublicData, onPublicDataPatched } from '@shared/utils/publicProfil
 
 import { Kicker, ScreenTitle } from '@/components/flight'
 import { ModalBackdrop } from '@/components/ModalBackdrop'
+import { TitleChip } from '@/components/TitleChip'
 import { Button, Text, Touchable } from '@/components/ui'
 import { useTestMode } from '@/testMode'
 import { makeStyles, radius, space, useColors } from '@/theme'
 import { Avatar, FlagDisc, type Decoration } from './ProfileSections'
 
-type Item = { id: string; unlock?: { kind: string; level?: number } }
+type Item = { id: string; unlock?: { kind: string; level?: number; title?: string } }
 
 // Flags listed before "show all" (up to ~240 flags: the grid stays light), and from how many a search box shows up
 const FLAGS_SHOWN = 36
@@ -67,6 +70,8 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
   const colors = useColors()
   const testMode = useTestMode()
   const { unlocked, raw } = useCollectionFlags(uid)
+  // The titles the admin granted to this account (users/{uid}.titles, read-only for the client)
+  const titles: string[] = useMemo(() => readTitles(raw), [raw])
   const flags = useListedFlags(unlocked, testMode, i18n.language)
   const [search, setSearch] = useState('')
   const [showAll, setShowAll] = useState(false)
@@ -80,14 +85,28 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
   const [gridWidth, setGridWidth] = useState(0)
   const tile = gridWidth ? { width: Math.floor((gridWidth - 2 * space.sm) / 3) } : null
   const current = pending ?? saved
-  const { nameColor } = decorationStyle(current)
+  const { nameColor, title: wornTitle } = decorationStyle(current)
+  const progress = { level, titles }
 
   const choose = async (change: Partial<Decoration>) => {
     const next = { ...current, ...change }
     setPending(next)
     setFailed(false)
     try {
-      await saveDecoration(uid, next, { level })
+      await saveDecoration(uid, next, progress)
+    } catch (error) {
+      console.warn('[decoration]', error)
+      setFailed(true)
+    } finally {
+      setPending(null)
+    }
+  }
+
+  const chooseTitle = async (id: string | null) => {
+    setPending({ ...current, title: id })
+    setFailed(false)
+    try {
+      await saveTitle(uid, id, titles)
     } catch (error) {
       console.warn('[decoration]', error)
       setFailed(true)
@@ -119,7 +138,8 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
   const matching = query ? flags.filter((iso) => fold(countryName(iso)).includes(query)) : flags
   const listed = showAll || query ? matching : matching.slice(0, FLAGS_SHOWN)
 
-  const lockedLabel = (item: Item) => (isUnlocked(item, { level }) ? null : t('decorations.locked', { level: item.unlock?.level }))
+  const lockedLabel = (item: Item) =>
+    isUnlocked(item, progress) ? null : item.unlock?.kind === 'title' ? t('decorations.alpha_only') : t('decorations.locked', { level: item.unlock?.level })
 
   return (
     <>
@@ -141,6 +161,7 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
                 <Text variant="title" numberOfLines={1} color={nameColor ?? undefined} style={{ flexShrink: 1 }}>
                   {username}
                 </Text>
+                <TitleChip title={wornTitle} />
               </View>
 
               <View style={{ gap: space.sm }}>
@@ -193,6 +214,44 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
                         {locked && (
                           <Text variant="caption" numberOfLines={1} style={{ fontSize: 11 }}>
                             {locked}
+                          </Text>
+                        )}
+                      </Touchable>
+                    )
+                  })}
+                </View>
+              </View>
+
+              <View style={{ gap: space.sm }}>
+                <Kicker>{t('decorations.title_section')}</Kicker>
+                <View style={styles.options}>
+                  <Touchable
+                    testID="title-none"
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: !current.title }}
+                    onPress={() => chooseTitle(null)}
+                    style={[styles.option, tile, !current.title && styles.optionSelected]}>
+                    <View style={styles.noTitle} />
+                    <Text variant="caption" numberOfLines={2} style={styles.name} color={!current.title ? colors.text : colors.textMuted}>
+                      {t('decorations.title_none')}
+                    </Text>
+                  </Touchable>
+                  {TITLES.map((title: { id: string; label: string }) => {
+                    const selected = current.title === title.id
+                    const granted = titles.includes(title.id)
+                    return (
+                      <Touchable
+                        key={title.id}
+                        testID={`title-option-${title.id}`}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected, disabled: !granted }}
+                        disabled={!granted}
+                        onPress={() => chooseTitle(title.id)}
+                        style={[styles.option, tile, selected && styles.optionSelected, !granted && { opacity: 0.45 }]}>
+                        <TitleChip title={title as never} size="md" />
+                        {!granted && (
+                          <Text variant="caption" numberOfLines={2} style={[styles.name, { fontSize: 11 }]}>
+                            {t('decorations.alpha_only')}
                           </Text>
                         )}
                       </Touchable>
@@ -312,5 +371,6 @@ const useStyles = makeStyles((colors) => ({
     backgroundColor: colors.bg,
     color: colors.text,
   },
+  noTitle: { width: 44, height: 18, marginVertical: 5, borderRadius: 999, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.border },
   swatch: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: colors.border },
 }))

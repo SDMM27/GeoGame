@@ -1462,6 +1462,10 @@
     "saving": "Opslaan…",
     "error": "Opslaan mislukt, probeer het opnieuw.",
     "locked": "Niveau {{level}}",
+    "alpha_only": "Alleen voor alpha-spelers",
+    "title_section": "Titel",
+    "title_none": "Geen titel",
+    "title_chip": "Titel: {{title}}",
     "frame": {
       "none": "Geen",
       "silver": "Zilver",
@@ -1474,7 +1478,8 @@
       "amethyst": "Amethist",
       "ruby": "Robijn",
       "emerald": "Smaragd",
-      "crown": "Kroon"
+      "crown": "Kroon",
+      "alpha": "Alpha"
     },
     "color": {
       "default": "Standaard",

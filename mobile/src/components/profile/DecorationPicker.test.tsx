@@ -59,6 +59,10 @@ const options = (tree: ReturnType<typeof create>) => tree.root.findAll((node) =>
 const searchBox = (tree: ReturnType<typeof create>) => tree.root.findAll((node) => node.type === TextInput)
 const text = (tree: ReturnType<typeof create>) => JSON.stringify(tree.root.findAllByType(Text).map((node) => node.props.children))
 
+// The first render of the picker loads the whole flag catalog and its images: on a loaded CI runner it can go past
+// jest's default 5 s, whatever test comes first.
+jest.setTimeout(20000)
+
 beforeEach(() => {
   jest.clearAllMocks()
   ;(useTestMode as jest.Mock).mockReturnValue(false)

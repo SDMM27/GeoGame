@@ -76,4 +76,15 @@ describe('Avatar', () => {
     const tree = render(<Avatar username="alice" flag="FR" />)
     expect(images(tree).length).toBeGreaterThan(0)
   })
+
+  it('draws the alpha frame as two nested rings, inside the same room as the other frames', () => {
+    const rings = (tree: ReturnType<typeof create>) => tree.root.findAll((node) => node.props.testID === 'avatar-outer-ring')
+    const duo = render(<Avatar username="alice" size={40} decoration={{ frame: 'alpha', color: 'default' }} />)
+    const outerRing = rings(duo)[0]
+    expect(outerRing.props.style[1]).toEqual({ borderColor: '#2f8cff', borderStyle: 'solid', borderWidth: 1.5 })
+    expect(JSON.stringify(duo.toJSON())).toContain('#6d4bff')
+    expect(rings(render(<Avatar username="alice" size={40} decoration={{ frame: 'gold', color: 'default' }} />))).toHaveLength(0)
+    const width = (tree: ReturnType<typeof create>) => (tree.toJSON() as unknown as { props: { style: { width: number } } }).props.style.width
+    expect(width(duo)).toBe(width(render(<Avatar username="alice" size={40} decoration={{ frame: 'gold', color: 'default' }} />)))
+  })
 })

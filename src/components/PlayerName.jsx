@@ -5,6 +5,7 @@ import ReportButton from './ReportButton'
 import { useDecoration } from '../hooks/useDecoration'
 import { decorationStyle } from '../utils/decorations'
 import FlagTile from './FlagTile'
+import TitleChip from './TitleChip'
 import './PlayerName.css'
 
 // Whether a leaderboard entry belongs to the signed-in account.
@@ -51,7 +52,7 @@ function QuickAdd({ account, entry }) {
 // entries that came with their id), the other players' entries get a discreet report button.
 export default function PlayerName({ entry, account, reportIn }) {
   const { t } = useTranslation()
-  const { frame, nameColor, flag } = decorationStyle(useDecoration(entry.uid))
+  const { frame, nameColor, flag, title } = decorationStyle(useDecoration(entry.uid))
   return (
     <>
       {entry.uid ? (
@@ -63,14 +64,15 @@ export default function PlayerName({ entry, account, reportIn }) {
         >
           {(frame || flag) && (
             <span
-              className={`player-name__ring${flag ? ' player-name__ring--flag' : ''}${flag && !frame ? ' player-name__ring--plain' : ''}`}
-              style={frame ? { borderColor: frame.color, borderStyle: frame.style === 'dashed' ? 'dashed' : 'solid' } : undefined}
+              className={`player-name__ring${flag ? ' player-name__ring--flag' : ''}${flag && !frame ? ' player-name__ring--plain' : ''}${frame?.style === 'duo' ? ' player-name__ring--duo' : ''}`}
+              style={frame ? { borderColor: frame.color, borderStyle: frame.style === 'dashed' ? 'dashed' : 'solid', '--ring-outer': frame.color2 } : undefined}
               aria-hidden="true"
             >
               {flag && <FlagTile iso={flag} blur={2} className="player-name__flag" onError={(event) => { event.currentTarget.parentElement.style.display = 'none' }} />}
             </span>
           )}
           {entry.name}
+          <TitleChip title={title} />
         </Link>
       ) : (
         entry.name

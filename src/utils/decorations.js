@@ -4,23 +4,31 @@
 // (firestore.rules: validDecoration). Like the badges, it is a courtesy: anything unknown reads as the default.
 //
 // Every item says how it is unlocked: `starter` items from the start, `level` items at a player level (XP, see
-// missions.js); flag fragments (step 6 of docs/plan-fonctionnalites.md) will add more kinds. firestore.rules keeps
-// the level of each `level` item (decorationLevel) and refuses a locked one; a test checks both lists match.
+// missions.js), `title` items for the accounts the admin granted that title (users/{uid}.titles); flag fragments
+// (step 6 of docs/plan-fonctionnalites.md) will add more kinds. firestore.rules keeps the level of each `level` item
+// (decorationLevel) and the title of each `title` item (decorationTitle) and refuses a locked one; a test checks
+// both lists match.
 //
 // users/{uid}.avatarFlag: the id of a flag of the player's collection, shown as the profile
 // picture instead of the initial; absent for none. A field of its own, not part of `decoration`, so an older app
 // saving { frame, color } can't wipe it. firestore.rules (validAvatarFlag) verifies ownership.
+//
+// users/{uid}.title: the id of the title worn next to the name (see titles.js); absent for none. A field of its own
+// for the same reason; firestore.rules (validTitle) verifies it is one of users/{uid}.titles.
 import { deleteField, doc, updateDoc } from 'firebase/firestore'
 import { firestore } from '../Firebase'
 import { cachedPublicData, fetchPublicData, patchPublicData } from './publicProfile'
 import { HISTORICAL_FLAGS } from '../data/historicalFlags'
 import { readHistoricalFlags, isHistoricalFlag } from './historicalFlagCollection'
 import { getCountryName } from './getCountryName'
+import { TITLES_BY_ID, readTitles } from './titles'
 
 const STARTER = { kind: 'starter' }
 const atLevel = (level) => ({ kind: 'level', level })
+const withTitle = (title) => ({ kind: 'title', title })
 
-// `style`: solid, dashed or double (the app draws double as a thicker solid line).
+// `style`: solid, dashed or double (the app draws double as a thicker solid line), or duo: two rings, `color` inside
+// and `color2` outside (a renderer that doesn't know duo draws `color` as a solid ring).
 export const FRAMES = [
   { id: 'none', unlock: STARTER },
   { id: 'silver', color: '#C0C7D0', style: 'solid', unlock: STARTER },
@@ -34,6 +42,7 @@ export const FRAMES = [
   { id: 'ruby', color: '#FF4D6D', style: 'double', unlock: atLevel(15) },
   { id: 'emerald', color: '#1FD18B', style: 'double', unlock: atLevel(20) },
   { id: 'crown', color: '#FFE066', style: 'double', unlock: atLevel(30) },
+  { id: 'alpha', color: '#6d4bff', color2: '#2f8cff', style: 'duo', unlock: withTitle('alpha') },
 ]
 
 // `value` null: the usual text color.
@@ -53,18 +62,21 @@ export const NAME_COLORS = [
   { id: 'gilded', value: '#FFD447', unlock: atLevel(25) },
 ]
 
-export const DEFAULT_DECORATION = { frame: 'none', color: 'default', flag: null }
+export const DEFAULT_DECORATION = { frame: 'none', color: 'default', flag: null, title: null }
 
 const FRAMES_BY_ID = Object.fromEntries(FRAMES.map((item) => [item.id, item]))
 const COLORS_BY_ID = Object.fromEntries(NAME_COLORS.map((item) => [item.id, item]))
 
-// Whether the player may pick `item`. `progress`: { level } (readXp in missions.js), fragments later (step 6).
+// Whether the player may pick `item`. `progress`: { level } (readXp in missions.js), { titles } (readTitles), fragments
+// later (step 6).
 export function isUnlocked(item, progress = {}) {
   switch (item.unlock?.kind) {
     case 'starter':
       return true
     case 'level':
       return (progress.level ?? 0) >= item.unlock.level
+    case 'title':
+      return (progress.titles ?? []).includes(item.unlock.title)
     default:
       return false
   }
@@ -77,29 +89,40 @@ export function readAvatarFlag(data) {
   return typeof iso === 'string' && Array.isArray(unlocked) && unlocked.includes(iso) ? iso : null
 }
 
-// The ids stored on a users/{uid} document, cleaned up: unknown or malformed ids fall back to the default.
+// The title a users/{uid} document wears: a catalog id that is also in its granted titles, or null.
+export function readTitle(data) {
+  const id = data?.title
+  return typeof id === 'string' && TITLES_BY_ID[id] && readTitles(data).includes(id) ? id : null
+}
+
+// The ids stored on a users/{uid} document, cleaned up: unknown or malformed ids fall back to the default, and so does
+// an item locked behind a title the account no longer holds (revoked).
 export function readDecoration(data) {
   const raw = data?.decoration
+  const titles = readTitles(data)
+  const frame = typeof raw?.frame === 'string' ? FRAMES_BY_ID[raw.frame] : null
   return {
-    frame: typeof raw?.frame === 'string' && FRAMES_BY_ID[raw.frame] ? raw.frame : DEFAULT_DECORATION.frame,
+    frame: frame && (frame.unlock.kind !== 'title' || isUnlocked(frame, { titles })) ? frame.id : DEFAULT_DECORATION.frame,
     color: typeof raw?.color === 'string' && COLORS_BY_ID[raw.color] ? raw.color : DEFAULT_DECORATION.color,
     flag: readAvatarFlag(data),
+    title: readTitle(data),
   }
 }
 
-// What to draw for a decoration ({ frame, color, flag }): { frame: { color, style } | null, nameColor: '#hex' | null,
-// flag: 'ISO' | null }.
+// What to draw for a decoration ({ frame, color, flag, title }): { frame: { color, color2?, style } | null,
+// nameColor: '#hex' | null, flag: 'ISO' | null, title: the titles.js entry | null }. `color2` only for a duo frame.
 export function decorationStyle(decoration) {
   const frame = FRAMES_BY_ID[decoration?.frame]
   return {
-    frame: frame?.color ? { color: frame.color, style: frame.style } : null,
+    frame: frame?.color ? { color: frame.color, ...(frame.color2 && { color2: frame.color2 }), style: frame.style } : null,
     nameColor: COLORS_BY_ID[decoration?.color]?.value ?? null,
     flag: typeof decoration?.flag === 'string' ? decoration.flag : null,
+    title: TITLES_BY_ID[decoration?.title] ?? null,
   }
 }
 
 export const isDefaultDecoration = (decoration) =>
-  decoration?.frame === DEFAULT_DECORATION.frame && decoration?.color === DEFAULT_DECORATION.color && !decoration?.flag
+  decoration?.frame === DEFAULT_DECORATION.frame && decoration?.color === DEFAULT_DECORATION.color && !decoration?.flag && !decoration?.title
 
 // The image of a flag (public/flags on the website; the app maps it to its own copy).
 export const flagImagePath = (iso) => isHistoricalFlag(iso) ? `/flags/historical/${iso}.png` : `/flags/${iso.toLowerCase()}.png`
@@ -126,6 +149,15 @@ export async function saveAvatarFlag(uid, iso, unlocked = []) {
   return iso
 }
 
+// Wears a granted title (`granted`: readTitles of the account), or takes it off (null). Throws on a title not granted,
+// or when the write fails.
+export async function saveTitle(uid, id, granted = []) {
+  if (id !== null && !granted.includes(id)) throw new Error('locked title')
+  await updateDoc(doc(firestore, 'users', uid), { title: id ?? deleteField() })
+  patchPublicData(uid, { title: id ?? undefined })
+  return id
+}
+
 // Saves the player's choice on their own document. Throws on a locked or unknown item, or when the write fails.
 export async function saveDecoration(uid, decoration, progress = {}) {
   const frame = FRAMES_BY_ID[decoration.frame]
@@ -136,7 +168,7 @@ export async function saveDecoration(uid, decoration, progress = {}) {
   const value = { frame: frame.id, color: color.id }
   await updateDoc(doc(firestore, 'users', uid), { decoration: value })
   patchPublicData(uid, { decoration: value })
-  return { ...value, flag: decoration.flag ?? null }
+  return { ...value, flag: decoration.flag ?? null, title: decoration.title ?? null }
 }
 
 // The decoration of one account (the default for a visitor or when it can't be read).

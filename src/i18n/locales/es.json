@@ -1462,6 +1462,10 @@
     "saving": "Guardando…",
     "error": "No se pudo guardar, inténtalo de nuevo.",
     "locked": "Nivel {{level}}",
+    "alpha_only": "Reservado a los jugadores de la alfa",
+    "title_section": "Título",
+    "title_none": "Sin título",
+    "title_chip": "Título: {{title}}",
     "frame": {
       "none": "Ninguno",
       "silver": "Plata",
@@ -1474,7 +1478,8 @@
       "amethyst": "Amatista",
       "ruby": "Rubí",
       "emerald": "Esmeralda",
-      "crown": "Corona"
+      "crown": "Corona",
+      "alpha": "Alpha"
     },
     "color": {
       "default": "Por defecto",

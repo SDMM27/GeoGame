@@ -1,11 +1,12 @@
-// Own profile: a dialog to pick the avatar frame and the username color (see utils/decorations.js).
+// Own profile: a dialog to pick the avatar frame, the username color, the flag and the title (see utils/decorations.js).
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useDecoration } from '../../hooks/useDecoration'
 import { useXp } from '../../hooks/useXp'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
-import { DEFAULT_DECORATION, FRAMES, NAME_COLORS, avatarFlagName, decorationStyle, isUnlocked, previewAvatarFlag, saveAvatarFlag, saveDecoration } from '../../utils/decorations'
+import { DEFAULT_DECORATION, FRAMES, NAME_COLORS, avatarFlagName, decorationStyle, isUnlocked, previewAvatarFlag, saveAvatarFlag, saveDecoration, saveTitle } from '../../utils/decorations'
+import { TITLES, readTitles } from '../../utils/titles'
 import { HISTORICAL_FLAGS } from '../../data/historicalFlags'
 import { FLAG_POOL } from '../../utils/flagCollectionData'
 import { readFlags } from '../../utils/flagCollection'
@@ -13,17 +14,21 @@ import { readHistoricalFlags } from '../../utils/historicalFlagCollection'
 import { fetchPublicData, onPublicDataPatched } from '../../utils/publicProfile'
 import { isTestMode } from '../../utils/testMode'
 import FlagTile from '../FlagTile'
+import TitleChip from '../TitleChip'
 import { Avatar } from './ProfileBody'
 import './DecorationPicker.css'
 
-function Option({ selected, item, level, onPick, children, label }) {
+// What a locked item says: the level that unlocks it, or that it is reserved (unlocked by a title).
+const lockedLabel = (t, item) => (item.unlock?.kind === 'title' ? t('decorations.alpha_only') : t('decorations.locked', { level: item.unlock?.level }))
+
+function Option({ selected, item, progress, onPick, children, label }) {
   const { t } = useTranslation()
-  const locked = !isUnlocked(item, { level })
+  const locked = !isUnlocked(item, progress)
   return (
     <button type="button" className="decoration-option" aria-pressed={selected} disabled={locked} onClick={onPick}>
       {children}
       <span>{label}</span>
-      {locked && <small>{t('decorations.locked', { level: item.unlock?.level })}</small>}
+      {locked && <small>{lockedLabel(t, item)}</small>}
     </button>
   )
 }
@@ -52,6 +57,9 @@ function PickerDialog({ account, onClose }) {
   const [failed, setFailed] = useState(false)
   const [unlocked, setUnlocked] = useState(null)
   const [publicData, setPublicData] = useState(null)
+  // The titles the admin granted to this account (users/{uid}.titles, read-only for the client)
+  const titles = useMemo(() => readTitles(publicData), [publicData])
+  const progress = { level, titles }
   // The preview's test mode lists every flag; the ones not really unlocked are only tried on locally
   const testMode = isTestMode()
   const [query, setQuery] = useState('')
@@ -95,7 +103,7 @@ function PickerDialog({ account, onClose }) {
     setFailed(false)
     setSaving(true)
     try {
-      await saveDecoration(account.uid, next, { level })
+      await saveDecoration(account.uid, next, progress)
     } catch (error) {
       console.warn('[decorations]', error?.code, error)
       setChoice(previous)
@@ -127,7 +135,24 @@ function PickerDialog({ account, onClose }) {
     }
   }
 
-  const { nameColor } = decorationStyle(current)
+  // Wears a title (or none), keeping the rest; goes back to the previous choice if the save fails.
+  const pickTitle = async (id) => {
+    const previous = current
+    setChoice({ ...current, title: id })
+    setFailed(false)
+    setSaving(true)
+    try {
+      await saveTitle(account.uid, id, titles)
+    } catch (error) {
+      console.warn('[decorations]', error?.code, error)
+      setChoice(previous)
+      setFailed(true)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const { nameColor, title: wornTitle } = decorationStyle(current)
 
   return createPortal(
     <div className="profile-detail-backdrop" onClick={onClose}>
@@ -142,11 +167,12 @@ function PickerDialog({ account, onClose }) {
         <div className="decoration-preview" aria-label={t('decorations.preview')}>
           <Avatar username={account.username} size={56} decoration={current} />
           <strong style={{ color: nameColor ?? undefined }}>{account.username}</strong>
+          <TitleChip title={wornTitle} />
         </div>
         <h3 className="decoration-section">{t('decorations.frames')}</h3>
         <div className="decoration-options">
           {FRAMES.map((frame) => (
-            <Option key={frame.id} item={frame} level={level} selected={current.frame === frame.id} onPick={() => pick({ frame: frame.id })} label={t(`decorations.frame.${frame.id}`)}>
+            <Option key={frame.id} item={frame} progress={progress} selected={current.frame === frame.id} onPick={() => pick({ frame: frame.id })} label={t(`decorations.frame.${frame.id}`)}>
               <Avatar username={account.username} size={40} decoration={{ frame: frame.id, color: 'default' }} />
             </Option>
           ))}
@@ -154,10 +180,26 @@ function PickerDialog({ account, onClose }) {
         <h3 className="decoration-section">{t('decorations.colors')}</h3>
         <div className="decoration-options">
           {NAME_COLORS.map((color) => (
-            <Option key={color.id} item={color} level={level} selected={current.color === color.id} onPick={() => pick({ color: color.id })} label={t(`decorations.color.${color.id}`)}>
+            <Option key={color.id} item={color} progress={progress} selected={current.color === color.id} onPick={() => pick({ color: color.id })} label={t(`decorations.color.${color.id}`)}>
               <span className="decoration-swatch" style={{ background: color.value ?? 'var(--sd-muted)' }} />
             </Option>
           ))}
+        </div>
+        <h3 className="decoration-section">{t('decorations.title_section')}</h3>
+        <div className="decoration-options">
+          <button type="button" className="decoration-option" aria-pressed={!current.title} onClick={() => pickTitle(null)}>
+            <span className="decoration-title-none" aria-hidden="true" />
+            <span>{t('decorations.title_none')}</span>
+          </button>
+          {TITLES.map((title) => {
+            const granted = titles.includes(title.id)
+            return (
+              <button key={title.id} type="button" className="decoration-option" aria-pressed={current.title === title.id} disabled={!granted} onClick={() => pickTitle(title.id)}>
+                <TitleChip title={title} size="md" />
+                {!granted && <small>{t('decorations.alpha_only')}</small>}
+              </button>
+            )
+          })}
         </div>
         <h3 className="decoration-section">{t('decorations.flag_section')}</h3>
         <p className="decoration-flag-hint">{t('decorations.flag_hint')}</p>

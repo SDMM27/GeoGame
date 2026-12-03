@@ -57,21 +57,28 @@ function AvatarFlag({ iso, size, fallback }) {
 }
 
 // `decoration` ({ frame, color, flag }): draws the frame as a ring inside the avatar's box, so the size never changes.
-// With a flag, the flag replaces the initial.
+// With a flag, the flag replaces the initial. A duo frame is two rings: `color2` as the border, `color` as a second
+// ring inside it (the ::after of .profile-avatar--duo), with a gap between them.
+
 export function Avatar({ username, size = 44, decoration }) {
   let hash = 0
   for (const char of username) hash = (hash * 31 + char.charCodeAt(0)) | 0
   const { frame, flag } = decorationStyle(decoration)
+  const duo = frame?.style === 'duo'
+  const outer = size >= 56 ? 2 : 1.5
+  const inner = size >= 56 ? 3 : 2
+  const gap = size >= 56 ? 2 : 1.5
   const ring = frame && {
     boxSizing: 'border-box',
-    border: `${frame.style === 'double' ? 5 : 3}px ${frame.style} ${frame.color}`,
-    padding: 2,
+    ...(duo
+      ? { border: `${outer}px solid ${frame.color2}`, padding: gap * 2 + inner, '--duo-color': frame.color, '--duo-gap': `${gap}px`, '--duo-width': `${inner}px` }
+      : { border: `${frame.style === 'double' ? 5 : 3}px ${frame.style} ${frame.color}`, padding: 2 }),
     backgroundClip: 'content-box',
   }
   const initial = username.charAt(0).toUpperCase()
   return (
     <span
-      className={`profile-avatar${flag ? ' profile-avatar--flag' : ''}`}
+      className={`profile-avatar${flag ? ' profile-avatar--flag' : ''}${duo ? ' profile-avatar--duo' : ''}`}
       style={{ width: size, height: size, fontSize: size * 0.45, background: AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length], ...ring }}
     >
       {flag ? <AvatarFlag iso={flag} size={size} fallback={initial} /> : initial}

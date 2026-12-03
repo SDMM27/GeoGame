@@ -170,7 +170,7 @@ const fr = {
     errors_label: 'Erreurs',
     leave: 'Quitter',
   },
-  update: { title: 'Nouvelle version disponible', message: 'Relance pour l’installer', restart: 'Relancer', later: 'Plus tard', apk_title: 'Nouvelle version de l’app', apk_message: 'Installe-la pour continuer à recevoir les mises à jour', apk_install: 'Installer' },
+  update: { title: 'Nouvelle version disponible', message: 'Relance pour l’installer', restart: 'Relancer', later: 'Plus tard', play_title: 'GeoGame est sur Google Play', play_message: 'Désinstalle cette version, puis installe celle du Play Store : la progression de ton compte est conservée', play_open: 'Google Play' },
   nudge: {
     title: 'Défie un ami',
     hint: 'Il reçoit une notification pour venir te battre.',
@@ -464,7 +464,7 @@ const en: MobileStrings = {
     errors_label: 'Wrong guesses',
     leave: 'Leave',
   },
-  update: { title: 'New version available', message: 'Restart to install it', restart: 'Restart', later: 'Later', apk_title: 'New app version', apk_message: 'Install it to keep getting updates', apk_install: 'Install' },
+  update: { title: 'New version available', message: 'Restart to install it', restart: 'Restart', later: 'Later', play_title: 'GeoGame is on Google Play', play_message: 'Uninstall this version, then install the Play Store one: your account progress is kept', play_open: 'Google Play' },
   nudge: {
     title: 'Challenge a friend',
     hint: 'They get a notification to come and beat you.',
@@ -756,7 +756,7 @@ const ru: MobileStrings = {
     errors_label: 'Ошибки',
     leave: 'Выйти',
   },
-  update: { title: 'Доступна новая версия', message: 'Перезапусти, чтобы установить', restart: 'Перезапустить', later: 'Позже', apk_title: 'Новая версия приложения', apk_message: 'Установи её, чтобы получать обновления', apk_install: 'Установить' },
+  update: { title: 'Доступна новая версия', message: 'Перезапусти, чтобы установить', restart: 'Перезапустить', later: 'Позже', play_title: 'GeoGame теперь в Google Play', play_message: 'Удали эту версию и установи приложение из Google Play: прогресс аккаунта сохранится', play_open: 'Google Play' },
   nudge: {
     title: 'Брось вызов другу',
     hint: 'Он получит уведомление и придёт тебя побеждать.',

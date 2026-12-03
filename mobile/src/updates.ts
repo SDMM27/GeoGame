@@ -5,8 +5,6 @@ import * as Updates from 'expo-updates'
 import { useEffect, useState } from 'react'
 import { AppState, Platform } from 'react-native'
 
-import { LATEST_APK_INFO_URL } from '@/links'
-
 // Past these, the app opens on the version it has (the update, if any, still applies on the next launch).
 const CHECK_TIMEOUT_MS = 4000
 const DOWNLOAD_TIMEOUT_MS = 12000
@@ -92,22 +90,7 @@ export function useLaunchUpdate(): boolean {
 }
 
 /**
- * True when a newer APK than the installed one was published. An APK only receives the updates made for its native
- * runtime version: once a native module changes, it must be reinstalled, or it stays on its version for good.
- * Only for the APKs (preview channel); store builds are updated by the store.
+ * True in an APK installed from GitHub (preview channel) rather than from Google Play: it can't update to the store
+ * version (different signing key), so UpdateBanner asks the player to reinstall from Google Play.
  */
-export function useNewerApk(): boolean {
-  const [newer, setNewer] = useState(false)
-
-  useEffect(() => {
-    if (!updatesEnabled || Platform.OS !== 'android' || Updates.channel !== 'preview') return
-    fetch(LATEST_APK_INFO_URL)
-      .then((response) => (response.ok ? response.json() : null))
-      .then((info: { runtimeVersion?: string } | null) => {
-        if (info?.runtimeVersion && info.runtimeVersion !== Updates.runtimeVersion) setNewer(true)
-      })
-      .catch((error) => console.warn('[updates]', error))
-  }, [])
-
-  return newer
-}
+export const isApkBuild = updatesEnabled && Platform.OS === 'android' && Updates.channel === 'preview'

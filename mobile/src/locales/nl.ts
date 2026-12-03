@@ -155,7 +155,7 @@ export const nl: MobileStrings = {
     errors_label: 'Foute gokken',
     leave: 'Verlaten',
   },
-  update: { title: 'Nieuwe versie beschikbaar', message: 'Herstart om hem te installeren', restart: 'Herstarten', later: 'Later', apk_title: 'Nieuwe versie van de app', apk_message: 'Installeer hem om updates te blijven ontvangen', apk_install: 'Installeren' },
+  update: { title: 'Nieuwe versie beschikbaar', message: 'Herstart om hem te installeren', restart: 'Herstarten', later: 'Later', play_title: 'GeoGame staat in Google Play', play_message: 'Verwijder deze versie en installeer die uit de Play Store: de voortgang van je account blijft bewaard', play_open: 'Google Play' },
   nudge: {
     title: 'Daag een vriend uit',
     hint: 'Je vriend krijgt een melding om jou te komen verslaan.',

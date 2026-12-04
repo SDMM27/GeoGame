@@ -6,7 +6,7 @@ import { useDecoration } from '../../hooks/useDecoration'
 import { useXp } from '../../hooks/useXp'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { DEFAULT_DECORATION, FRAMES, NAME_COLORS, avatarFlagName, decorationStyle, isUnlocked, previewAvatarFlag, saveAvatarFlag, saveDecoration, saveTitle } from '../../utils/decorations'
-import { TITLES, readTitles } from '../../utils/titles'
+import { TITLES, heldTitles, readTitles, titleUnlockLabel } from '../../utils/titles'
 import { HISTORICAL_FLAGS } from '../../data/historicalFlags'
 import { FLAG_POOL } from '../../utils/flagCollectionData'
 import { readFlags } from '../../utils/flagCollection'
@@ -57,8 +57,10 @@ function PickerDialog({ account, onClose }) {
   const [failed, setFailed] = useState(false)
   const [unlocked, setUnlocked] = useState(null)
   const [publicData, setPublicData] = useState(null)
-  // The titles the admin granted to this account (users/{uid}.titles, read-only for the client)
+  // The titles the admin granted to this account (users/{uid}.titles, read-only for the client): they unlock items
   const titles = useMemo(() => readTitles(publicData), [publicData])
+  // Every title the account holds (granted, level, league, achievements: utils/titles.js)
+  const held = useMemo(() => heldTitles(publicData), [publicData])
   const progress = { level, titles }
   // The preview's test mode lists every flag; the ones not really unlocked are only tried on locally
   const testMode = isTestMode()
@@ -142,7 +144,7 @@ function PickerDialog({ account, onClose }) {
     setFailed(false)
     setSaving(true)
     try {
-      await saveTitle(account.uid, id, titles)
+      await saveTitle(account.uid, id, held)
     } catch (error) {
       console.warn('[decorations]', error?.code, error)
       setChoice(previous)
@@ -192,11 +194,11 @@ function PickerDialog({ account, onClose }) {
             <span>{t('decorations.title_none')}</span>
           </button>
           {TITLES.map((title) => {
-            const granted = titles.includes(title.id)
+            const owned = held.includes(title.id)
             return (
-              <button key={title.id} type="button" className="decoration-option" aria-pressed={current.title === title.id} disabled={!granted} onClick={() => pickTitle(title.id)}>
+              <button key={title.id} type="button" className="decoration-option" aria-pressed={current.title === title.id} disabled={!owned} onClick={() => pickTitle(title.id)}>
                 <TitleChip title={title} size="md" />
-                {!granted && <small>{t('decorations.alpha_only')}</small>}
+                <small>{owned ? t(`decorations.title_rarity.${title.rarity}`) : titleUnlockLabel(t, title)}</small>
               </button>
             )
           })}

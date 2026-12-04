@@ -14,14 +14,14 @@
 // saving { frame, color } can't wipe it. firestore.rules (validAvatarFlag) verifies ownership.
 //
 // users/{uid}.title: the id of the title worn next to the name (see titles.js); absent for none. A field of its own
-// for the same reason; firestore.rules (validTitle) verifies it is one of users/{uid}.titles.
+// for the same reason; firestore.rules (validTitle) verifies the account holds it.
 import { deleteField, doc, updateDoc } from 'firebase/firestore'
 import { firestore } from '../Firebase'
 import { cachedPublicData, fetchPublicData, patchPublicData } from './publicProfile'
 import { HISTORICAL_FLAGS } from '../data/historicalFlags'
 import { readHistoricalFlags, isHistoricalFlag } from './historicalFlagCollection'
 import { getCountryName } from './getCountryName'
-import { TITLES_BY_ID, readTitles } from './titles'
+import { TITLES_BY_ID, holdsTitle, readTitles, titleProgress } from './titles'
 
 const STARTER = { kind: 'starter' }
 const atLevel = (level) => ({ kind: 'level', level })
@@ -89,10 +89,10 @@ export function readAvatarFlag(data) {
   return typeof iso === 'string' && Array.isArray(unlocked) && unlocked.includes(iso) ? iso : null
 }
 
-// The title a users/{uid} document wears: a catalog id that is also in its granted titles, or null.
+// The title a users/{uid} document wears: a catalog id that the account holds (titles.js), or null.
 export function readTitle(data) {
   const id = data?.title
-  return typeof id === 'string' && TITLES_BY_ID[id] && readTitles(data).includes(id) ? id : null
+  return typeof id === 'string' && holdsTitle(TITLES_BY_ID[id], titleProgress(data)) ? id : null
 }
 
 // The ids stored on a users/{uid} document, cleaned up: unknown or malformed ids fall back to the default, and so does
@@ -149,10 +149,10 @@ export async function saveAvatarFlag(uid, iso, unlocked = []) {
   return iso
 }
 
-// Wears a granted title (`granted`: readTitles of the account), or takes it off (null). Throws on a title not granted,
-// or when the write fails.
-export async function saveTitle(uid, id, granted = []) {
-  if (id !== null && !granted.includes(id)) throw new Error('locked title')
+// Wears a title the account holds (`held`: heldTitles of the account, titles.js), or takes it off (null). Throws on a
+// title not held, or when the write fails.
+export async function saveTitle(uid, id, held = []) {
+  if (id !== null && !held.includes(id)) throw new Error('locked title')
   await updateDoc(doc(firestore, 'users', uid), { title: id ?? deleteField() })
   patchPublicData(uid, { title: id ?? undefined })
   return id

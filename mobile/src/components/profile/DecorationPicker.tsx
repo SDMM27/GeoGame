@@ -10,7 +10,7 @@ import { Modal, ScrollView, TextInput, View } from 'react-native'
 import { useDecoration } from '@shared/hooks/useDecoration'
 import { useXp } from '@shared/hooks/useXp'
 import { avatarFlagName, DEFAULT_DECORATION, decorationStyle, FRAMES, isUnlocked, NAME_COLORS, previewAvatarFlag, saveAvatarFlag, saveDecoration, saveTitle } from '@shared/utils/decorations'
-import { TITLES, readTitles } from '@shared/utils/titles'
+import { TITLES, heldTitles, readTitles, titleUnlockLabel } from '@shared/utils/titles'
 import { HISTORICAL_FLAGS } from '@shared/data/historicalFlags'
 import { readFlags } from '@shared/utils/flagCollection'
 import { FLAG_POOL } from '@shared/utils/flagCollectionData'
@@ -72,6 +72,8 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
   const { unlocked, raw } = useCollectionFlags(uid)
   // The titles the admin granted to this account (users/{uid}.titles, read-only for the client)
   const titles: string[] = useMemo(() => readTitles(raw), [raw])
+  // Every title the account holds (granted, level, league, achievements: @shared/utils/titles)
+  const held: string[] = useMemo(() => heldTitles(raw), [raw])
   const flags = useListedFlags(unlocked, testMode, i18n.language)
   const [search, setSearch] = useState('')
   const [showAll, setShowAll] = useState(false)
@@ -106,7 +108,7 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
     setPending({ ...current, title: id })
     setFailed(false)
     try {
-      await saveTitle(uid, id, titles)
+      await saveTitle(uid, id, held)
     } catch (error) {
       console.warn('[decoration]', error)
       setFailed(true)
@@ -236,9 +238,9 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
                       {t('decorations.title_none')}
                     </Text>
                   </Touchable>
-                  {TITLES.map((title: { id: string; label: string }) => {
+                  {TITLES.map((title: { id: string; rarity: string }) => {
                     const selected = current.title === title.id
-                    const granted = titles.includes(title.id)
+                    const granted = held.includes(title.id)
                     return (
                       <Touchable
                         key={title.id}
@@ -249,11 +251,9 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
                         onPress={() => chooseTitle(title.id)}
                         style={[styles.option, tile, selected && styles.optionSelected, !granted && { opacity: 0.45 }]}>
                         <TitleChip title={title as never} size="md" />
-                        {!granted && (
-                          <Text variant="caption" numberOfLines={2} style={[styles.name, { fontSize: 11 }]}>
-                            {t('decorations.alpha_only')}
-                          </Text>
-                        )}
+                        <Text variant="caption" numberOfLines={2} style={[styles.name, { fontSize: 11 }]}>
+                          {granted ? t(`decorations.title_rarity.${title.rarity}`) : titleUnlockLabel(t, title)}
+                        </Text>
                       </Touchable>
                     )
                   })}

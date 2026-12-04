@@ -4,9 +4,11 @@
 import { useTranslation } from 'react-i18next'
 import { Text as NativeText, View } from 'react-native'
 
+import { titleLabel } from '@shared/utils/titles'
+
 import { fonts } from '@/theme'
 
-export type Title = { id: string; label: string; from: string; to: string; discColor: string; symbol: string }
+export type Title = { id: string; label?: string; rarity?: string; from: string; to: string; discColor: string; symbol: string }
 
 // '#rrggbb' halfway between two such colors.
 export function midColor(from: string, to: string): string {
@@ -18,11 +20,12 @@ export function midColor(from: string, to: string): string {
 export function TitleChip({ title, size = 'sm' }: { title: Title | null | undefined; size?: 'sm' | 'md' }) {
   const { t } = useTranslation()
   if (!title) return null
+  const label: string = titleLabel(t, title)
   const disc = size === 'sm' ? 13 : 16
   return (
     <View
       accessible
-      accessibilityLabel={t('decorations.title_chip', { title: title.label })}
+      accessibilityLabel={t('decorations.title_chip', { title: label })}
       testID="title-chip"
       style={{
         flexShrink: 0,
@@ -41,7 +44,7 @@ export function TitleChip({ title, size = 'sm' }: { title: Title | null | undefi
         </NativeText>
       </View>
       <NativeText allowFontScaling={false} numberOfLines={1} style={{ color: '#fff', fontFamily: fonts.bodyBold, fontSize: size === 'sm' ? 10 : 12, lineHeight: size === 'sm' ? 13 : 16 }}>
-        {title.label}
+        {label}
       </NativeText>
     </View>
   )

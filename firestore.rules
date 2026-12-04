@@ -207,11 +207,46 @@ service cloud.firestore {
     }
 
     // users/{uid}.title (src/utils/decorations.js): the title the player wears next to their name, removed for none.
-    // Only one of users/{uid}.titles, the titles granted by the admin (scripts/grantTitle.mjs). A field of its own, not
-    // part of `decoration`, like avatarFlag: an older app saving { frame, color } can't wipe it.
+    // Only a title the account holds (src/utils/titles.js, titles.test.js checks the lists below match the catalog):
+    // one of users/{uid}.titles (granted by the admin, scripts/grantTitle.mjs), a level title at that level in
+    // users/{uid}.xp, a league title with that many weeks won in users/{uid}.league (both written by the server only),
+    // or an achievement title in users/{uid}.earnedTitles. A field of its own, not part of `decoration`, like
+    // avatarFlag: an older app saving { frame, color } can't wipe it.
+    function titleLevel(id) {
+      return {
+        'apprentice': 5, 'traveler': 10, 'adventurer': 20, 'veteran': 30, 'living_atlas': 50
+      }.get(id, 0);
+    }
+
+    function titleWins(id) {
+      return {
+        'champion': 1, 'dynasty': 5
+      }.get(id, 0);
+    }
+
     function validTitle(next, current) {
       return !('title' in next)
-        || (next.title is string && next.title in current.get('titles', []));
+        || (next.title is string && (
+          next.title in current.get('titles', [])
+          || (titleLevel(next.title) > 0 && playerLevel(current) >= titleLevel(next.title))
+          || (titleWins(next.title) > 0 && current.get('league', {}).get('wins', 0) >= titleWins(next.title))
+          || next.title in current.get('earnedTitles', [])
+        ));
+    }
+
+    // users/{uid}.earnedTitles (src/utils/badges.js): the achievement titles the player earned, computed on their own
+    // device from their history, like the badges (a courtesy). Only ids of achievement titles.
+    function achievementTitles() {
+      return [
+        'night_owl', 'early_bird', 'marathoner', 'explorer', 'cartographer', 'vexillologist', 'diplomat',
+        'regular', 'addict', 'sharpshooter', 'statistician', 'daily_master', 'daredevil', 'tightrope',
+        'socialite', 'impossible', 'unstoppable', 'centurion', 'faithful', 'globetrotter', 'master',
+        'survivor', 'untouchable', 'world_champion', 'collector', 'living_memory'
+      ];
+    }
+
+    function validEarnedTitles(ids) {
+      return ids is list && ids.size() <= 40 && ids.hasOnly(achievementTitles());
     }
 
     // users/{uid}.avatarFlag (src/utils/decorations.js): the flag shown as the profile picture, removed for none. Only a
@@ -227,16 +262,17 @@ service cloud.firestore {
     // users/{uid}.xp (src/utils/missions.js), users/{uid}.flags (src/utils/flagCollection.js) and users/{uid}.scrolls
     // (src/utils/scrollCollection.js): XP, missions paid and the flag and scroll collections, written by the server only;
     // the hasOnly below keeps them out of any client update. users/{uid}.titles (granted titles, scripts/grantTitle.mjs)
-    // is server-only too: only `title`, the one worn, is client-writable.
+    // is server-only too: only `title`, the one worn, is client-writable, with `earnedTitles` (achievement titles).
     match /users/{uid} {
       allow read: if true;
       allow update: if isPlayer() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['badges', 'challenges', 'decoration', 'avatarFlag', 'title'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['badges', 'challenges', 'earnedTitles', 'decoration', 'avatarFlag', 'title'])
         && (!('decoration' in request.resource.data.diff(resource.data).affectedKeys()) || validDecoration(request.resource.data.decoration, playerLevel(resource.data), resource.data.get('titles', [])))
         && (!('avatarFlag' in request.resource.data.diff(resource.data).affectedKeys()) || validAvatarFlag(request.resource.data, resource.data))
         && (!('title' in request.resource.data.diff(resource.data).affectedKeys()) || validTitle(request.resource.data, resource.data))
         && (!('badges' in request.resource.data.diff(resource.data).affectedKeys()) || validBadges(request.resource.data.badges))
-        && (!('challenges' in request.resource.data.diff(resource.data).affectedKeys()) || validChallenges(request.resource.data.challenges));
+        && (!('challenges' in request.resource.data.diff(resource.data).affectedKeys()) || validChallenges(request.resource.data.challenges))
+        && (!('earnedTitles' in request.resource.data.diff(resource.data).affectedKeys()) || validEarnedTitles(request.resource.data.earnedTitles));
       // Community directory (src/utils/community.js): users/{uid}.communityAt is the opt-in. Joining stamps the
       // server time, leaving removes the field. Nothing else changes with it.
       allow update: if isPlayer() && request.auth.uid == uid

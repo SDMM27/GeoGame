@@ -9,6 +9,7 @@ import { saveSnapshot } from '../utils/multiplayerSnapshot'
 import { getCountryName } from '../utils/getCountryName'
 import { GAME_TYPES } from '../utils/gameTypes'
 import { reportEloAnswer, flushElo } from '../utils/eloReport'
+import { recordAnswer } from '../utils/mistakes'
 import { HARDCORE_COUNTRY_STYLE, HOVER_STYLE, MAP_COLORS } from '../utils/mapColors'
 import { scoreHardcoreMapTap } from '../utils/hardcoreScoring'
 import { getLargestLandmassBounds } from '../utils/largestLandmass'
@@ -50,7 +51,7 @@ export function getTotalCountriesByContinent(continent) {
 
 let alreadyChosenCountries = []
 
-export default function useGameState(difficulty, isTraining, overrideCountries = null, mpSnapshot = null, mpSnapshotKey = null, continent = null, gameType = GAME_TYPES.PLACEMENT) {
+export default function useGameState(difficulty, isTraining, overrideCountries = null, mpSnapshot = null, mpSnapshotKey = null, continent = null, gameType = GAME_TYPES.PLACEMENT, practice = false) {
   const navigate = useNavigate()
   const { t, i18n } = useTranslation()
 
@@ -73,8 +74,13 @@ export default function useGameState(difficulty, isTraining, overrideCountries =
   const gameOverToastShownRef = useRef(false)
   const foundCountriesRef = useRef(new Set())
   const shownCountriesRef = useRef(new Set())
-  // Room games (override list) are rated as duels, not as solo answers.
+  // Room games (override list) are rated as duels, not as solo answers. Practice games ("Rejouer mes erreurs",
+  // an override list too) are not rated but still update the mistakes notebook.
   const ratedRef = useRef(!overrideCountries)
+  const reportAnswer = (mode, country, result) => {
+    if (ratedRef.current) reportEloAnswer(mode, country, result)
+    else if (practice) recordAnswer(mode, country, result)
+  }
 
   // Redirect if no difficulty
   useEffect(() => {
@@ -278,7 +284,7 @@ export default function useGameState(difficulty, isTraining, overrideCountries =
     // The open sea: nothing to score
     if (!result) return
     setScore((current) => current + result.points)
-    if (ratedRef.current) reportEloAnswer(GAME_TYPES.HARDCORE, name, { found: result.inside, errors: 0 })
+    reportAnswer(GAME_TYPES.HARDCORE, name, { found: result.inside, errors: 0 })
     setStyleForCountry(name, {
       fillColor: result.inside ? MAP_COLORS.right : MAP_COLORS.wrong,
       weight: 2,
@@ -346,7 +352,7 @@ export default function useGameState(difficulty, isTraining, overrideCountries =
         })
         incrementScore(targetDiff, consecutiveErrorsRef.current)
       }
-      if (ratedRef.current) reportEloAnswer(gameType, clickedName, { found: !wasSkipped, errors: consecutiveErrorsRef.current })
+      reportAnswer(gameType, clickedName, { found: !wasSkipped, errors: consecutiveErrorsRef.current })
       setStyleForCountry(clickedName, { fillColor: MAP_COLORS.right, weight: 2, fillOpacity: 0.5 })
       shownCountriesRef.current.delete(clickedName)
       foundCountriesRef.current.add(clickedName)
@@ -473,7 +479,7 @@ export default function useGameState(difficulty, isTraining, overrideCountries =
     return () => clearInterval(id)
   }, [gameStarted, allProcessed, mpSnapshotKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const isGameOver = allProcessed && !isTraining
+  const isGameOver = allProcessed && (!isTraining || practice)
   const displayTimer = isTraining ? '∞' : formatTime(timer)
 
   const targetCountryISO = useMemo(

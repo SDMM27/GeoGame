@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import { MapContainer, GeoJSON, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
 import { ToastContainer } from 'react-toastify'
@@ -27,7 +28,7 @@ function MapClickListener({ onClick }) {
   return null
 }
 
-export default function PlacementGameLayout({ difficulty, isTraining, isAscension, presetName, state, onGameFinished = null, continent, gameType = GAME_TYPES.PLACEMENT }) {
+export default function PlacementGameLayout({ difficulty, isTraining, isAscension, presetName, state, onGameFinished = null, continent, gameType = GAME_TYPES.PLACEMENT, practice = false }) {
   const { t, i18n } = useTranslation()
   const {
     targetCountry, targetCountryISO, score, timer, stats,
@@ -39,6 +40,7 @@ export default function PlacementGameLayout({ difficulty, isTraining, isAscensio
     seeCountry, restartGame, goHome,
     currentPhase, phaseCountRemaining, totalPhaseCount, phaseStats,
   } = state
+  const navigate = useNavigate()
   const [renderer] = useState(createAppFillRenderer)
 
   // Multiplayer games (onGameFinished) are recorded by their room (RoomGame).
@@ -48,7 +50,7 @@ export default function PlacementGameLayout({ difficulty, isTraining, isAscensio
       : null
   )
 
-  const mistakesAdded = useMistakesAddedSince(gameType, isGameOver, !onGameFinished)
+  const mistakesAdded = useMistakesAddedSince(gameType, isGameOver, !onGameFinished && !practice)
 
   // One set of countries: the renderer draws the world's copies on either side
   extraGeoJsonRefs.current = []
@@ -174,13 +176,18 @@ export default function PlacementGameLayout({ difficulty, isTraining, isAscensio
       <div className="hud-actions">
         {!onGameFinished && <button className="hud-btn hud-btn--home" onClick={goHome}>{t('buttons.home')}</button>}
         {gameType !== GAME_TYPES.HARDCORE && <button className="hud-btn hud-btn--reveal" onClick={seeCountry}>{t('buttons.reveal')}</button>}
-        {!onGameFinished && <button className="hud-btn hud-btn--restart" onClick={restartGame}>{t('buttons.restart')}</button>}
+        {!onGameFinished && !practice && <button className="hud-btn hud-btn--restart" onClick={restartGame}>{t('buttons.restart')}</button>}
       </div>
 
       {isGameOver && (
         <div className="game-over-overlay">
           <div className="game-over-content">
-            {onGameFinished ? (
+            {practice ? (
+              <div className="mp-game-waiting">
+                <p style={{ color: 'var(--gg-success-strong)', fontSize: '1.5rem' }}>{t('mistakes.done')}</p>
+                <p style={{ color: 'var(--sd-muted)' }}>{stats.found} / {stats.total} {t('game_hud.countries')}</p>
+              </div>
+            ) : onGameFinished ? (
               <div className="mp-game-waiting">
                 <p style={{ color: 'var(--gg-success-strong)', fontSize: '1.5rem' }}>{t('game_over.completed')}</p>
                 <p style={{ color: 'var(--sd-muted)' }}>{t('game_over.waiting_players')}</p>
@@ -207,7 +214,13 @@ export default function PlacementGameLayout({ difficulty, isTraining, isAscensio
               </>
             )}
             <MistakesNudge mode={gameType} count={mistakesAdded} />
-            {!onGameFinished && (
+            {practice && (
+              <div className="game-over-actions">
+                <button className="hud-btn hud-btn--restart" onClick={() => navigate('/mistakes', { replace: true })}>{t('mistakes.back')}</button>
+                <button className="hud-btn hud-btn--home" onClick={goHome}>{t('buttons.home')}</button>
+              </div>
+            )}
+            {!onGameFinished && !practice && (
               <div className="game-over-actions">
                 <button className="hud-btn hud-btn--restart" onClick={restartGame}>{t('buttons.restart')}</button>
                 <button className="hud-btn hud-btn--home" onClick={goHome}>{t('buttons.home')}</button>

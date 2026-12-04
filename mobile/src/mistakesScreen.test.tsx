@@ -59,7 +59,14 @@ describe('MistakesScreen', () => {
     const tree = render()
     expect(tree.root.findAllByProps({ testID: 'mistake-France' }).length).toBeGreaterThan(0)
     act(() => replay(tree)[0].props.onPress())
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/game/flags', params: { practice: '1' } })
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/game/flags', params: { practice: '1', gameType: 'FLAGS' } })
+  })
+
+  it('replays the hardcore mistakes on the map', () => {
+    seed({ HARDCORE: { Bolivia: { misses: 1, lastMissAt: Date.now(), cleared: 0 } } })
+    const tree = render()
+    act(() => replay(tree)[0].props.onPress())
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/game/placement', params: { practice: '1', gameType: 'HARDCORE' } })
   })
 
   it('has no replay for the other modes', () => {

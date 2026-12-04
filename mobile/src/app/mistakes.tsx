@@ -1,5 +1,5 @@
 // "Mes erreurs": the countries missed in solo games, per mode, kept on this device (@shared/utils/mistakes), and the
-// practice game that replays them (flags and capitals for now).
+// practice game that replays them (map, flags and capitals for now).
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -19,7 +19,9 @@ import { makeStyles, radius, space, useColors } from '@/theme'
 
 type Entry = { country: string; misses: number; lastMissAt: number; cleared: number }
 
-const REPLAY_PATHS: Record<string, '/game/flags' | '/game/capitals'> = {
+const REPLAY_PATHS: Record<string, '/game/placement' | '/game/flags' | '/game/capitals'> = {
+  [GAME_TYPES.PLACEMENT]: '/game/placement',
+  [GAME_TYPES.HARDCORE]: '/game/placement',
   [GAME_TYPES.FLAGS]: '/game/flags',
   [GAME_TYPES.CAPITALS]: '/game/capitals',
 }
@@ -130,7 +132,7 @@ export default function MistakesScreen() {
         <View style={[styles.sticky, { paddingBottom: insets.bottom + space.md }]}>
           <Button
             label={t('mistakes.replay', { count: list.length })}
-            onPress={() => router.push({ pathname: REPLAY_PATHS[mode], params: { practice: '1' } })}
+            onPress={() => router.push({ pathname: REPLAY_PATHS[mode], params: { practice: '1', gameType: mode } })}
           />
         </View>
       )}

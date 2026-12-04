@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
 import useGameState from './useGameState'
 import { reportEloAnswer } from '../utils/eloReport'
+import { getMistakes, recordAnswer } from '../utils/mistakes'
 import { FIXTURE_COUNTRIES } from './testUtils/countriesFixture'
 
 vi.mock('../data/countriesWithDifficulty_FR.json', async () => import('./testUtils/countriesFixture'))
@@ -274,5 +275,32 @@ describe('useGameState — Hardcore', () => {
     expect(reportEloAnswer).not.toHaveBeenCalled()
     expect(result.current.score).toBe(0)
     expect(result.current.targetCountry).toBe(name)
+  })
+})
+
+describe('useGameState — practice ("Rejouer mes erreurs")', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('updates the mistakes notebook without rating the answers', () => {
+    recordAnswer('PLACEMENT', 'France', { found: false, errors: 0 })
+    const { result } = renderHook(() => useGameState(null, true, ['France'], null, null, null, 'PLACEMENT', true))
+    act(() => result.current.onCountryNameClick('France'))
+    expect(reportEloAnswer).not.toHaveBeenCalled()
+    expect(getMistakes('PLACEMENT')[0]).toMatchObject({ country: 'France', cleared: 1 })
+  })
+
+  it('ends the game once the list is played, even in training', () => {
+    const { result } = renderHook(() => useGameState(null, true, ['France'], null, null, null, 'PLACEMENT', true))
+    expect(result.current.isGameOver).toBe(false)
+    act(() => result.current.onCountryNameClick('France'))
+    expect(result.current.isGameOver).toBe(true)
+  })
+
+  it('records a hardcore miss', () => {
+    const { result } = renderHook(() => useGameState(null, true, ['France'], null, null, null, 'HARDCORE', true))
+    // On the land of Australia, far from France
+    act(() => result.current.onMapClick({ latlng: { lat: -25, lng: 134 } }))
+    expect(reportEloAnswer).not.toHaveBeenCalled()
+    expect(getMistakes('HARDCORE')[0]).toMatchObject({ country: 'France', misses: 1 })
   })
 })

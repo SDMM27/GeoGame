@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { COUNTRY_OF_DAY_SINCE, DAILY_GAME_TYPES, computeStats, computeStreaks, dailyTypesOn, formatPlayTime, previousDayKey, withStoredStreak } from './profileStats'
+import { COUNTRY_OF_DAY_SINCE, DAILY_GAME_TYPES, computeStats, computeStreaks, dailyTypesOn, formatPlayTime, previousDayKey, withLifetimeTotals, withStoredStreak } from './profileStats'
 import { computeAchievements } from './achievements'
 import { splitFriendships } from './friends'
 
@@ -135,5 +135,24 @@ describe('withStoredStreak', () => {
 
   it('keeps the history without a stored streak', () => {
     expect(withStoredStreak({ current: 0, best: 9 }, undefined)).toEqual({ current: 0, best: 9 })
+  })
+})
+
+describe('withLifetimeTotals', () => {
+  const stats = { total: 300, totalTime: 1000, countriesFound: 50, daysPlayed: 10, dailyWins: 3 }
+
+  it('takes the whole history and the stored days over the cut history', () => {
+    expect(withLifetimeTotals(stats, { games: 812, time: 5000, found: 420 }, { days: 41 })).toEqual({
+      total: 812,
+      totalTime: 5000,
+      countriesFound: 420,
+      daysPlayed: 41,
+      dailyWins: 3,
+    })
+  })
+
+  it('keeps the history values when the totals are missing or behind', () => {
+    expect(withLifetimeTotals(stats, null, null)).toEqual(stats)
+    expect(withLifetimeTotals(stats, { games: 299, time: 0, found: 0 }, { days: 9 })).toEqual(stats)
   })
 })

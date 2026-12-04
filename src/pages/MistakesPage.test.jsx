@@ -1,6 +1,6 @@
 import React from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import MistakesPage from './MistakesPage'
 import { mistakes as labels } from '../i18n/locales/fr.json'
@@ -13,12 +13,18 @@ function seed(data) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
 }
 
+function GameRouteProbe() {
+  const { state } = useLocation()
+  return <p>map game {state?.gameType}</p>
+}
+
 function renderPage() {
   render(
     <MemoryRouter initialEntries={['/mistakes']}>
       <Routes>
         <Route path="/mistakes" element={<MistakesPage />} />
         <Route path="/flag-game" element={<p>flag game</p>} />
+        <Route path="/game" element={<GameRouteProbe />} />
       </Routes>
     </MemoryRouter>
   )
@@ -43,6 +49,13 @@ describe('MistakesPage', () => {
     expect(screen.getAllByText(/3 erreurs/).length).toBe(1)
     fireEvent.click(screen.getByRole('button', { name: /Rejouer mes erreurs · 2 pays/ }))
     expect(screen.getByText('flag game')).toBeTruthy()
+  })
+
+  it('replays the hardcore mistakes on the map', () => {
+    seed({ [GAME_TYPES.HARDCORE]: { Bolivia: { misses: 1, lastMissAt: Date.now(), cleared: 0 } } })
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: /Rejouer mes erreurs · 1 pays/ }))
+    expect(screen.getByText(`map game ${GAME_TYPES.HARDCORE}`)).toBeTruthy()
   })
 
   it('offers no replay for a mode without practice game', () => {

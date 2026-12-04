@@ -1,5 +1,5 @@
 // "Mes erreurs": the countries missed in solo games, per mode, kept on this device (utils/mistakes.js), and the
-// practice game that replays them (flags and capitals for now).
+// practice game that replays them (map, flags and capitals for now).
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -12,7 +12,12 @@ import { GAME_TYPES } from '../utils/gameTypes'
 import './AccountPage.css'
 import './MistakesPage.css'
 
-const REPLAY_ROUTES = { [GAME_TYPES.FLAGS]: '/flag-game', [GAME_TYPES.CAPITALS]: '/capitals-game' }
+const REPLAY_ROUTES = {
+  [GAME_TYPES.PLACEMENT]: '/game',
+  [GAME_TYPES.HARDCORE]: '/game',
+  [GAME_TYPES.FLAGS]: '/flag-game',
+  [GAME_TYPES.CAPITALS]: '/capitals-game',
+}
 
 function CountryCard({ entry, language }) {
   const { t } = useTranslation()
@@ -94,7 +99,7 @@ export default function MistakesPage() {
               <button
                 type="button"
                 className="mistakes-replay"
-                onClick={() => navigate(REPLAY_ROUTES[mode], { state: { practice: true, isTraining: true } })}
+                onClick={() => navigate(REPLAY_ROUTES[mode], { state: { practice: true, isTraining: true, gameType: mode } })}
               >
                 {t('mistakes.replay', { count: list.length })}
               </button>

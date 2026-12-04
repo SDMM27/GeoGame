@@ -2,7 +2,7 @@
 // Game rules come from the website hooks (useGameState / useAscensionState).
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import { Image } from 'expo-image'
-import { useLocalSearchParams } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View } from 'react-native'
@@ -12,7 +12,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import useAscensionState from '@shared/hooks/useAscensionState'
 import useGameState from '@shared/hooks/useGameState'
 import { useMistakesAddedSince } from '@shared/hooks/useMistakesAddedSince'
+import countries from '@shared/data/countriesWithDifficulty_FR.json'
 import { GAME_TYPES } from '@shared/utils/gameTypes'
+import { practiceCountries } from '@shared/utils/mistakes'
 import { getCapitalName, getCountryName } from '@shared/utils/getCountryName'
 
 import { announce } from '@/a11y'
@@ -39,7 +41,7 @@ const CONTINENT_VIEW: Record<string, { center: [number, number]; zoom: number }>
   Océanie: { center: [-10, 170], zoom: 3.5 },
 }
 
-type Params ={ difficulty?: string; continent?: string; training?: string; ascension?: string; preset?: string; room?: string; gameType?: string }
+type Params ={ difficulty?: string; continent?: string; training?: string; ascension?: string; preset?: string; room?: string; gameType?: string; practice?: string }
 
 function formatDuration(ms: number) {
   const totalSeconds = Math.floor(ms / 1000)
@@ -63,6 +65,7 @@ function PlacementGame({
   ascension,
   play,
   gameType = GAME_TYPES.PLACEMENT,
+  practice = false,
 }: {
   state: GameState
   difficulty: string | null
@@ -71,6 +74,7 @@ function PlacementGame({
   ascension: { presetName: string | null } | null
   play?: RoomPlay
   gameType?: string
+  practice?: boolean
 }) {
   const { gameColors } = useTheme()
   const styles = useStyles()
@@ -96,7 +100,7 @@ function PlacementGame({
     phaseStats,
   } = state
 
-  const mistakesAdded = useMistakesAddedSince(gameType, isGameOver, !play) as number
+  const mistakesAdded = useMistakesAddedSince(gameType, isGameOver, !play && !practice) as number
 
   useEffect(() => {
     if (mapRef.current) attachMap(state, mapRef.current)
@@ -277,7 +281,7 @@ function PlacementGame({
                 : { kind: 'standard', gameType, difficulty: (difficulty ?? continent)!, elapsedTime: timer, continent }
           }
           share={
-            play
+            play || practice
               ? null
               : {
                   gameType,
@@ -285,9 +289,9 @@ function PlacementGame({
                   details: t('share.details_placement_timer', { found: stats.found, total: stats.total, time: formatDuration(timer) }),
                 }
           }
-          onReplay={play ? undefined : restartGame}
-          onHome={play?.exit ?? (() => navigate('/'))}
-          homeLabel={play ? t('mobile.multi.back_to_room') : undefined}>
+          onReplay={play || practice ? undefined : restartGame}
+          onHome={play?.exit ?? (practice ? () => router.replace('/mistakes') : () => navigate('/'))}
+          homeLabel={play ? t('mobile.multi.back_to_room') : practice ? t('mistakes.back') : undefined}>
           {play && <Standings code={play.room.id} gameIndex={play.room.gameIndex} />}
           <MistakesNudge mode={gameType} count={mistakesAdded} />
         </ResultsSheet>
@@ -299,6 +303,21 @@ function PlacementGame({
 function StandardGame({ difficulty, continent, isTraining, gameType }: { difficulty: string | null; continent: string | null; isTraining: boolean; gameType: string }) {
   const state = useGameState(difficulty, isTraining, null, null, null, continent, gameType)
   return <PlacementGame state={state} difficulty={difficulty} continent={continent} isTraining={isTraining} ascension={null} gameType={gameType} />
+}
+
+// "Rejouer mes erreurs": the countries of the notebook (Trouve le Pays or Hardcore), in a game that is not rated and
+// does not count in the history.
+function PracticeGame({ gameType }: { gameType: string }) {
+  const [list] = useState(() => (practiceCountries(gameType, countries.features) as { properties: { ADMIN: string } }[]).map((f) => f.properties.ADMIN))
+  useEffect(() => {
+    if (!list.length) router.replace('/mistakes')
+  }, [list])
+  return list.length ? <PracticeGameBody list={list} gameType={gameType} /> : null
+}
+
+function PracticeGameBody({ list, gameType }: { list: string[]; gameType: string }) {
+  const state = useGameState(null, true, list, null, null, null, gameType, true)
+  return <PlacementGame state={state} difficulty={null} continent={null} isTraining ascension={null} gameType={gameType} practice />
 }
 
 function AscensionGame({ phases, presetName, isTraining, gameType }: { phases: Record<string, number>; presetName: string | null; isTraining: boolean; gameType: string }) {
@@ -330,6 +349,7 @@ function RoomAscensionGame({ play, phases, byDifficulty }: { play: RoomPlay; pha
 export default function PlacementScreen() {
   const params = useLocalSearchParams<Params>()
   const isTraining = params.training === '1'
+  if (params.practice) return <PracticeGame gameType={params.gameType === GAME_TYPES.HARDCORE ? GAME_TYPES.HARDCORE : GAME_TYPES.PLACEMENT} />
   if (params.room) return <RoomGate code={params.room}>{(play) => <RoomGame play={play} />}</RoomGate>
   if (params.ascension) {
     return <AscensionGame phases={JSON.parse(params.ascension)} presetName={params.preset ?? null} isTraining={isTraining} gameType={params.gameType ?? GAME_TYPES.PLACEMENT} />

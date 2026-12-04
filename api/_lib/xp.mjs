@@ -13,6 +13,8 @@
 // The claim also pays scroll seals (the weekly bonus, every 5th level) into users/{uid}.scrolls (scrollCollection.js),
 // and grants the starter scroll to any account on its first claim.
 //
+// The claim also counts the days with a game (users/{uid}.played, playedDays.js), built once from the whole history.
+//
 // The claim also pays the solo records (src/utils/recordRewards.js): XP when a best score of the grid beats the one the
 // server last saw, more XP and fragments the first time a cell reaches its perfect score. The bests come from the player's
 // `scores` documents; users/{uid}.records = { best, perfect, day, dayPaid } keeps what was seen and paid. The first claim
@@ -25,6 +27,7 @@ import { SCROLLS } from '../../src/data/scrolls.js'
 import { BONUS_ID, grantXp, missionDayAt, readXp, seedStreak, weekKeyOf } from '../../src/utils/missions.js'
 import { payScrolls } from '../../src/utils/scrollCollection.js'
 import { bestScoresOf, grantRecords, readRecords } from '../../src/utils/recordRewards.js'
+import { countPlayedDays, readPlayedDays } from '../../src/utils/playedDays.js'
 import { callerUid as verifiedUid } from './playerAuth.mjs'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -35,6 +38,8 @@ const MAX_GAMES = 1000
 // on mode would need a composite index), and its cap.
 const STREAK_SEED_DAYS = 100
 const MAX_SEED_GAMES = 5000
+// The history read once to count the days played of a player who has none yet (users/{uid}.played, playedDays.js).
+const MAX_PLAYED_SEED_GAMES = 20000
 // The solo scores read to find the player's records (one document per cell at most: 5 games x 10 modes).
 const MAX_SCORES = 200
 
@@ -82,6 +87,13 @@ export async function claimXp({ db, uid, now = Date.now(), Timestamp }) {
       )
       before = { ...before, streak: seedStreak(seed.docs.map(toGame), day) }
     }
+    const storedPlayed = readPlayedDays(user.data())
+    let playedTimes = games.map((game) => game.playedAt)
+    if (!storedPlayed) {
+      const seed = await transaction.get(userRef.collection('games').select('playedAt').limit(MAX_PLAYED_SEED_GAMES))
+      playedTimes = seed.docs.map((document) => document.get('playedAt')?.toMillis?.()).filter((time) => time <= now + 60000)
+    }
+    const played = countPlayedDays(storedPlayed, playedTimes)
     const records = grantRecords(readRecords(user.data(), day), bests, day)
     const grant = grantXp({ ...before, total: before.total + records.gained }, games, now)
     const { seals, rewards, sources, levelUp, state } = grant
@@ -94,6 +106,7 @@ export async function claimXp({ db, uid, now = Date.now(), Timestamp }) {
     const stored = user.data().xp
     if (gained > 0 || fragments > 0 || stored?.day !== day || stored?.week !== week || JSON.stringify(stored?.streak) !== JSON.stringify(state.streak)) changes.xp = state
     if (records.changed) changes.records = records.state
+    if (JSON.stringify(played) !== JSON.stringify(storedPlayed)) changes.played = played
     if (fragments > 0) changes.flags = collection.flags
     if (collection.historicalFlags) changes.historicalFlags = collection.historicalFlags
     if (paid.changed) changes.scrolls = paid.state

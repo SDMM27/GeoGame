@@ -50,6 +50,19 @@ export function withStoredStreak(streak, storedCount) {
   return { current, best: Math.max(streak.best, current) }
 }
 
+// The same history limit cuts the games, the play time, the countries found and the days played: `totals` (whole
+// history, fetchGameTotals in gameHistory.js) and `playedDays` (counted by the server, playedDays.js) go further back.
+// Either may be missing or lag behind a game just played: the larger value wins.
+export function withLifetimeTotals(stats, totals, playedDays) {
+  return {
+    ...stats,
+    total: Math.max(stats.total, totals?.games ?? 0),
+    totalTime: Math.max(stats.totalTime, totals?.time ?? 0),
+    countriesFound: Math.max(stats.countriesFound, totals?.found ?? 0),
+    daysPlayed: Math.max(stats.daysPlayed, playedDays?.days ?? 0),
+  }
+}
+
 function emptyGameStats() {
   return { played: 0, wins: 0, dailies: 0, bestScore: null, bestAttempts: null, totalTime: 0 }
 }

@@ -2,8 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { computeAchievements } from '../utils/achievements'
 import { fetchChallenges, syncBadges } from '../utils/badges'
 import { fetchCollection } from '../utils/flagCollectionData'
-import { fetchCachedDailyGames, fetchCachedGames, fetchDailyGames, fetchGames } from '../utils/gameHistory'
-import { computeStats, dayKey, withStoredStreak } from '../utils/profileStats'
+import { fetchCachedDailyGames, fetchCachedGames, fetchDailyGames, fetchGameTotals, fetchGames } from '../utils/gameHistory'
+import { computeStats, dayKey, withLifetimeTotals, withStoredStreak } from '../utils/profileStats'
+import { readPlayedDays } from '../utils/playedDays'
+import { cachedPublicData, fetchPublicData, onPublicDataPatched } from '../utils/publicProfile'
 import { streakNow } from '../utils/missions'
 import { useXp } from './useXp'
 import { watchSharedFriendships } from '../utils/friends'
@@ -12,9 +14,12 @@ import { watchSharedFriendships } from '../utils/friends'
 // `own`: the signed-in player's profile, which keeps their public badges (utils/badges.js) up to date.
 export function usePlayerProfile(uid, { friendsCount, own = false } = {}) {
   const [state, setState] = useState({ loading: true, error: false, games: [] })
+  // Totals over the whole history (the games above stop at HISTORY_LIMIT), null until read.
+  const [totals, setTotals] = useState(null)
 
   const reload = useCallback(() => {
     if (!uid) return
+    fetchGameTotals(uid).then((value) => value && setTotals(value))
     fetchGames(uid)
       .then((games) => setState({ loading: false, error: false, games }))
       .catch((error) => {
@@ -26,7 +31,10 @@ export function usePlayerProfile(uid, { friendsCount, own = false } = {}) {
   useEffect(() => {
     if (!uid) return
     let fresh = false
+    let cancelled = false
     setState({ loading: true, error: false, games: [] })
+    setTotals(null)
+    fetchGameTotals(uid).then((value) => !cancelled && value && setTotals(value))
     // Last known history first (instant), replaced by the server's answer when it arrives.
     fetchCachedGames(uid).then((games) => {
       if (!fresh && games.length > 0) setState({ loading: false, error: false, games })
@@ -41,6 +49,27 @@ export function usePlayerProfile(uid, { friendsCount, own = false } = {}) {
         console.warn('[profile]', error?.code, error)
         setState((previous) => ({ ...previous, loading: false, error: previous.games.length === 0 }))
       })
+    return () => {
+      cancelled = true
+    }
+  }, [uid])
+
+  // The days played as the server counts them (users/{uid}.played), which go back further than the history.
+  const [playedDays, setPlayedDays] = useState(() => (uid ? readPlayedDays(cachedPublicData(uid)) : null))
+  useEffect(() => {
+    if (!uid) {
+      setPlayedDays(null)
+      return undefined
+    }
+    let cancelled = false
+    const load = () => fetchPublicData(uid).then((data) => !cancelled && setPlayedDays(readPlayedDays(data)))
+    setPlayedDays(readPlayedDays(cachedPublicData(uid)))
+    load()
+    const stop = onPublicDataPatched((patched) => patched === uid && load())
+    return () => {
+      cancelled = true
+      stop()
+    }
   }, [uid])
 
   // The player's own challenges stay unlocked when their games left the history (users/{uid}.challenges).
@@ -73,9 +102,9 @@ export function usePlayerProfile(uid, { friendsCount, own = false } = {}) {
   const xp = useXp(uid)
   const storedStreak = xp ? streakNow(xp.streak, xp.day) : 0
   const stats = useMemo(() => {
-    const computed = computeStats(state.games)
+    const computed = withLifetimeTotals(computeStats(state.games), totals, playedDays)
     return { ...computed, streak: withStoredStreak(computed.streak, storedStreak) }
-  }, [state.games, storedStreak])
+  }, [state.games, storedStreak, totals, playedDays])
   const achievements = useMemo(
     () => computeAchievements({ stats, games: state.games, friendsCount, remembered, collection }),
     [stats, state.games, friendsCount, remembered, collection]

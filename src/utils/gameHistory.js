@@ -13,7 +13,9 @@ import { onAuthStateChanged } from 'firebase/auth'
 import {
   addDoc,
   collection,
+  count,
   doc,
+  getAggregateFromServer,
   getDoc,
   getDocs,
   getDocsFromCache,
@@ -22,6 +24,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  sum,
   where,
 } from 'firebase/firestore'
 import { firestore } from '../Firebase'
@@ -106,6 +109,23 @@ export async function fetchGames(uid, max = HISTORY_LIMIT) {
   // Only a full history is worth keeping for the next start (a short read would hide older games).
   if (max >= HISTORY_LIMIT && uid === ownUid()) writeSnapshot(`games:${uid}`, games)
   return games
+}
+
+// Totals over the whole history, which fetchGames cuts at HISTORY_LIMIT: { games, time, found } (one aggregation,
+// about one read per thousand games), null when it can't be read.
+export async function fetchGameTotals(uid) {
+  try {
+    const snapshot = await getAggregateFromServer(gamesCollection(uid), {
+      games: count(),
+      time: sum('elapsedTime'),
+      found: sum('found'),
+    })
+    const { games, time, found } = snapshot.data()
+    return { games: games ?? 0, time: time ?? 0, found: found ?? 0 }
+  } catch (error) {
+    console.warn('[history totals]', error?.code, error)
+    return null
+  }
 }
 
 // The games kept from the last run (own account only, maybe stale): null when there are none.

@@ -355,6 +355,35 @@ describe('profile title', () => {
     await assertFails(ref().update({ titles: firebase.firestore.FieldValue.delete() }))
   })
 
+  it('lets an account wear a level title from that level, and a league title from that many weeks won', async () => {
+    const server = (data) => env.withSecurityRulesDisabled((context) => context.firestore().doc('users/alice').update(data))
+    await assertFails(ref().update({ title: 'traveler' }))
+    await server({ xp: { total: 2000, level: 10 } })
+    await assertSucceeds(ref().update({ title: 'traveler' }))
+    await assertFails(ref().update({ title: 'adventurer' }))
+    await assertFails(ref().update({ title: 'champion' }))
+    await server({ league: { wins: 1, lastWin: '2026-W40' } })
+    await assertSucceeds(ref().update({ title: 'champion' }))
+    await assertFails(ref().update({ title: 'dynasty' }))
+  })
+
+  it('lets an account store the achievement titles it earned and wear one of them', async () => {
+    await assertFails(ref().update({ title: 'master' }))
+    await assertSucceeds(ref().update({ earnedTitles: ['master', 'night_owl'] }))
+    await assertSucceeds(ref().update({ title: 'master' }))
+    await assertFails(ref().update({ title: 'survivor' }))
+    await assertSucceeds(ref().update({ earnedTitles: ['master'], badges: { top: ['master'], count: 1 } }))
+  })
+
+  it('refuses earned titles that are not achievement titles, or malformed', async () => {
+    await assertFails(ref().update({ earnedTitles: ['alpha'] }))
+    await assertFails(ref().update({ earnedTitles: ['traveler'] }))
+    await assertFails(ref().update({ earnedTitles: ['unknown'] }))
+    await assertFails(ref().update({ earnedTitles: 'master' }))
+    await assertFails(ref().update({ earnedTitles: Array.from({ length: 41 }, () => 'master') }))
+    await assertFails(as('mallory').doc('users/alice').update({ earnedTitles: ['master'] }))
+  })
+
   it("refuses someone else's title, and a visitor's", async () => {
     await grant(['alpha'])
     await assertFails(as('mallory').doc('users/alice').update({ title: 'alpha' }))

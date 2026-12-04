@@ -10,6 +10,7 @@ import { fetchCollection } from './flagCollectionData'
 import { fetchGames } from './gameHistory'
 import { computeStats } from './profileStats'
 import { fetchPublicData, patchPublicData } from './publicProfile'
+import { MAX_EARNED_TITLES, earnedTitleIds, readEarnedTitles } from './titles'
 
 export const BADGES_SHOWN = 3
 const KNOWN_IDS = new Set(ACHIEVEMENTS.map((achievement) => achievement.id))
@@ -50,7 +51,8 @@ export function readChallenges(data) {
 
 const sameList = (a, b) => Array.isArray(b) && a.length === b.length && a.every((id, index) => id === b[index])
 
-// Writes the badge summary and the unlocked challenges on the player's own document when they changed.
+// Writes the badge summary, the unlocked challenges and the achievement titles earned (titles.js) on the player's own
+// document when they changed. Challenges and titles only add up: what was unlocked once stays.
 export async function syncBadges(uid, achievements) {
   try {
     const ref = doc(firestore, 'users', uid)
@@ -59,13 +61,18 @@ export async function syncBadges(uid, achievements) {
     const data = snapshot.data()
     const stored = readChallenges(data)
     const merged = [...new Set([...stored, ...unlockedStickyIds(achievements)])].slice(0, MAX_CHALLENGES)
-    const summary = badgeSummary(withRemembered(achievements, merged))
+    const remembered = withRemembered(achievements, merged)
+    const summary = badgeSummary(remembered)
+    const storedTitles = readEarnedTitles(data)
+    const earnedTitles = [...new Set([...storedTitles, ...earnedTitleIds(remembered)])].slice(0, MAX_EARNED_TITLES)
     const changes = {}
     if (!sameSummary(summary, data.badges)) changes.badges = summary
     if (!sameList(merged, data.challenges)) changes.challenges = merged
+    if (!sameList(earnedTitles, data.earnedTitles ?? [])) changes.earnedTitles = earnedTitles
     if (Object.keys(changes).length === 0) return
     await updateDoc(ref, changes)
-    if (changes.badges) patchPublicData(uid, { badges: summary })
+    const patch = { ...(changes.badges && { badges: summary }), ...(changes.earnedTitles && { earnedTitles }) }
+    if (Object.keys(patch).length) patchPublicData(uid, patch)
   } catch (error) {
     // Badges are a bonus: never get in the way of the profile or of a game.
     console.warn('[badges]', error?.code, error)

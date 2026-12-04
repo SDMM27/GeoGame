@@ -2,6 +2,7 @@
 import React from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react'
+import { TITLES } from '../../utils/titles'
 import DecorationPicker from './DecorationPicker'
 import { saveAvatarFlag, saveDecoration, saveTitle } from '../../utils/decorations'
 import { fetchPublicData } from '../../utils/publicProfile'
@@ -146,11 +147,28 @@ describe('DecorationPicker', () => {
     fireEvent.click(alpha())
     expect(alpha().getAttribute('aria-pressed')).toBe('true')
     await waitFor(() => expect(saveTitle).toHaveBeenCalledWith('me', 'alpha', ['alpha']))
-    expect(screen.getAllByRole('img', { name: 'decorations.title_chip' })).toHaveLength(2)
+    // One chip per title of the catalog, plus the one worn in the preview
+    expect(screen.getAllByRole('img', { name: 'decorations.title_chip' })).toHaveLength(TITLES.length + 1)
     fireEvent.click(option('decorations.frame.alpha'))
     await waitFor(() => expect(saveDecoration).toHaveBeenCalledWith('me', { frame: 'alpha', color: 'default', flag: null, title: 'alpha' }, { level: 1, titles: ['alpha'] }))
     fireEvent.click(option('decorations.title_none'))
     await waitFor(() => expect(saveTitle).toHaveBeenLastCalledWith('me', null, ['alpha']))
+    fetchPublicData.mockResolvedValue({ flags: { unlocked: ['FR', 'JP'] } })
+  })
+
+  it('unlocks the level and achievement titles the account holds, and says how to get the others', async () => {
+    fetchPublicData.mockResolvedValue({ xp: { level: 5 }, earnedTitles: ['master'] })
+    open()
+    const titleButtons = () => screen.getAllByRole('img', { name: 'decorations.title_chip' }).map((chip) => chip.closest('button')).filter(Boolean)
+    const byId = (id) => titleButtons()[TITLES.findIndex((title) => title.id === id)]
+    await waitFor(() => expect(byId('apprentice').disabled).toBe(false))
+    expect(byId('master').disabled).toBe(false)
+    expect(byId('traveler').disabled).toBe(true)
+    expect(byId('survivor').disabled).toBe(true)
+    expect(screen.getAllByText('decorations.title_level').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('decorations.title_achievement').length).toBeGreaterThan(0)
+    fireEvent.click(byId('master'))
+    await waitFor(() => expect(saveTitle).toHaveBeenCalledWith('me', 'master', ['apprentice', 'master']))
     fetchPublicData.mockResolvedValue({ flags: { unlocked: ['FR', 'JP'] } })
   })
 

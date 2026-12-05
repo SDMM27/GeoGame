@@ -77,12 +77,15 @@ export function RankingLeaderboard({
                 </Text>
               )}
             </DecoratedName>
-            <Text variant="bodyStrong" style={styles.value}>
-              {score.score} {t('units.pts')}
-            </Text>
-            <Text variant="caption" style={styles.error}>
-              {score.totalError} {t('mobile.ranking.pos')}
-            </Text>
+            {/* The value over its detail (time, positions): side by side they left the name a few letters */}
+            <View style={styles.score}>
+              <Text variant="bodyStrong" style={styles.value}>
+                {score.score} {t('units.pts')}
+              </Text>
+              <Text variant="caption" style={styles.error}>
+                {score.totalError} {t('mobile.ranking.pos')}
+              </Text>
+            </View>
           </ExpandableRow>
         ))
       )}
@@ -96,6 +99,7 @@ const useStyles = makeStyles((colors) => ({
   rowTop: { backgroundColor: colors.surfaceHigh },
   rowMine: { borderWidth: 1, borderColor: colors.accent },
   rank: { width: 28, textAlign: 'center' },
-  value: { minWidth: 52, textAlign: 'right', fontVariant: ['tabular-nums'] },
-  error: { minWidth: 52, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  score: { alignItems: 'flex-end', minWidth: 44 },
+  value: { textAlign: 'right', fontVariant: ['tabular-nums'] },
+  error: { textAlign: 'right', fontVariant: ['tabular-nums'] },
 }))

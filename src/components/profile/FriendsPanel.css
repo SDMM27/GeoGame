@@ -30,6 +30,7 @@
 .friends-who__lines { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 /* The whole name is shown, on as many lines as it needs */
 .friends-who__name { overflow-wrap: anywhere; }
+.friends-who__lines .title-chip { margin-left: 0; }
 .friends-who:hover .friends-who__name { color: var(--sd-accent-strong); }
 /* Points over the fragments, on the right */
 .friends-values { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }

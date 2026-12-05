@@ -6,17 +6,25 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { StyleSheet, View } from 'react-native'
 
+import { useDecoration } from '@shared/hooks/useDecoration'
+import { decorationStyle } from '@shared/utils/decorations'
 import { friendErrorKey, sendFriendRequestTo } from '@shared/utils/friends'
 
 import { type Account } from '@/account/auth'
 import { Kicker } from '@/components/flight'
-import { BadgeStrip, type PlayerBadges } from '@/components/profile/BadgeStrip'
 import { UserAvatar } from '@/components/profile/ProfileSections'
+import { TitleChip } from '@/components/TitleChip'
 import { Button, Text, Touchable } from '@/components/ui'
 import { fonts, makeStyles, radius, space, useColors } from '@/theme'
 
 // `rank` and `detail` (e.g. "12 pts") are for leaderboards; `reward` is the flag fragments the rank pays (league).
-export type Candidate = { uid: string; name: string; badges?: PlayerBadges; rank?: number; detail?: string; reward?: number }
+// The player's title chip (nothing when they have none).
+function PlayerTitle({ uid }: { uid: string }) {
+  const { title } = decorationStyle(useDecoration(uid))
+  return <TitleChip title={title} />
+}
+
+export type Candidate = { uid: string; name: string; rank?: number; detail?: string; reward?: number }
 // A band of ranks `fromRank`..`toRank` of a ranked list (league: podium, fragments): its header is drawn above its first player.
 export type Zone = { fromRank: number; toRank?: number; label: string; note: string; color: string }
 type Friendship = { id: string; uid: string; username: string; status: 'friend' | 'incoming' | 'outgoing' }
@@ -131,7 +139,7 @@ export function FriendCandidates({
             onPress={() => router.push({ pathname: '/player/[uid]', params: { uid: player.uid } })}
             style={styles.who}>
             <UserAvatar uid={player.uid} username={player.name} size={40} />
-            {/* The name alone on its line, the badges under it: side by side they left the name a letter or two */}
+            {/* The name alone on its line, the title under it: side by side they left the name a letter or two */}
             <View style={styles.lines}>
               <View style={styles.nameLine}>
                 <Text variant="bodyStrong" numberOfLines={1} style={{ flexShrink: 1 }} color={mine ? colors.accent : colors.text}>
@@ -139,7 +147,7 @@ export function FriendCandidates({
                 </Text>
                 {mine && <Kicker size={8}>{t('mobile.flight.you')}</Kicker>}
               </View>
-              <BadgeStrip badges={player.badges} size={18} />
+              <PlayerTitle uid={player.uid} />
             </View>
           </Touchable>
           {player.detail || player.reward ? (

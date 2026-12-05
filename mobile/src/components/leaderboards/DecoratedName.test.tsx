@@ -1,4 +1,4 @@
-import { act, create } from 'react-test-renderer'
+import { act, create, type ReactTestRendererJSON } from 'react-test-renderer'
 
 import { DecoratedName } from './DecoratedName'
 
@@ -26,12 +26,16 @@ const render = (element: React.ReactElement) => {
 const chips = (tree: ReturnType<typeof create>) => tree.root.findAll((node) => node.props.testID === 'title-chip' && typeof node.type === 'string')
 
 describe('DecoratedName', () => {
-  it('draws the title chip after the name, which keeps shrinking first', () => {
+  it('draws the title chip on a line under the name, so that it leaves the name the whole width', () => {
     mockDecoration = { frame: 'none', color: 'default', flag: null, title: 'alpha' }
     const tree = render(<DecoratedName uid="u">Alice</DecoratedName>)
     expect(chips(tree)).toHaveLength(1)
     const name = tree.root.findAll((node) => node.props.numberOfLines === 1 && node.props.variant === 'body')[0]
     expect(name.props.style).toEqual({ flexShrink: 1 })
+    // The name's line and the chip are stacked in a column, not side by side
+    const stack = tree.toJSON() as ReactTestRendererJSON
+    expect(stack.children).toHaveLength(2)
+    expect(JSON.stringify(stack.props.style)).not.toContain('"flexDirection":"row"')
   })
 
   it('draws the duo frame as a violet marker with a blue outline', () => {

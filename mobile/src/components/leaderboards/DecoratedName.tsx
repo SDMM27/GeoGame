@@ -1,6 +1,7 @@
 // A player's name in a leaderboard row, in the color they picked and after a small ring when they wear a frame (with the
-// flag they wear inside, if any), then the chip of the title they wear
-// (see @shared/utils/decorations). A duo frame is a small ring with a second color around it. Without a uid (guest score) it's the plain name.
+// flag they wear inside, if any), and the chip of the title they wear on a second line under it, as on one line the chip
+// (which never shrinks) left the name a letter or two (see @shared/utils/decorations). A duo frame is a small ring with a
+// second color around it. Without a uid (guest score) it's the plain name.
 import type { ReactNode } from 'react'
 import { View } from 'react-native'
 
@@ -37,24 +38,27 @@ export function DecoratedName({
   const duo = outerRingBorder(frame)
   const outline = duo ? { marginHorizontal: 2, outlineColor: duo.borderColor, outlineWidth: DUO_OUTER_WIDTH, outlineOffset: 1 } : null
   return (
-    <View style={[styles.name, fill && { flex: 1 }]}>
-      {flag && getAvatarFlag(flag) != null ? (
-        <View style={[styles.marker, styles.flagMarker, ring ? [ring, { borderWidth: 2 }] : null, outline]} testID="name-flag">
-          <FlagDisc iso={flag} size={ring ? 8 : 10} />
-        </View>
-      ) : ring ? (
-        <View style={[styles.marker, ring, { borderWidth: 2 }, outline]} />
-      ) : null}
-      <Text variant="body" numberOfLines={1} color={nameColor ?? color} style={{ flexShrink: 1 }} onPress={onPress}>
-        {children}
-      </Text>
+    <View style={[styles.stack, fill && { flex: 1 }]}>
+      <View style={styles.name}>
+        {flag && getAvatarFlag(flag) != null ? (
+          <View style={[styles.marker, styles.flagMarker, ring ? [ring, { borderWidth: 2 }] : null, outline]} testID="name-flag">
+            <FlagDisc iso={flag} size={ring ? 8 : 10} />
+          </View>
+        ) : ring ? (
+          <View style={[styles.marker, ring, { borderWidth: 2 }, outline]} />
+        ) : null}
+        <Text variant="body" numberOfLines={1} color={nameColor ?? color} style={{ flexShrink: 1 }} onPress={onPress}>
+          {children}
+        </Text>
+      </View>
       <TitleChip title={title} />
     </View>
   )
 }
 
 const useStyles = makeStyles((colors) => ({
-  name: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  stack: { flexShrink: 1, alignItems: 'flex-start', gap: 2 },
+  name: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6 },
   flagMarker: { alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderRadius: 3 },
   marker: { width: 12, height: 12, borderRadius: 6, borderColor: colors.border },
 }))

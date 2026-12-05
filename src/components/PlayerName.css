@@ -8,6 +8,42 @@
 /* The name colors are bright, made for the dark theme: darkened in the light one to stay readable (AA) */
 :root[data-theme="light"] .player-name__link--colored { color: color-mix(in srgb, var(--name-color) 55%, #000); }
 
+/* The layout (see PlayerName): the flag as a small avatar, then the name over its title line */
+.player-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  vertical-align: middle;
+}
+
+.player-name__lines {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+/* The whole name is shown, on as many lines as it needs */
+.player-name__line {
+  display: inline;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.player-name__below {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+}
+
+.player-name__below .title-chip,
+.player-name__below .report { margin-left: 0; }
+
+/* A frame without a flag: a small ring before the name */
 .player-name__ring {
   display: inline-block;
   box-sizing: border-box;
@@ -19,16 +55,26 @@
   vertical-align: -1px;
 }
 
-/* Duo frame: the second color as an outer ring, a gap of the page background between the two */
-.player-name__ring--duo {
-  margin: 0 7px 0 3px;
-  box-shadow: 0 0 0 1px var(--sd-bg), 0 0 0 2.5px var(--ring-outer);
+/* The worn flag: a small avatar beside the two lines, the frame color as border (a subtle one without a frame) */
+.player-name__avatar {
+  flex: none;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  overflow: hidden;
+  border: 2px solid;
+  border-radius: 6px;
 }
 
-/* With a flag: a bigger mini avatar, the frame color as border (a subtle one without a frame) */
-.player-name__ring--flag { width: 16px; height: 16px; overflow: hidden; vertical-align: -3px; border-radius: 4px; }
-.player-name__ring--plain { border: 1px solid var(--gg-tint-strong); }
-.player-name__flag { width: 100%; height: 100%; }
+.player-name__avatar--plain { border: 1px solid var(--gg-tint-strong); }
+.player-name__flag { display: block; width: 100%; height: 100%; }
+
+/* Duo frame: the second color as an outer ring, a gap of the page background between the two */
+.player-name__ring--duo {
+  margin: 0 3px;
+  box-shadow: 0 0 0 1px var(--sd-bg), 0 0 0 2.5px var(--ring-outer);
+}
+.player-name__ring.player-name__ring--duo { margin: 0 7px 0 3px; }
 
 .player-name__link:hover {
   color: var(--sd-accent-strong);

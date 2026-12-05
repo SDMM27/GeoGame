@@ -47,38 +47,54 @@ function QuickAdd({ account, entry }) {
   )
 }
 
-// Name of a leaderboard entry: a link to the player's profile when it belongs to an account,
-// with a "you" badge on the signed-in player's own entries. With `reportIn` (the leaderboard's collection, for
-// entries that came with their id), the other players' entries get a discreet report button.
+// Name of a leaderboard entry, laid out like the app's: the flag the player wears as a small avatar (in their frame), then
+// two lines, the name (a link to the profile when it belongs to an account, with a "you" badge on the signed-in
+// player's entries) and under it the title chip. With `reportIn` (the leaderboard's collection, for entries that came
+// with their id), the other players' entries get a discreet report button on that second line. Nothing sits next to
+// the name, so that it keeps the row's room.
 export default function PlayerName({ entry, account, reportIn }) {
   const { t } = useTranslation()
   const { frame, nameColor, flag, title } = decorationStyle(useDecoration(entry.uid))
+  const report = reportIn && entry.id && !isMine(entry, account)
+  if (!entry.uid) {
+    return (
+      <span className="player-name">
+        <span className="player-name__lines">
+          <span className="player-name__line">{entry.name}</span>
+          {report && <span className="player-name__below"><ReportButton collection={reportIn} entry={entry} /></span>}
+        </span>
+      </span>
+    )
+  }
+  const frameStyle = frame ? { borderColor: frame.color, borderStyle: frame.style === 'dashed' ? 'dashed' : 'solid', '--ring-outer': frame.color2 } : undefined
+  const duo = frame?.style === 'duo' ? ' player-name__ring--duo' : ''
   return (
-    <>
-      {entry.uid ? (
-        <Link
-          to={`/player/${entry.uid}`}
-          className={`player-name__link${nameColor ? ' player-name__link--colored' : ''}`}
-          style={nameColor ? { '--name-color': nameColor } : undefined}
-          onClick={(event) => event.stopPropagation()}
-        >
-          {(frame || flag) && (
-            <span
-              className={`player-name__ring${flag ? ' player-name__ring--flag' : ''}${flag && !frame ? ' player-name__ring--plain' : ''}${frame?.style === 'duo' ? ' player-name__ring--duo' : ''}`}
-              style={frame ? { borderColor: frame.color, borderStyle: frame.style === 'dashed' ? 'dashed' : 'solid', '--ring-outer': frame.color2 } : undefined}
-              aria-hidden="true"
-            >
-              {flag && <FlagTile iso={flag} blur={2} className="player-name__flag" onError={(event) => { event.currentTarget.parentElement.style.display = 'none' }} />}
-            </span>
-          )}
-          {entry.name}
-          <TitleChip title={title} />
-        </Link>
-      ) : (
-        entry.name
+    <span className="player-name">
+      {flag && (
+        <span className={`player-name__avatar${frame ? '' : ' player-name__avatar--plain'}${duo}`} style={frameStyle} aria-hidden="true">
+          <FlagTile iso={flag} blur={2} className="player-name__flag" onError={(event) => { event.currentTarget.parentElement.style.display = 'none' }} />
+        </span>
       )}
-      {isMine(entry, account) && <span className="player-name__you">{t('score_save.you')}</span>}
-      {reportIn && entry.id && !isMine(entry, account) && <ReportButton collection={reportIn} entry={entry} />}
-    </>
+      <span className="player-name__lines">
+        <span className="player-name__line">
+          {frame && !flag && <span className={`player-name__ring${duo}`} style={frameStyle} aria-hidden="true" />}
+          <Link
+            to={`/player/${entry.uid}`}
+            className={`player-name__link${nameColor ? ' player-name__link--colored' : ''}`}
+            style={nameColor ? { '--name-color': nameColor } : undefined}
+            onClick={(event) => event.stopPropagation()}
+          >
+            {entry.name}
+          </Link>
+          {isMine(entry, account) && <span className="player-name__you">{t('score_save.you')}</span>}
+        </span>
+        {(title || report) && (
+          <span className="player-name__below">
+            <TitleChip title={title} />
+            {report && <ReportButton collection={reportIn} entry={entry} />}
+          </span>
+        )}
+      </span>
+    </span>
   )
 }

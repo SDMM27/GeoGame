@@ -7,8 +7,9 @@ jest.mock('@shared/hooks/useDecoration', () => ({ useDecoration: () => mockDecor
 jest.mock('firebase/firestore', () => ({}))
 jest.mock('@shared/Firebase', () => ({ firestore: {} }))
 jest.mock('@shared/utils/publicProfile', () => ({}))
-jest.mock('@/components/profile/ProfileSections', () => ({ FlagDisc: () => null }))
-jest.mock('@/historicalFlags', () => ({ getAvatarFlag: () => null }))
+jest.mock('@/components/profile/ProfileSections', () => ({ FlagDisc: () => null, flagRadius: (size: number) => Math.round(size * 0.24) }))
+let mockFlagSource: number | null = null
+jest.mock('@/historicalFlags', () => ({ getAvatarFlag: () => mockFlagSource }))
 jest.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 jest.mock('../ui', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -32,10 +33,24 @@ describe('DecoratedName', () => {
     expect(chips(tree)).toHaveLength(1)
     const name = tree.root.findAll((node) => node.props.numberOfLines === 1 && node.props.variant === 'body')[0]
     expect(name.props.style).toEqual({ flexShrink: 1 })
-    // The name's line and the chip are stacked in a column, not side by side
-    const stack = tree.toJSON() as ReactTestRendererJSON
+    // Without a flag, the outer row holds only the column of the name's line over the chip
+    const outer = tree.toJSON() as ReactTestRendererJSON
+    expect(outer.children).toHaveLength(1)
+    const stack = outer.children![0] as ReactTestRendererJSON
     expect(stack.children).toHaveLength(2)
     expect(JSON.stringify(stack.props.style)).not.toContain('"flexDirection":"row"')
+  })
+
+  it('draws the worn flag as a small avatar beside the name and the title, not on the name line', () => {
+    mockFlagSource = 1
+    mockDecoration = { frame: 'none', color: 'default', flag: 'FR', title: 'alpha' }
+    const tree = render(<DecoratedName uid="u">Alice</DecoratedName>)
+    mockFlagSource = null
+    const outer = tree.toJSON() as ReactTestRendererJSON
+    expect(outer.children).toHaveLength(2)
+    const marker = outer.children![0] as ReactTestRendererJSON
+    expect(marker.props.testID).toBe('name-flag')
+    expect(JSON.stringify(marker.props.style)).toContain('"width":22')
   })
 
   it('draws the duo frame as a violet marker with a blue outline', () => {

@@ -67,7 +67,12 @@ export function CountryOfDayLeaderboard({ dailyKey, refreshKey, maxRows = DEFAUL
           <ExpandableRow
             key={score.id ?? `${score.name}-${index}`}
             style={[styles.row, index < 3 && styles.rowTop, Boolean(score.uid) && score.uid === account?.uid && styles.rowMine]}
-            details={details(score)}>
+            details={details(score)}
+            report={
+              score.id && !(score.uid && score.uid === account?.uid) ? (
+                <ReportFlag withLabel target={{ collection: 'daily_scores', id: score.id, name: score.name }} />
+              ) : undefined
+            }>
             <Text variant="bodyStrong" style={styles.rank}>
               {MEDALS[index] ?? `${index + 1}`}
             </Text>
@@ -80,15 +85,15 @@ export function CountryOfDayLeaderboard({ dailyKey, refreshKey, maxRows = DEFAUL
                 </Text>
               )}
             </DecoratedName>
-            {score.id && !(score.uid && score.uid === account?.uid) ? (
-              <ReportFlag target={{ collection: 'daily_scores', id: score.id, name: score.name }} />
-            ) : null}
-            <Text variant="bodyStrong" style={styles.value}>
-              {score.score}
-            </Text>
-            <Text variant="caption" style={styles.time}>
-              {score.elapsedTime != null ? formatTime(score.elapsedTime) : '—'}
-            </Text>
+            {/* The value over its detail (time, positions): side by side they left the name a few letters */}
+            <View style={styles.score}>
+              <Text variant="bodyStrong" style={styles.value}>
+                {score.score}
+              </Text>
+              <Text variant="caption" style={styles.time}>
+                {score.elapsedTime != null ? formatTime(score.elapsedTime) : '—'}
+              </Text>
+            </View>
           </ExpandableRow>
         ))
       )}
@@ -102,6 +107,7 @@ const useStyles = makeStyles((colors) => ({
   rowTop: { backgroundColor: colors.surfaceHigh },
   rowMine: { borderWidth: 1, borderColor: colors.accent },
   rank: { width: 28, textAlign: 'center' },
-  value: { minWidth: 44, textAlign: 'right', fontVariant: ['tabular-nums'] },
-  time: { minWidth: 64, textAlign: 'right', fontVariant: ['tabular-nums'] },
+  score: { alignItems: 'flex-end', minWidth: 44 },
+  value: { textAlign: 'right', fontVariant: ['tabular-nums'] },
+  time: { textAlign: 'right', fontVariant: ['tabular-nums'] },
 }))

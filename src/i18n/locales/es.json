@@ -1100,7 +1100,7 @@
     },
     "legend_master": {
       "title": "Leyenda",
-      "desc": "Encuentra todos los países al primer intento en los modos Banderas, Ubicación y Hardcore"
+      "desc": "Encuentra todos los países al primer intento en los modos Ubicación, Banderas, Hardcore y Capitales"
     },
     "world_champion": {
       "title": "Campeón del mundo",
@@ -1913,6 +1913,6 @@
     "untouchable": "Intocable",
     "world_champion": "Campeón del mundo",
     "collector": "Coleccionista",
-    "living_memory": "Memoria viva"
+    "living_memory": "Leyenda"
   }
 }

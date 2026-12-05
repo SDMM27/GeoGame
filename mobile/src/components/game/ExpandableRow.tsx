@@ -1,5 +1,6 @@
 // Leaderboard row that opens on tap to show the player's game (countries tried, order played...),
-// like the website's leaderboards. Without details it is a plain row.
+// like the website's leaderboards. `report` (the report flag) goes there too, under the details, so that the row
+// leaves its room to the name. Without details nor report it is a plain row.
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import { useState, type ReactNode } from 'react'
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
@@ -7,10 +8,20 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import { space, useColors } from '@/theme'
 import { Text, Touchable } from '../ui'
 
-export function ExpandableRow({ style, details, children }: { style: StyleProp<ViewStyle>; details?: ReactNode; children: ReactNode }) {
+export function ExpandableRow({
+  style,
+  details,
+  report,
+  children,
+}: {
+  style: StyleProp<ViewStyle>
+  details?: ReactNode
+  report?: ReactNode
+  children: ReactNode
+}) {
   const colors = useColors()
   const [open, setOpen] = useState(false)
-  if (!details) return <View style={[style, styles.row]}>{children}</View>
+  if (!details && !report) return <View style={[style, styles.row]}>{children}</View>
   // No button role: on web that renders a <button>, and the row holds other buttons (report flag).
   return (
     <Touchable accessibilityState={{ expanded: open }} onPress={() => setOpen((value) => !value)} style={style}>
@@ -18,7 +29,12 @@ export function ExpandableRow({ style, details, children }: { style: StyleProp<V
         {children}
         <MaterialCommunityIcons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textFaint} />
       </View>
-      {open && <View style={styles.details}>{details}</View>}
+      {open && (
+        <View style={styles.details}>
+          {details}
+          {report}
+        </View>
+      )}
     </Touchable>
   )
 }

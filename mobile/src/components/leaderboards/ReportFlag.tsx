@@ -15,7 +15,8 @@ export type ReportTarget = { collection: string; id: string; name: string }
 
 type Status = 'idle' | 'sending' | 'sent' | 'already' | 'error'
 
-export function ReportFlag({ target }: { target: ReportTarget }) {
+// `withLabel`: the word "Signaler" after the flag, where the flag stands alone (under an opened leaderboard row).
+export function ReportFlag({ target, withLabel }: { target: ReportTarget; withLabel?: boolean }) {
   const { t } = useTranslation()
   const styles = useStyles()
   const colors = useColors()
@@ -50,8 +51,13 @@ export function ReportFlag({ target }: { target: ReportTarget }) {
         haptic={false}
         hitSlop={8}
         onPress={() => setOpen(true)}
-        style={styles.flag}>
+        style={[styles.flag, withLabel && styles.flagLabeled]}>
         <MaterialCommunityIcons name={done ? 'flag' : 'flag-outline'} size={16} color={done ? colors.warning : colors.textFaint} />
+        {withLabel ? (
+          <Text variant="caption" color={done ? colors.warning : colors.textFaint}>
+            {t('report.submit')}
+          </Text>
+        ) : null}
       </Touchable>
       <Modal transparent visible={open} animationType="fade" onRequestClose={close}>
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
@@ -113,6 +119,7 @@ export function ReportFlag({ target }: { target: ReportTarget }) {
 
 const useStyles = makeStyles((colors) => ({
   flag: { padding: 2 },
+  flagLabeled: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start' },
   backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl, backgroundColor: colors.scrim },
   sheet: {
     width: '100%',

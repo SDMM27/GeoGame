@@ -85,7 +85,12 @@ export function ChallengeLeaderboard({
           <ExpandableRow
             key={score.id ?? `${score.name}-${index}`}
             style={[styles.row, index < 3 && styles.rowTop, Boolean(score.uid) && score.uid === account?.uid && styles.rowMine]}
-            details={details(score)}>
+            details={details(score)}
+            report={
+              score.id && !(score.uid && score.uid === account?.uid) ? (
+                <ReportFlag withLabel target={{ collection: 'daily_scores', id: score.id, name: score.name }} />
+              ) : undefined
+            }>
             <Text variant="bodyStrong" style={styles.rank}>
               {MEDALS[index] ?? `${index + 1}`}
             </Text>
@@ -98,9 +103,6 @@ export function ChallengeLeaderboard({
                 </Text>
               )}
             </DecoratedName>
-            {score.id && !(score.uid && score.uid === account?.uid) ? (
-              <ReportFlag target={{ collection: 'daily_scores', id: score.id, name: score.name }} />
-            ) : null}
             {/* The value over its detail (time, positions): side by side they left the name a few letters */}
             <View style={styles.score}>
               <Text variant="bodyStrong" style={styles.value}>

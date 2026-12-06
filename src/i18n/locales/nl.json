@@ -1100,7 +1100,7 @@
     },
     "legend_master": {
       "title": "Legende",
-      "desc": "Vind elk land in één keer in de modi Vlaggen, Zoeken en Hardcore"
+      "desc": "Vind elk land in één keer in de modi Plaatsen, Vlaggen, Hardcore en Hoofdsteden"
     },
     "world_champion": {
       "title": "Wereldkampioen",
@@ -1913,6 +1913,6 @@
     "untouchable": "Onaantastbaar",
     "world_champion": "Wereldkampioen",
     "collector": "Verzamelaar",
-    "living_memory": "Levend geheugen"
+    "living_memory": "Legende"
   }
 }

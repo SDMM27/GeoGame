@@ -1100,7 +1100,7 @@
     },
     "legend_master": {
       "title": "Légende",
-      "desc": "Trouver tous les pays du premier coup en modes drapeaux, trouver et hardcore"
+      "desc": "Trouver tous les pays du premier coup en Placement, Drapeaux, Hardcore et Capitales"
     },
     "world_champion": {
       "title": "Champion du monde",
@@ -1913,6 +1913,6 @@
     "untouchable": "Intouchable",
     "world_champion": "Champion du monde",
     "collector": "Collectionneur",
-    "living_memory": "Mémoire vivante"
+    "living_memory": "Légende"
   }
 }

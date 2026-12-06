@@ -1100,7 +1100,7 @@
     },
     "legend_master": {
       "title": "Legend",
-      "desc": "Find every country on the first try in the flags, find and hardcore modes"
+      "desc": "Find every country on the first try in Placement, Flags, Hardcore and Capitals"
     },
     "world_champion": {
       "title": "World champion",
@@ -1913,6 +1913,6 @@
     "untouchable": "Untouchable",
     "world_champion": "World Champion",
     "collector": "Collector",
-    "living_memory": "Living Memory"
+    "living_memory": "Legend"
   }
 }

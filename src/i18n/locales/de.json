@@ -1100,7 +1100,7 @@
     },
     "legend_master": {
       "title": "Legende",
-      "desc": "Finde alle Länder beim ersten Versuch in den Modi Flaggen, Platzierung und Hardcore"
+      "desc": "Finde alle Länder beim ersten Versuch in den Modi Platzierung, Flaggen, Hardcore und Hauptstädte"
     },
     "world_champion": {
       "title": "Weltmeister",
@@ -1913,6 +1913,6 @@
     "untouchable": "Unantastbar",
     "world_champion": "Weltmeister",
     "collector": "Sammler",
-    "living_memory": "Lebendes Gedächtnis"
+    "living_memory": "Legende"
   }
 }

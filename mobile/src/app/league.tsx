@@ -6,14 +6,12 @@ import { useTranslation } from 'react-i18next'
 import { ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { useBadges } from '@shared/hooks/useBadges'
 import { useLeague } from '@shared/hooks/useLeague'
 import { useFriendships } from '@shared/hooks/usePlayerProfile'
 import { LEAGUE_MIN_PLAYED, LEAGUE_REWARDS } from '@shared/utils/leagueRewards'
 
 import { type Account, useAccount } from '@/account/auth'
 import { BoardingPass, Kicker } from '@/components/flight'
-import { type PlayerBadges } from '@/components/profile/BadgeStrip'
 import { type CandidateMessage, FriendCandidates, type Zone } from '@/components/profile/FriendCandidates'
 import { SectionTitle } from '@/components/profile/ProfileSections'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -104,13 +102,11 @@ export default function LeagueScreen() {
   const [message, setMessage] = useState<CandidateMessage | null>(null)
   const tab = chosen ?? (friendships.friends.length > 0 ? 'friends' : 'world')
   const shown = tab === 'friends' ? league.friendsBoard : league.world
-  const badges: Record<string, PlayerBadges | undefined> = useBadges(shown.map((player) => player.uid))
   const players = shown.map((player) => ({
     uid: player.uid,
     name: player.name,
     rank: player.rank,
     detail: `${player.points} ${t('units.pts')}`,
-    badges: badges[player.uid],
     // What the rank pays at the end of the week (the world board only: friends compete for pride)
     reward: tab === 'world' ? (LEAGUE_REWARDS as Record<number, number>)[player.rank] : undefined,
   }))

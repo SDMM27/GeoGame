@@ -1127,6 +1127,10 @@
     "country_of_day_flawless": {
       "title": "Sans faute",
       "desc": "Trouve les 4 étapes du Pays du jour du premier coup"
+    },
+    "perfect_records": {
+      "title": "Tableau parfait",
+      "desc": "Obtenir le score parfait dans les 50 cases des records"
     }
   },
   "app_banner": {
@@ -1913,6 +1917,7 @@
     "untouchable": "Intouchable",
     "world_champion": "Champion du monde",
     "collector": "Collectionneur",
-    "living_memory": "Légende"
+    "living_memory": "Légende",
+    "perfectionist": "Perfectionniste"
   }
 }

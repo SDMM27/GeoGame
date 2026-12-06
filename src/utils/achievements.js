@@ -218,6 +218,17 @@ export const ACHIEVEMENTS = [
     target: CHALLENGE_GAME_TYPES.length * CHALLENGE_DIFFICULTIES.length,
     value: ({ games }) => perfectPairs(games).size,
   },
+  // Every cell of the records table at its perfect score (users/{uid}.records.perfect, see flagCollectionData.js)
+  {
+    id: 'perfect_records',
+    sticky: true,
+    tier: 'legend',
+    emoji: '💯',
+    icon: 'table-check',
+    target: 1,
+    targetFrom: 'recordsTotal',
+    value: ({ collection }) => collection.recordsPerfect ?? 0,
+  },
   // Collection (sticky): the flags unlocked with the missions' fragments, and the first-try mastery (flagCollection.js)
   {
     id: 'mythic',
@@ -294,9 +305,9 @@ export function withRemembered(achievements, remembered = []) {
 // [{ ...achievement, progress, unlocked }], unlocked first (the highest tiers first), then in list order.
 // Without `friendsCount` (another player's profile: their friends aren't readable), 'friend' is left out.
 // `remembered`: ids of the challenges the player unlocked before (users/{uid}.challenges), which stay unlocked.
-// `collection`: { flagsUnlocked, flagsTotal, masteryFound, masteryTotal } (flagCollectionData.js); without it the
+// `collection`: { flagsUnlocked, flagsTotal, masteryFound, masteryTotal, recordsPerfect, recordsTotal } (flagCollectionData.js); without it the
 // collection achievements have no progress (their target is at least 1, so 0 of 0 is never "unlocked").
-const NO_COLLECTION = { flagsUnlocked: 0, flagsTotal: 0, masteryFound: 0, masteryTotal: 0 }
+const NO_COLLECTION = { flagsUnlocked: 0, flagsTotal: 0, masteryFound: 0, masteryTotal: 0, recordsPerfect: 0, recordsTotal: 0 }
 
 // The achievements of a hidden game (`game`, see gameAvailability.js) are only shown once unlocked.
 export function computeAchievements({ stats, games, friendsCount, remembered = [], collection = NO_COLLECTION }) {

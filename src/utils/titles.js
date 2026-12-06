@@ -70,6 +70,7 @@ const CATALOG = [
   { id: 'world_champion', rarity: 'legend', symbol: '★', unlock: achievement('world_champion') },
   { id: 'collector', rarity: 'legend', symbol: '❖', unlock: achievement('mythic') },
   { id: 'living_memory', rarity: 'legend', symbol: 'Ψ', unlock: achievement('legend_master') },
+  { id: 'perfectionist', rarity: 'legend', symbol: '◆', unlock: achievement('perfect_records') },
 ]
 
 export const TITLES = CATALOG.map((title) => ({ ...RARITIES[title.rarity], ...title }))

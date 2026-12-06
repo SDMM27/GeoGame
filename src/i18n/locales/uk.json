@@ -1155,6 +1155,10 @@
     "country_of_day_flawless": {
       "title": "Без помилок",
       "desc": "Пройди всі 4 етапи «Країни дня» з першої спроби"
+    },
+    "perfect_records": {
+      "title": "Ідеальна таблиця",
+      "desc": "Наберіть ідеальний рахунок в усіх 50 клітинках рекордів"
     }
   },
   "app_banner": {
@@ -1987,6 +1991,7 @@
     "untouchable": "Недоторканний",
     "world_champion": "Чемпіон світу",
     "collector": "Колекціонер",
-    "living_memory": "Легенда"
+    "living_memory": "Легенда",
+    "perfectionist": "Перфекціоніст"
   }
 }

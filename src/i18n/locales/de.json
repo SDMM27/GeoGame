@@ -1127,6 +1127,10 @@
     "country_of_day_flawless": {
       "title": "Fehlerfrei",
       "desc": "Löse alle 4 Schritte des Landes des Tages beim ersten Versuch"
+    },
+    "perfect_records": {
+      "title": "Perfekte Tabelle",
+      "desc": "Erreiche in allen 50 Rekordfeldern die perfekte Punktzahl"
     }
   },
   "app_banner": {
@@ -1913,6 +1917,7 @@
     "untouchable": "Unantastbar",
     "world_champion": "Weltmeister",
     "collector": "Sammler",
-    "living_memory": "Legende"
+    "living_memory": "Legende",
+    "perfectionist": "Perfektionist"
   }
 }

@@ -21,6 +21,7 @@ export function DecoratedName({
   color,
   fill,
   onPress,
+  below,
   children,
 }: {
   uid?: string
@@ -29,6 +30,8 @@ export function DecoratedName({
   // Takes the free room of a row (the name is followed by other cells)
   fill?: boolean
   onPress?: () => void
+  // Small actions (add as friend, report) on the title's line, under the name, so that they leave the name its room
+  below?: ReactNode
   // The name, plus anything that follows it on the same line
   children: ReactNode
 }) {
@@ -54,7 +57,14 @@ export function DecoratedName({
             {children}
           </Text>
         </View>
-        <TitleChip title={title} />
+        {below ? (
+          <View style={styles.below}>
+            <TitleChip title={title} />
+            {below}
+          </View>
+        ) : (
+          <TitleChip title={title} />
+        )}
       </View>
     </View>
   )
@@ -65,6 +75,7 @@ const FLAG_SIZE = 22
 const useStyles = makeStyles((colors) => ({
   outer: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   stack: { flexShrink: 1, alignItems: 'flex-start', gap: 2 },
+  below: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   name: { flexShrink: 1, maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6 },
   flagMarker: { width: FLAG_SIZE, height: FLAG_SIZE, alignItems: 'center', justifyContent: 'center', borderRadius: flagRadius(FLAG_SIZE), borderColor: colors.border },
   marker: { width: 12, height: 12, borderRadius: 6, borderColor: colors.border },

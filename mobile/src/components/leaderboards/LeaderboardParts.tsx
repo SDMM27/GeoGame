@@ -79,7 +79,7 @@ function QuickAdd({ me, uid, name }: { me: { uid: string; username: string }; ui
   if (friendships.loading) return null
   const status = friendships.all.find((item: { uid: string }) => item.uid === uid)?.status
   if (status === 'friend') return null
-  if (status === 'outgoing') return <MaterialCommunityIcons name="check" size={18} color={colors.textMuted} style={styles.quickAdd} />
+  if (status === 'outgoing') return <MaterialCommunityIcons name="check" size={14} color={colors.textMuted} style={styles.quickAdd} />
 
   const add = async () => {
     try {
@@ -93,7 +93,7 @@ function QuickAdd({ me, uid, name }: { me: { uid: string; username: string }; ui
   const label = t('friends.quick_add', { username: name })
   return (
     <Touchable accessibilityRole="button" accessibilityLabel={label} onPress={add} hitSlop={8} style={[styles.quickAdd, failed && { borderColor: colors.danger }]}>
-      <MaterialCommunityIcons name={failed ? 'alert-circle-outline' : 'account-plus-outline'} size={18} color={failed ? colors.danger : colors.textMuted} />
+      <MaterialCommunityIcons name={failed ? 'alert-circle-outline' : 'account-plus-outline'} size={14} color={failed ? colors.danger : colors.textMuted} />
     </Touchable>
   )
 }
@@ -131,7 +131,17 @@ export function LeaderboardRow({
     <>
       <Text style={[styles.rank, index === 0 && { color: colors.gold }, index === 2 && { color: '#E0905A' }]}>{index + 1}</Text>
       <View style={{ flex: 1 }}>
-        <DecoratedName uid={uid} color={mine ? colors.accent : undefined}>
+        <DecoratedName
+          uid={uid}
+          color={mine ? colors.accent : undefined}
+          below={
+            !mine && ((uid && me?.username) || report) ? (
+              <>
+                {uid && me?.username ? <QuickAdd me={{ uid: me.uid, username: me.username }} uid={uid} name={name} /> : null}
+                {report ? <ReportFlag target={{ ...report, name }} /> : null}
+              </>
+            ) : undefined
+          }>
           {name}
           {mine ? (
             <Text variant="caption" color={colors.accent}>
@@ -146,8 +156,6 @@ export function LeaderboardRow({
           </Text>
         ) : null}
       </View>
-      {uid && me?.username && !mine ? <QuickAdd me={{ uid: me.uid, username: me.username }} uid={uid} name={name} /> : null}
-      {report && !mine ? <ReportFlag target={{ ...report, name }} /> : null}
       <View style={styles.values}>
         <Text style={[styles.value, styles.valueMain]}>{value}</Text>
         {secondary !== undefined ? (
@@ -213,7 +221,7 @@ export function LeaderboardCard({
 }
 
 const useStyles = makeStyles((colors) => ({
-  quickAdd: { width: 30, height: 30, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
+  quickAdd: { width: 22, height: 22, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',

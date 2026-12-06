@@ -27,8 +27,16 @@
 .friends-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.9rem; }
 .friends-row + .friends-row { border-top: 1px solid var(--gg-tint-strong); }
 .friends-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.7rem; color: var(--sd-ink); text-decoration: none; font-weight: 600; }
-.friends-who span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.friends-who:hover span { color: var(--sd-accent-strong); }
+.friends-who__lines { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+/* The whole name is shown, on as many lines as it needs */
+.friends-who__name { overflow-wrap: anywhere; }
+.friends-who__lines .title-chip { margin-left: 0; }
+.friends-who:hover .friends-who__name { color: var(--sd-accent-strong); }
+/* Points over the fragments, on the right */
+.friends-values { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+.friends-state--compact { display: inline-flex; justify-content: center; min-width: 1.5rem; font-size: 1rem; }
+.friends-btn.friends-btn--compact { min-height: 32px; min-width: 32px; padding: 0; border-radius: 50%; font-size: 1.1rem; line-height: 1; position: relative; }
+.friends-btn--compact::after { content: ''; position: absolute; inset: -6px; }
 
 .friends-btn {
   padding: 0.35rem 0.8rem;

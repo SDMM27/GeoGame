@@ -19,7 +19,7 @@ function PlayerName({ friend }) {
   return (
     <Link to={`/player/${friend.uid}`} className="friends-who">
       <UserAvatar uid={friend.uid} username={friend.username} size={36} />
-      <span>{friend.username}</span>
+      <span className="friends-who__name">{friend.username}</span>
     </Link>
   )
 }

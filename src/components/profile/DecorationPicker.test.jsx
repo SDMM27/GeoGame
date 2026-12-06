@@ -60,14 +60,14 @@ describe('DecorationPicker', () => {
     fireEvent.click(option('decorations.frame.gold'))
     expect(pressed('decorations.frame.gold')).toBe('true')
     expect(pressed('decorations.frame.none')).toBe('false')
-    await waitFor(() => expect(saveDecoration).toHaveBeenCalledWith('me', { frame: 'gold', color: 'default', flag: null }, { level: 1, titles: [] }))
+    await waitFor(() => expect(saveDecoration).toHaveBeenCalledWith('me', { frame: 'gold', color: 'default', flag: null }, { level: 1, titles: [], earned: [] }))
   })
 
   it('keeps the other half of the choice when a color is picked', async () => {
     open()
     fireEvent.click(option('decorations.frame.ocean'))
     fireEvent.click(option('decorations.color.mint'))
-    await waitFor(() => expect(saveDecoration).toHaveBeenLastCalledWith('me', { frame: 'ocean', color: 'mint', flag: null }, { level: 1, titles: [] }))
+    await waitFor(() => expect(saveDecoration).toHaveBeenLastCalledWith('me', { frame: 'ocean', color: 'mint', flag: null }, { level: 1, titles: [], earned: [] }))
   })
 
   it('reverts and shows an error when the save fails', async () => {
@@ -109,7 +109,7 @@ describe('DecorationPicker', () => {
     expect(flag.getAttribute('aria-pressed')).toBe('true')
     await waitFor(() => expect(saveAvatarFlag).toHaveBeenCalledWith('me', 'FR', ['FR', 'JP']))
     fireEvent.click(option('decorations.frame.gold'))
-    await waitFor(() => expect(saveDecoration).toHaveBeenCalledWith('me', { frame: 'gold', color: 'default', flag: 'FR' }, { level: 1, titles: [] }))
+    await waitFor(() => expect(saveDecoration).toHaveBeenCalledWith('me', { frame: 'gold', color: 'default', flag: 'FR' }, { level: 1, titles: [], earned: [] }))
   })
 
   it('reverts the flag when the save fails', async () => {
@@ -150,7 +150,7 @@ describe('DecorationPicker', () => {
     // One chip per title of the catalog, plus the one worn in the preview
     expect(screen.getAllByRole('img', { name: 'decorations.title_chip' })).toHaveLength(TITLES.length + 1)
     fireEvent.click(option('decorations.frame.alpha'))
-    await waitFor(() => expect(saveDecoration).toHaveBeenCalledWith('me', { frame: 'alpha', color: 'default', flag: null, title: 'alpha' }, { level: 1, titles: ['alpha'] }))
+    await waitFor(() => expect(saveDecoration).toHaveBeenCalledWith('me', { frame: 'alpha', color: 'default', flag: null, title: 'alpha' }, { level: 1, titles: ['alpha'], earned: [] }))
     fireEvent.click(option('decorations.title_none'))
     await waitFor(() => expect(saveTitle).toHaveBeenLastCalledWith('me', null, ['alpha']))
     fetchPublicData.mockResolvedValue({ flags: { unlocked: ['FR', 'JP'] } })

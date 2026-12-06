@@ -1494,7 +1494,8 @@
       "ruby": "Robijn",
       "emerald": "Smaragd",
       "crown": "Kroon",
-      "alpha": "Alpha"
+      "alpha": "Alpha",
+      "pantheon": "Pantheon"
     },
     "color": {
       "default": "Standaard",
@@ -1516,7 +1517,8 @@
     "flag_hint": "Draag een vlag uit je verzameling: hij wordt je profielfoto.",
     "flag_empty": "Nog geen vlag ontgrendeld. Verdien fragmenten om je verzameling uit te breiden.",
     "flag_search": "Zoek een vlag…",
-    "flag_alt": "Vlag: {{country}}"
+    "flag_alt": "Vlag: {{country}}",
+    "pantheon_only": "Ontgrendeld met de titels GOAT, Wereldkampioen, Onaantastbaar en Legende"
   },
   "elo": {
     "tab": "Elo",

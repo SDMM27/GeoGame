@@ -324,6 +324,17 @@ describe('profile decoration', () => {
     await assertFails(update({ frame: 'glacier', color: 'peach' }))
     await assertFails(update({ frame: 'none', color: 'turquoise' }))
   })
+
+  it('refuses the pantheon frame without all four legend titles earned', async () => {
+    const all = ['perfectionist', 'world_champion', 'untouchable', 'living_memory']
+    const update = (value) => as('alice').doc('users/alice').update({ decoration: value })
+    const earn = (earnedTitles) => env.withSecurityRulesDisabled((context) => context.firestore().doc('users/alice').update({ earnedTitles }))
+    await assertFails(update({ frame: 'pantheon', color: 'default' }))
+    await earn(all.slice(0, 3))
+    await assertFails(update({ frame: 'pantheon', color: 'default' }))
+    await earn([...all, 'explorer'])
+    await assertSucceeds(update({ frame: 'pantheon', color: 'default' }))
+  })
 })
 
 describe('profile title', () => {

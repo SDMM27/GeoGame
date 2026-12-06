@@ -10,7 +10,7 @@ import { Modal, ScrollView, TextInput, View } from 'react-native'
 import { useDecoration } from '@shared/hooks/useDecoration'
 import { useXp } from '@shared/hooks/useXp'
 import { avatarFlagName, DEFAULT_DECORATION, decorationStyle, FRAMES, isUnlocked, NAME_COLORS, previewAvatarFlag, saveAvatarFlag, saveDecoration, saveTitle } from '@shared/utils/decorations'
-import { TITLES, heldTitles, readTitles, titleUnlockLabel } from '@shared/utils/titles'
+import { TITLES, heldTitles, readEarnedTitles, readTitles, titleUnlockLabel } from '@shared/utils/titles'
 import { HISTORICAL_FLAGS } from '@shared/data/historicalFlags'
 import { readFlags } from '@shared/utils/flagCollection'
 import { FLAG_POOL } from '@shared/utils/flagCollectionData'
@@ -88,7 +88,8 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
   const tile = gridWidth ? { width: Math.floor((gridWidth - 2 * space.sm) / 3) } : null
   const current = pending ?? saved
   const { nameColor, title: wornTitle } = decorationStyle(current)
-  const progress = { level, titles }
+  const earned: string[] = useMemo(() => readEarnedTitles(raw), [raw])
+  const progress = { level, titles, earned }
 
   const choose = async (change: Partial<Decoration>) => {
     const next = { ...current, ...change }
@@ -141,7 +142,7 @@ export function DecorationPicker({ uid, username }: { uid: string; username: str
   const listed = showAll || query ? matching : matching.slice(0, FLAGS_SHOWN)
 
   const lockedLabel = (item: Item) =>
-    isUnlocked(item, progress) ? null : item.unlock?.kind === 'title' ? t('decorations.alpha_only') : t('decorations.locked', { level: item.unlock?.level })
+    isUnlocked(item, progress) ? null : item.unlock?.kind === 'titles' ? t('decorations.pantheon_only') : item.unlock?.kind === 'title' ? t('decorations.alpha_only') : t('decorations.locked', { level: item.unlock?.level })
 
   return (
     <>

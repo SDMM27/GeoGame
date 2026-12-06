@@ -1494,7 +1494,8 @@
       "ruby": "Rubin",
       "emerald": "Smaragd",
       "crown": "Krone",
-      "alpha": "Alpha"
+      "alpha": "Alpha",
+      "pantheon": "Pantheon"
     },
     "color": {
       "default": "Standard",
@@ -1516,7 +1517,8 @@
     "flag_hint": "Trage eine Flagge aus deiner Sammlung: sie wird dein Profilbild.",
     "flag_empty": "Noch keine Flagge freigeschaltet. Sammle Fragmente, um deine Sammlung zu erweitern.",
     "flag_search": "Flagge suchen…",
-    "flag_alt": "Flagge: {{country}}"
+    "flag_alt": "Flagge: {{country}}",
+    "pantheon_only": "Freigeschaltet mit den Titeln GOAT, Weltmeister, Unantastbar und Legende"
   },
   "elo": {
     "tab": "Elo",

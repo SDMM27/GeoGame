@@ -192,18 +192,27 @@ service cloud.firestore {
       }.get(id, '');
     }
 
+    // An item unlocked by several achievement titles (decorationTitles, checked against the catalog): all of them in
+    // users/{uid}.earnedTitles, which the player writes (a courtesy, like the badges).
+    function decorationTitles(id) {
+      return {
+        'pantheon': ['perfectionist', 'world_champion', 'untouchable', 'living_memory']
+      }.get(id, []);
+    }
+
     function holdsTitle(id, titles) {
       return decorationTitle(id) == '' || decorationTitle(id) in titles;
     }
 
-    function validDecoration(decoration, level, titles) {
+    function validDecoration(decoration, level, titles, earned) {
       return decoration is map
         && decoration.keys().hasOnly(['frame', 'color'])
         && decoration.keys().hasAll(['frame', 'color'])
         && decoration.frame is string && decoration.frame.size() > 0 && decoration.frame.size() <= 40
         && decoration.color is string && decoration.color.size() > 0 && decoration.color.size() <= 40
         && level is int && decorationLevel(decoration.frame) <= level && decorationLevel(decoration.color) <= level
-        && titles is list && holdsTitle(decoration.frame, titles) && holdsTitle(decoration.color, titles);
+        && titles is list && holdsTitle(decoration.frame, titles) && holdsTitle(decoration.color, titles)
+        && earned is list && earned.hasAll(decorationTitles(decoration.frame)) && earned.hasAll(decorationTitles(decoration.color));
     }
 
     // users/{uid}.title (src/utils/decorations.js): the title the player wears next to their name, removed for none.
@@ -268,7 +277,7 @@ service cloud.firestore {
       allow read: if true;
       allow update: if isPlayer() && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['badges', 'challenges', 'earnedTitles', 'decoration', 'avatarFlag', 'title'])
-        && (!('decoration' in request.resource.data.diff(resource.data).affectedKeys()) || validDecoration(request.resource.data.decoration, playerLevel(resource.data), resource.data.get('titles', [])))
+        && (!('decoration' in request.resource.data.diff(resource.data).affectedKeys()) || validDecoration(request.resource.data.decoration, playerLevel(resource.data), resource.data.get('titles', []), request.resource.data.get('earnedTitles', [])))
         && (!('avatarFlag' in request.resource.data.diff(resource.data).affectedKeys()) || validAvatarFlag(request.resource.data, resource.data))
         && (!('title' in request.resource.data.diff(resource.data).affectedKeys()) || validTitle(request.resource.data, resource.data))
         && (!('badges' in request.resource.data.diff(resource.data).affectedKeys()) || validBadges(request.resource.data.badges))

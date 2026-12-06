@@ -4,10 +4,11 @@
 // (firestore.rules: validDecoration). Like the badges, it is a courtesy: anything unknown reads as the default.
 //
 // Every item says how it is unlocked: `starter` items from the start, `level` items at a player level (XP, see
-// missions.js), `title` items for the accounts the admin granted that title (users/{uid}.titles); flag fragments
+// missions.js), `title` items for the accounts the admin granted that title (users/{uid}.titles), `titles` items for
+// the accounts that earned every one of those achievement titles (users/{uid}.earnedTitles, titles.js); flag fragments
 // (step 6 of docs/plan-fonctionnalites.md) will add more kinds. firestore.rules keeps the level of each `level` item
-// (decorationLevel) and the title of each `title` item (decorationTitle) and refuses a locked one; a test checks
-// both lists match.
+// (decorationLevel), the title of each `title` item (decorationTitle) and the titles of each `titles` item
+// (decorationTitles) and refuses a locked one; a test checks the lists match.
 //
 // users/{uid}.avatarFlag: the id of a flag of the player's collection, shown as the profile
 // picture instead of the initial; absent for none. A field of its own, not part of `decoration`, so an older app
@@ -21,11 +22,15 @@ import { cachedPublicData, fetchPublicData, patchPublicData } from './publicProf
 import { HISTORICAL_FLAGS } from '../data/historicalFlags'
 import { readHistoricalFlags, isHistoricalFlag } from './historicalFlagCollection'
 import { getCountryName } from './getCountryName'
-import { TITLES_BY_ID, holdsTitle, readTitles, titleProgress } from './titles'
+import { TITLES_BY_ID, holdsTitle, readEarnedTitles, readTitles, titleProgress } from './titles'
 
 const STARTER = { kind: 'starter' }
 const atLevel = (level) => ({ kind: 'level', level })
 const withTitle = (title) => ({ kind: 'title', title })
+const withTitles = (titles) => ({ kind: 'titles', titles })
+
+// The four legend titles of the challenges: GOAT (50/50 perfect records), world champion, untouchable, legend
+export const PANTHEON_TITLES = ['perfectionist', 'world_champion', 'untouchable', 'living_memory']
 
 // `style`: solid, dashed or double (the app draws double as a thicker solid line), or duo: two rings, `color` inside
 // and `color2` outside (a renderer that doesn't know duo draws `color` as a solid ring).
@@ -43,6 +48,7 @@ export const FRAMES = [
   { id: 'emerald', color: '#1FD18B', style: 'double', unlock: atLevel(20) },
   { id: 'crown', color: '#FFE066', style: 'double', unlock: atLevel(30) },
   { id: 'alpha', color: '#6d4bff', color2: '#2f8cff', style: 'duo', unlock: withTitle('alpha') },
+  { id: 'pantheon', color: '#FFD447', color2: '#C792FF', style: 'duo', unlock: withTitles(PANTHEON_TITLES) },
 ]
 
 // `value` null: the usual text color.
@@ -67,7 +73,8 @@ export const DEFAULT_DECORATION = { frame: 'none', color: 'default', flag: null,
 const FRAMES_BY_ID = Object.fromEntries(FRAMES.map((item) => [item.id, item]))
 const COLORS_BY_ID = Object.fromEntries(NAME_COLORS.map((item) => [item.id, item]))
 
-// Whether the player may pick `item`. `progress`: { level } (readXp in missions.js), { titles } (readTitles), fragments
+// Whether the player may pick `item`. `progress`: { level } (readXp in missions.js), { titles } (readTitles),
+// { earned } (readEarnedTitles), fragments
 // later (step 6).
 export function isUnlocked(item, progress = {}) {
   switch (item.unlock?.kind) {
@@ -77,6 +84,8 @@ export function isUnlocked(item, progress = {}) {
       return (progress.level ?? 0) >= item.unlock.level
     case 'title':
       return (progress.titles ?? []).includes(item.unlock.title)
+    case 'titles':
+      return item.unlock.titles.every((title) => (progress.earned ?? []).includes(title))
     default:
       return false
   }
@@ -99,10 +108,11 @@ export function readTitle(data) {
 // an item locked behind a title the account no longer holds (revoked).
 export function readDecoration(data) {
   const raw = data?.decoration
-  const titles = readTitles(data)
+  const progress = { titles: readTitles(data), earned: readEarnedTitles(data) }
   const frame = typeof raw?.frame === 'string' ? FRAMES_BY_ID[raw.frame] : null
+  const byTitle = frame && (frame.unlock.kind === 'title' || frame.unlock.kind === 'titles')
   return {
-    frame: frame && (frame.unlock.kind !== 'title' || isUnlocked(frame, { titles })) ? frame.id : DEFAULT_DECORATION.frame,
+    frame: frame && (!byTitle || isUnlocked(frame, progress)) ? frame.id : DEFAULT_DECORATION.frame,
     color: typeof raw?.color === 'string' && COLORS_BY_ID[raw.color] ? raw.color : DEFAULT_DECORATION.color,
     flag: readAvatarFlag(data),
     title: readTitle(data),

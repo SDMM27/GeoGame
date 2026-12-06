@@ -133,4 +133,12 @@ describe('scoreHardcoreMapTap', () => {
   it('ignores a tap on the open sea', () => {
     expect(scoreHardcoreMapTap({ lat: 30, lng: -40 }, country('France'), allCountries, 3)).toBeNull()
   })
+
+  it('scores a tap on a world copy several turns away like one on the main copy', () => {
+    for (const turns of [-3, -2, 2, 3]) {
+      const tap = { lat: 13.69, lng: -89.19 + 360 * turns }
+      expect(scoreHardcoreMapTap(tap, country('Salvador'), allCountries, 6)).toEqual({ inside: true, distanceKm: 0, points: 1000 })
+      expect(scoreHardcoreMapTap(tap, country('Honduras'), allCountries, 6).inside).toBe(false)
+    }
+  })
 })

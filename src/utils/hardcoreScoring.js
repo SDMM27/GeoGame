@@ -14,6 +14,9 @@ const RAD = Math.PI / 180
 // A longitude moved by whole turns to within 180° of `reference` (taps on the map's left and right world copies).
 const nearLng = (lng, reference) => lng - 360 * Math.round((lng - reference) / 360)
 
+// The map draws as many world copies as the player scrolls through: a tap's longitude brought back within [-180, 180].
+const wrapPoint = ({ lat, lng }) => ({ lat, lng: nearLng(lng, 0) })
+
 function haversineKm(lat1, lng1, lat2, lng2) {
   const dLat = (lat2 - lat1) * RAD
   const dLng = (lng2 - lng1) * RAD
@@ -147,7 +150,7 @@ export function hardcorePoints(distanceKm) {
 
 /** One tap on the target country: { inside, distanceKm (rounded), points }. */
 export function scoreHardcoreTap(point, feature) {
-  const distanceKm = distanceToCountryKm(point, feature)
+  const distanceKm = distanceToCountryKm(wrapPoint(point), feature)
   return {
     inside: distanceKm === 0,
     distanceKm: Number.isFinite(distanceKm) ? Math.round(distanceKm) : null,
@@ -159,7 +162,8 @@ export function scoreHardcoreTap(point, feature) {
  * One tap on a map at `zoom`, the target being `feature` among all the map's `features`: scored as scoreHardcoreTap,
  * a tap on the sea next to the target counting as inside. null for a tap on the open sea, which doesn't count.
  */
-export function scoreHardcoreMapTap(point, feature, features, zoom) {
+export function scoreHardcoreMapTap(tap, feature, features, zoom) {
+  const point = wrapPoint(tap)
   const result = scoreHardcoreTap(point, feature)
   if (result.inside) return result
   const toleranceKm = Number.isFinite(zoom) ? HARDCORE_TAP_TOLERANCE_PX * kmPerPixel(point.lat, zoom) : 0

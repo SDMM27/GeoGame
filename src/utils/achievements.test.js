@@ -47,6 +47,13 @@ describe('achievements', () => {
     expect(find(done, 'legend_master').unlocked).toBe(true)
   })
 
+  it('unlock perfect_records once every record cell holds its perfect score', () => {
+    const compute = (collection) => computeAchievements({ stats: computeStats([]), games: [], collection })
+    const find = (list, id) => list.find((achievement) => achievement.id === id)
+    expect(find(compute({ recordsPerfect: 49, recordsTotal: 50 }), 'perfect_records')).toMatchObject({ progress: 49, target: 50, unlocked: false, sticky: true, tier: 'legend' })
+    expect(find(compute({ recordsPerfect: 50, recordsTotal: 50 }), 'perfect_records').unlocked).toBe(true)
+  })
+
   it('never unlock the collection ones from an empty collection', () => {
     for (const collection of [undefined, {}, { flagsUnlocked: 0, flagsTotal: 0, masteryFound: 0, masteryTotal: 0 }]) {
       const list = computeAchievements({ stats: computeStats([]), games: [], collection })

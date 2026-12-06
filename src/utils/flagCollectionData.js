@@ -5,6 +5,7 @@ import { doc, getDoc } from 'firebase/firestore'
 import { firestore } from '../Firebase'
 import countriesMeta from '../data/countries.meta.json'
 import { fetchPublicData } from './publicProfile'
+import { PERFECT_SCORES } from './perfectScores'
 import { flagPool, masteryProgress, masterySets, readFlags } from './flagCollection'
 
 export const FLAG_POOL = flagPool(countriesMeta.features)
@@ -34,15 +35,28 @@ export async function fetchMastery(uid) {
   return pending.get(uid)
 }
 
-// { flagsUnlocked, flagsTotal, masteryFound, masteryTotal } for computeAchievements().
-export function collectionSummary(flags, masteryDoc) {
+// The record cells whose perfect score the server paid (users/{uid}.records.perfect, recordRewards.js).
+export function perfectRecordsCount(data) {
+  const perfect = data?.records?.perfect
+  return Array.isArray(perfect) ? new Set(perfect.filter((key) => key in PERFECT_SCORES)).size : 0
+}
+
+// { flagsUnlocked, flagsTotal, masteryFound, masteryTotal, recordsPerfect, recordsTotal } for computeAchievements().
+export function collectionSummary(flags, masteryDoc, data) {
   const mastery = masteryProgress(masteryDoc, MASTERY_SETS)
-  return { flagsUnlocked: flags.unlocked.length, flagsTotal: FLAG_POOL.length, masteryFound: mastery.found, masteryTotal: mastery.total }
+  return {
+    flagsUnlocked: flags.unlocked.length,
+    flagsTotal: FLAG_POOL.length,
+    masteryFound: mastery.found,
+    masteryTotal: mastery.total,
+    recordsPerfect: perfectRecordsCount(data),
+    recordsTotal: Object.keys(PERFECT_SCORES).length,
+  }
 }
 
 /** The collection of one account: { flags: readFlags(), mastery: masteryProgress(), summary }. */
 export async function fetchCollection(uid) {
   const [data, masteryDoc] = await Promise.all([fetchPublicData(uid), fetchMastery(uid)])
   const flags = readFlags(data, FLAG_POOL)
-  return { flags, mastery: masteryProgress(masteryDoc, MASTERY_SETS), summary: collectionSummary(flags, masteryDoc) }
+  return { flags, mastery: masteryProgress(masteryDoc, MASTERY_SETS), summary: collectionSummary(flags, masteryDoc, data) }
 }

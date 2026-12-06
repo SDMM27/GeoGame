@@ -1127,6 +1127,10 @@
     "country_of_day_flawless": {
       "title": "Flawless",
       "desc": "Get all 4 steps of the Country of the Day on the first try"
+    },
+    "perfect_records": {
+      "title": "Flawless table",
+      "desc": "Reach the perfect score in all 50 record cells"
     }
   },
   "app_banner": {

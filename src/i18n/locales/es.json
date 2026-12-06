@@ -1127,6 +1127,10 @@
     "country_of_day_flawless": {
       "title": "Sin fallos",
       "desc": "Acierta los 4 pasos del País del día a la primera"
+    },
+    "perfect_records": {
+      "title": "Tabla perfecta",
+      "desc": "Consigue la puntuación perfecta en las 50 casillas de récords"
     }
   },
   "app_banner": {

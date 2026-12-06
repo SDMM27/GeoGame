@@ -1127,6 +1127,10 @@
     "country_of_day_flawless": {
       "title": "Foutloos",
       "desc": "Haal alle 4 stappen van het Land van de dag in één keer"
+    },
+    "perfect_records": {
+      "title": "Perfecte tabel",
+      "desc": "Haal de perfecte score in alle 50 recordvakjes"
     }
   },
   "app_banner": {

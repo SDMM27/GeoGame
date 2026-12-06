@@ -241,7 +241,8 @@ service cloud.firestore {
         'night_owl', 'early_bird', 'marathoner', 'explorer', 'cartographer', 'vexillologist', 'diplomat',
         'regular', 'addict', 'sharpshooter', 'statistician', 'daily_master', 'daredevil', 'tightrope',
         'socialite', 'impossible', 'unstoppable', 'centurion', 'faithful', 'globetrotter', 'master',
-        'survivor', 'untouchable', 'world_champion', 'collector', 'living_memory'
+        'survivor', 'untouchable', 'world_champion', 'collector', 'living_memory',
+        'perfectionist'
       ];
     }
 

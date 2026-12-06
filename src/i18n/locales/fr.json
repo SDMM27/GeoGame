@@ -1494,7 +1494,8 @@
       "ruby": "Rubis",
       "emerald": "Émeraude",
       "crown": "Couronne",
-      "alpha": "Alpha"
+      "alpha": "Alpha",
+      "pantheon": "Panthéon"
     },
     "color": {
       "default": "Par défaut",
@@ -1516,7 +1517,8 @@
     "flag_hint": "Équipe un drapeau de ta collection : il remplace ta photo de profil.",
     "flag_empty": "Aucun drapeau débloqué pour l’instant. Gagne des fragments pour compléter ta collection.",
     "flag_search": "Chercher un drapeau…",
-    "flag_alt": "Drapeau : {{country}}"
+    "flag_alt": "Drapeau : {{country}}",
+    "pantheon_only": "Débloqué avec les titres GOAT, Champion du monde, Intouchable et Légende"
   },
   "elo": {
     "tab": "Elo",

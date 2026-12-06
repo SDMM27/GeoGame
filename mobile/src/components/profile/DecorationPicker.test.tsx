@@ -96,7 +96,7 @@ describe('DecorationPicker titles', () => {
     await act(async () => {
       frameOption(tree).props.onPress()
     })
-    expect((saveDecoration as jest.Mock).mock.calls[0][2]).toEqual({ level: 1, titles: ['alpha'] })
+    expect((saveDecoration as jest.Mock).mock.calls[0][2]).toEqual({ level: 1, titles: ['alpha'], earned: [] })
   })
 
   it('reports a failed save', async () => {

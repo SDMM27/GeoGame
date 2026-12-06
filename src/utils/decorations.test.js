@@ -81,6 +81,28 @@ describe('decorations', () => {
     expect(inRules).toEqual(inCatalog)
   })
 
+  it('has the same title lists as firestore.rules for the items unlocked by several titles', () => {
+    const rules = readFileSync('firestore.rules', 'utf8')
+    const map = rules.match(/function decorationTitles\(id\) \{\s*return \{([\s\S]*?)\}\.get/)[1]
+    const inRules = Object.fromEntries(
+      [...map.matchAll(/'([^']+)':\s*\[([^\]]*)\]/g)].map(([, id, list]) => [id, [...list.matchAll(/'([^']+)'/g)].map(([, title]) => title)])
+    )
+    const inCatalog = Object.fromEntries(
+      [...FRAMES, ...NAME_COLORS].filter((item) => item.unlock.kind === 'titles').map((item) => [item.id, item.unlock.titles])
+    )
+    expect(inRules).toEqual(inCatalog)
+  })
+
+  it('unlocks the pantheon frame only with all four legend titles earned', () => {
+    const pantheon = FRAMES.find((item) => item.id === 'pantheon')
+    const all = ['perfectionist', 'world_champion', 'untouchable', 'living_memory']
+    expect(isUnlocked(pantheon)).toBe(false)
+    expect(isUnlocked(pantheon, { level: 99, titles: all, earned: all.slice(1) })).toBe(false)
+    expect(isUnlocked(pantheon, { earned: [...all, 'explorer'] })).toBe(true)
+    expect(readDecoration({ decoration: { frame: 'pantheon', color: 'default' }, earnedTitles: all.slice(0, 3) }).frame).toBe('none')
+    expect(readDecoration({ decoration: { frame: 'pantheon', color: 'default' }, earnedTitles: all }).frame).toBe('pantheon')
+  })
+
   it('unlocks level items from their level', () => {
     const sunrise = FRAMES.find((item) => item.id === 'sunrise')
     expect(isUnlocked(sunrise, { level: 2 })).toBe(false)

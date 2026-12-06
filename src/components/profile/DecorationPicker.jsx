@@ -6,7 +6,7 @@ import { useDecoration } from '../../hooks/useDecoration'
 import { useXp } from '../../hooks/useXp'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { DEFAULT_DECORATION, FRAMES, NAME_COLORS, avatarFlagName, decorationStyle, isUnlocked, previewAvatarFlag, saveAvatarFlag, saveDecoration, saveTitle } from '../../utils/decorations'
-import { TITLES, heldTitles, readTitles, titleUnlockLabel } from '../../utils/titles'
+import { TITLES, heldTitles, readEarnedTitles, readTitles, titleUnlockLabel } from '../../utils/titles'
 import { HISTORICAL_FLAGS } from '../../data/historicalFlags'
 import { FLAG_POOL } from '../../utils/flagCollectionData'
 import { readFlags } from '../../utils/flagCollection'
@@ -19,7 +19,8 @@ import { Avatar } from './ProfileBody'
 import './DecorationPicker.css'
 
 // What a locked item says: the level that unlocks it, or that it is reserved (unlocked by a title).
-const lockedLabel = (t, item) => (item.unlock?.kind === 'title' ? t('decorations.alpha_only') : t('decorations.locked', { level: item.unlock?.level }))
+const lockedLabel = (t, item) =>
+  item.unlock?.kind === 'titles' ? t('decorations.pantheon_only') : item.unlock?.kind === 'title' ? t('decorations.alpha_only') : t('decorations.locked', { level: item.unlock?.level })
 
 function Option({ selected, item, progress, onPick, children, label }) {
   const { t } = useTranslation()
@@ -61,7 +62,8 @@ function PickerDialog({ account, onClose }) {
   const titles = useMemo(() => readTitles(publicData), [publicData])
   // Every title the account holds (granted, level, league, achievements: utils/titles.js)
   const held = useMemo(() => heldTitles(publicData), [publicData])
-  const progress = { level, titles }
+  const earned = useMemo(() => readEarnedTitles(publicData), [publicData])
+  const progress = { level, titles, earned }
   // The preview's test mode lists every flag; the ones not really unlocked are only tried on locally
   const testMode = isTestMode()
   const [query, setQuery] = useState('')

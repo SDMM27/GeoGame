@@ -202,6 +202,16 @@ describe('buildSurvivalPracticeRounds', () => {
     expect(buildSurvivalPracticeRounds(names, 7).map(roundKey)).toEqual(buildSurvivalPracticeRounds(names, 7).map(roundKey))
   })
 
+  it('replays the game a country was missed in, and draws one for entries without it', () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const rounds = buildSurvivalPracticeRounds([{ country: 'France', type: CAPITALS }, { country: 'Japon', type: BORDER_GUESS }, { country: 'Brésil' }], seed)
+      const byName = Object.fromEntries(rounds.map((round) => [round.country.properties.ADMIN, round.type]))
+      expect(byName.France).toBe(CAPITALS)
+      expect(byName.Japon).toBe(BORDER_GUESS)
+      expect(ALL).toContain(byName['Brésil'])
+    }
+  })
+
   it('has no round for an empty notebook', () => {
     expect(buildSurvivalPracticeRounds([], 1)).toEqual([])
   })

@@ -147,12 +147,14 @@ export function buildSurvivalRounds(types, seed, max = SURVIVAL_MAX_ROUNDS, step
 const PRACTICE_TYPES = [GAME_TYPES.FLAGS, GAME_TYPES.CAPITALS, GAME_TYPES.PLACEMENT, GAME_TYPES.BORDER_GUESS]
 
 /**
- * The rounds of a Survival practice run: one round per country of `names` (ADMIN names, the mistakes notebook), in a
- * shuffled order, each with a game drawn among those that have the country. The notebook doesn't keep which game the
- * country was missed in, so any of them reviews it. Countries no game has are left out.
+ * The rounds of a Survival practice run: one round per country of `entries` (the mistakes notebook: ADMIN names, or
+ * { country, type } with the game the country was missed in), in a shuffled order. A country is played in the game it
+ * was missed in when that game has it; otherwise (older entries kept no game) in a game drawn among those that have it.
+ * Countries no game has are left out.
  */
-export function buildSurvivalPracticeRounds(names, seed) {
-  const wanted = new Set(names)
+export function buildSurvivalPracticeRounds(entries, seed) {
+  const missedIn = new Map(entries.map((entry) => (typeof entry === 'string' ? [entry, null] : [entry.country, entry.type ?? null])))
+  const wanted = new Set(missedIn.keys())
   const random = mulberry32(seed >>> 0)
   const games = new Map()
   for (const type of PRACTICE_TYPES) {
@@ -166,7 +168,8 @@ export function buildSurvivalPracticeRounds(names, seed) {
   const order = seededOrder([...games.keys()], seed >>> 0, (name) => name)
   return order.map((name) => {
     const choices = games.get(name)
-    const { type, country } = choices[Math.floor(random() * choices.length)]
+    const draw = random()
+    const { type, country } = choices.find((choice) => choice.type === missedIn.get(name)) ?? choices[Math.floor(draw * choices.length)]
     return { type, difficulty: TIERS[tierOf(country, type)], country }
   })
 }

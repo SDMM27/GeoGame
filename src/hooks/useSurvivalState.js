@@ -106,7 +106,7 @@ function reducer(state, action) {
  * `maxRounds` / `distinctCountries`: see buildSurvivalRounds (the Daily Challenge: 12 rounds, all different countries).
  * `paused`: nothing runs (no clock, no timer, no answer) until it turns false, which then starts the run from `snapshot`
  * (a snapshot saved by the caller: { index, errors, score, results, elapsedMs }, outcome of its round null).
- * `practice`: the countries of the mistakes notebook ("Rejouer mes erreurs", ADMIN names): one round each (see
+ * `practice`: the countries of the mistakes notebook ("Rejouer mes erreurs": ADMIN names or { country, type }): one round each (see
  * buildSurvivalPracticeRounds) instead of the rounds of `modes`. Not rated, but every answer updates the notebook.
  */
 export default function useSurvivalState({
@@ -219,7 +219,7 @@ export default function useSurvivalState({
     const admin = round?.country?.properties?.ADMIN
     if (admin) {
       const found = state.outcome === 'correct'
-      ;(rated ? reportEloAnswer : recordAnswer)(GAME_TYPES.SURVIVAL, admin, { found, errors: found ? 0 : 1 })
+      ;(rated ? reportEloAnswer : recordAnswer)(GAME_TYPES.SURVIVAL, admin, { found, errors: found ? 0 : 1, type: round.type })
     }
   }, [rated, practice, state.outcome, state.index, round])
   useEffect(() => {

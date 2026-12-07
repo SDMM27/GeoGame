@@ -245,11 +245,11 @@ describe('useSurvivalState — Elo', () => {
     const { result } = play({ modes: [FLAGS], lives: 3, seed: 1 })
     const first = result.current.round.country.properties.ADMIN
     act(() => { result.current.submitText('zzzz') })
-    expect(reportEloAnswer).toHaveBeenCalledWith('SURVIVAL', first, { found: false, errors: 1 })
+    expect(reportEloAnswer).toHaveBeenCalledWith('SURVIVAL', first, { found: false, errors: 1, type: expect.any(String) })
     act(() => { vi.advanceTimersByTime(2500) })
     const second = result.current.round.country.properties.ADMIN
     act(() => { result.current.submitText(second) })
-    expect(reportEloAnswer).toHaveBeenCalledWith('SURVIVAL', second, { found: true, errors: 0 })
+    expect(reportEloAnswer).toHaveBeenCalledWith('SURVIVAL', second, { found: true, errors: 0, type: expect.any(String) })
     expect(reportEloAnswer).toHaveBeenCalledTimes(2)
   })
 

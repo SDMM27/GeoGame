@@ -143,6 +143,34 @@ export function buildSurvivalRounds(types, seed, max = SURVIVAL_MAX_ROUNDS, step
   return rounds
 }
 
+// The games a practice round can use ("Rejouer mes erreurs" of Survival, see buildSurvivalPracticeRounds).
+const PRACTICE_TYPES = [GAME_TYPES.FLAGS, GAME_TYPES.CAPITALS, GAME_TYPES.PLACEMENT, GAME_TYPES.BORDER_GUESS]
+
+/**
+ * The rounds of a Survival practice run: one round per country of `names` (ADMIN names, the mistakes notebook), in a
+ * shuffled order, each with a game drawn among those that have the country. The notebook doesn't keep which game the
+ * country was missed in, so any of them reviews it. Countries no game has are left out.
+ */
+export function buildSurvivalPracticeRounds(names, seed) {
+  const wanted = new Set(names)
+  const random = mulberry32(seed >>> 0)
+  const games = new Map()
+  for (const type of PRACTICE_TYPES) {
+    for (const country of pool(type)) {
+      const name = country.properties.ADMIN
+      if (!wanted.has(name)) continue
+      if (!games.has(name)) games.set(name, [])
+      games.get(name).push({ type, country })
+    }
+  }
+  const order = seededOrder([...games.keys()], seed >>> 0, (name) => name)
+  return order.map((name) => {
+    const choices = games.get(name)
+    const { type, country } = choices[Math.floor(random() * choices.length)]
+    return { type, difficulty: TIERS[tierOf(country, type)], country }
+  })
+}
+
 /** Typed answer of a Flags round: the country's name, in any language. */
 export function checkCountryName(country, input) {
   const p = country.properties

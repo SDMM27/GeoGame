@@ -1,5 +1,5 @@
 // "Mes erreurs": the countries missed in solo games, per mode, kept on this device (utils/mistakes.js), and the
-// practice game that replays them (map, flags and capitals for now).
+// practice game that replays them, in every mode.
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -16,7 +16,10 @@ const REPLAY_ROUTES = {
   [GAME_TYPES.PLACEMENT]: '/game',
   [GAME_TYPES.HARDCORE]: '/game',
   [GAME_TYPES.FLAGS]: '/flag-game',
+  [GAME_TYPES.MISSING_FLAG]: '/missing-flag',
   [GAME_TYPES.CAPITALS]: '/capitals-game',
+  [GAME_TYPES.BORDER_GUESS]: '/border-guess',
+  [GAME_TYPES.SURVIVAL]: '/survival',
 }
 
 function CountryCard({ entry, language }) {

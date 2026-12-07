@@ -25,6 +25,9 @@ function renderPage() {
         <Route path="/mistakes" element={<MistakesPage />} />
         <Route path="/flag-game" element={<p>flag game</p>} />
         <Route path="/game" element={<GameRouteProbe />} />
+        <Route path="/survival" element={<p>survival game</p>} />
+        <Route path="/border-guess" element={<p>border game</p>} />
+        <Route path="/missing-flag" element={<p>missing flag game</p>} />
       </Routes>
     </MemoryRouter>
   )
@@ -58,12 +61,16 @@ describe('MistakesPage', () => {
     expect(screen.getByText(`map game ${GAME_TYPES.HARDCORE}`)).toBeTruthy()
   })
 
-  it('offers no replay for a mode without practice game', () => {
-    seed({ [GAME_TYPES.SURVIVAL]: { France: { misses: 1, lastMissAt: Date.now(), cleared: 0 } } })
+  it.each([
+    [GAME_TYPES.SURVIVAL, 'survival game'],
+    [GAME_TYPES.BORDER_GUESS, 'border game'],
+    [GAME_TYPES.MISSING_FLAG, 'missing flag game'],
+  ])('replays the %s mistakes', (mode, page) => {
+    seed({ [mode]: { France: { misses: 1, lastMissAt: Date.now(), cleared: 0 } } })
     renderPage()
-    expect(screen.getByText('France')).toBeTruthy()
-    expect(screen.getByText(labels.soon)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /Rejouer mes erreurs/ })).toBeNull()
+    expect(screen.queryByText(labels.soon)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: /Rejouer mes erreurs · 1 pays/ }))
+    expect(screen.getByText(page)).toBeTruthy()
   })
 
   it('says a mode is cleared and follows new misses', () => {

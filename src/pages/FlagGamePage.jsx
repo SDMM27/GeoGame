@@ -238,18 +238,23 @@ function StandardFlagGame({ difficulty, isTraining, continent, gameType = GAME_T
 }
 
 // "Rejouer mes erreurs": the countries of the notebook, in a game that is not rated and does not count in the history.
-function PracticeFlagGame() {
+function PracticeFlagGame({ gameType = GAME_TYPES.FLAGS, missingFlag = false }) {
   const navigate = useNavigate()
-  const [list] = useState(() => practiceCountries(GAME_TYPES.FLAGS, countries.features))
+  const [list] = useState(() => practiceCountries(gameType, countries.features))
   useEffect(() => {
     if (!list.length) navigate('/mistakes', { replace: true })
   }, [list, navigate])
-  return list.length ? <PracticeFlagGameBody list={list} /> : null
+  return list.length ? <PracticeFlagGameBody list={list} gameType={gameType} missingFlag={missingFlag} /> : null
 }
 
-function PracticeFlagGameBody({ list }) {
-  const state = useFlagGameState(null, true, list, null, null, null, GAME_TYPES.FLAGS, true)
-  return <FlagGameLayout difficulty={null} isTraining isAscension={false} presetName={null} state={state} practice />
+function PracticeFlagGameBody({ list, gameType, missingFlag }) {
+  const state = useFlagGameState(null, true, list, null, null, null, gameType, true)
+  return (
+    <FlagGameLayout
+      difficulty={null} isTraining isAscension={false} presetName={null} state={state}
+      gameType={gameType} missingFlag={missingFlag} practice
+    />
+  )
 }
 
 function AscensionFlagGame({ phases, isTraining, presetName, gameType = GAME_TYPES.FLAGS, missingFlag = false }) {
@@ -403,6 +408,7 @@ export default function FlagGamePage() {
 }
 
 export function MissingFlagGamePage() {
-  const { difficulty, isTraining, continent } = useLocation().state || {}
+  const { difficulty, isTraining, continent, practice } = useLocation().state || {}
+  if (practice) return <PracticeFlagGame gameType={GAME_TYPES.MISSING_FLAG} missingFlag />
   return <StandardFlagGame difficulty={difficulty} isTraining={isTraining} continent={continent} gameType={GAME_TYPES.MISSING_FLAG} missingFlag />
 }

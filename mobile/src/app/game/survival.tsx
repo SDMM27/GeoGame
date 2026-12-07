@@ -187,7 +187,7 @@ type RunProps = {
   sync?: Sync | null
   onReplay?: () => void
   // "Rejouer mes erreurs": the countries of the notebook, one round each, no lives (`lives` Infinity), not rated
-  practice?: string[] | null
+  practice?: { country: string; type?: string }[] | null
 }
 
 function SurvivalRun({ modes, lives, timer, ramp, seed, snapshot = null, snapKey = null, play, sync = null, onReplay, practice = null }: RunProps) {
@@ -473,7 +473,7 @@ function SoloRun({ modes, lives, timer, ramp }: { modes: string[]; lives: number
 
 function PracticeRun() {
   // Taken once: the notebook changes as the run goes, the rounds don't
-  const [names] = useState(() => getMistakes(GAME_TYPES.SURVIVAL).map(({ country }: { country: string }) => country))
+  const [names] = useState(() => getMistakes(GAME_TYPES.SURVIVAL).map(({ country, type }: { country: string; type?: string }) => ({ country, type })))
   const [seed] = useState(newSeed)
   useEffect(() => {
     if (!names.length) router.replace('/mistakes')

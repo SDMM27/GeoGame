@@ -15,7 +15,7 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31)
 function PracticeSurvival() {
   const navigate = useNavigate()
   // Taken once: the notebook changes as the run goes, the rounds don't
-  const [names] = useState(() => getMistakes(GAME_TYPES.SURVIVAL).map(({ country }) => country))
+  const [names] = useState(() => getMistakes(GAME_TYPES.SURVIVAL).map(({ country, type }) => ({ country, type })))
   const [seed] = useState(newSeed)
   useEffect(() => {
     if (!names.length) navigate('/mistakes', { replace: true })

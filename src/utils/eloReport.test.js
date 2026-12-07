@@ -97,3 +97,12 @@ describe('reportDuel', () => {
     expect(callPush).toHaveBeenCalledWith('elo', { kind: 'duel', room: 'ABCD', gameIndex: 0 })
   })
 })
+
+describe('reportEloAnswer and the mistakes notebook', () => {
+  it('keeps the game the country was missed in', async () => {
+    const { getMistakes } = await import('./mistakes')
+    localStorage.clear()
+    reportEloAnswer('SURVIVAL', 'Guam', { found: false, errors: 1, type: 'FLAGS' })
+    expect(getMistakes('SURVIVAL')[0]).toMatchObject({ country: 'Guam', type: 'FLAGS' })
+  })
+})

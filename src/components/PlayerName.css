@@ -92,6 +92,7 @@
   color: var(--sd-accent-strong);
   vertical-align: middle;
   letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 
 .player-name__add,

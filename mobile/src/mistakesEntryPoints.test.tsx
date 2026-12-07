@@ -57,7 +57,7 @@ describe('MistakesNudge', () => {
     expect(render(<MistakesNudge mode="FLAGS" count={0} />).toJSON()).toBeNull()
   })
 
-  it('starts the practice game for flags and the map, and opens the notebook for the other modes', () => {
+  it('starts the practice game of every mode', () => {
     const flags = render(<MistakesNudge mode="FLAGS" count={3} />)
     act(() => flags.root.findByProps({ accessibilityRole: 'link' }).props.onPress())
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/game/flags', params: { practice: '1', gameType: 'FLAGS' } })
@@ -66,6 +66,6 @@ describe('MistakesNudge', () => {
     expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/game/placement', params: { practice: '1', gameType: 'PLACEMENT' } })
     const survival = render(<MistakesNudge mode="SURVIVAL" count={1} />)
     act(() => survival.root.findByProps({ accessibilityRole: 'link' }).props.onPress())
-    expect(mockPush).toHaveBeenLastCalledWith('/mistakes')
+    expect(mockPush).toHaveBeenLastCalledWith({ pathname: '/game/survival', params: { practice: '1', gameType: 'SURVIVAL' } })
   })
 })

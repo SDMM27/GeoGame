@@ -55,8 +55,11 @@ function writeAll(data) {
   for (const listener of listeners) listener()
 }
 
-/** Records one answer. `found` with no error counts toward leaving the list; anything else is a miss. */
-export function recordAnswer(mode, country, { found, errors } = {}, now = Date.now()) {
+/**
+ * Records one answer. `found` with no error counts toward leaving the list; anything else is a miss.
+ * `type`: the game the country was missed in, kept with the entry (Survival mixes games, see buildSurvivalPracticeRounds).
+ */
+export function recordAnswer(mode, country, { found, errors, type } = {}, now = Date.now()) {
   if (!MISTAKE_MODES.includes(mode) || typeof country !== 'string' || !country) return
   const data = readAll()
   const list = { ...(data[mode] ?? {}) }
@@ -67,7 +70,7 @@ export function recordAnswer(mode, country, { found, errors } = {}, now = Date.n
     if (cleared >= CLEAR_AFTER) delete list[country]
     else list[country] = { ...entry, cleared }
   } else {
-    list[country] = { misses: (entry?.misses ?? 0) + 1, lastMissAt: now, cleared: 0 }
+    list[country] = { misses: (entry?.misses ?? 0) + 1, lastMissAt: now, cleared: 0, ...(type ? { type } : entry?.type ? { type: entry.type } : {}) }
     const names = Object.keys(list)
     if (names.length > MAX_PER_MODE) {
       names.sort((a, b) => list[a].lastMissAt - list[b].lastMissAt)
@@ -78,12 +81,12 @@ export function recordAnswer(mode, country, { found, errors } = {}, now = Date.n
   writeAll(data)
 }
 
-/** The countries to review in a mode, most missed first: [{ country, misses, lastMissAt, cleared }]. */
+/** The countries to review in a mode, most missed first: [{ country, misses, lastMissAt, cleared, type }] (type: see recordAnswer, may be undefined). */
 export function getMistakes(mode) {
   const list = readAll()[mode] ?? {}
   return Object.entries(list)
     .filter(([, entry]) => entry && Number.isFinite(entry.misses))
-    .map(([country, entry]) => ({ country, misses: entry.misses, lastMissAt: entry.lastMissAt ?? 0, cleared: entry.cleared ?? 0 }))
+    .map(([country, entry]) => ({ country, misses: entry.misses, lastMissAt: entry.lastMissAt ?? 0, cleared: entry.cleared ?? 0, type: entry.type }))
     .sort((a, b) => b.misses - a.misses || b.lastMissAt - a.lastMissAt)
 }
 

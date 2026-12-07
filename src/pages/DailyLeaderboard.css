@@ -73,7 +73,10 @@
 }
 
 /* ── DailyLeaderboard ── */
+/* A size container: the compact row layout below follows the board's own width (a narrow side column on a wide
+   screen as well as a phone), not the window's */
 .daily-lb {
+  container-type: inline-size;
   margin-top: 20px;
   padding: 24px;
   background: var(--sd-surface);
@@ -359,12 +362,12 @@
 /* « Your flight »: a boarding-pass bar on the left edge of the player's own row */
 .daily-lb__row.leaderboard-row--mine .daily-lb__row-main { box-shadow: inset 4px 0 0 var(--sd-accent); }
 
-/* On a phone, like the app's: the values of a row stacked in one column on the right (score over time...), so that the
-   name keeps the row's width. The column headers no longer match: hidden. */
-@media (max-width: 640px) {
-  .daily-lb .daily-lb__header { display: none; }
+/* On a narrow board (a phone, a side column), like the app's: the values of a row stacked in one column on the right
+   (score over time...), so that the name keeps the row's width. The column headers no longer match: hidden. */
+@container (max-width: 560px) {
+  .daily-lb__header { display: none; }
 
-  .daily-lb .daily-lb__row .daily-lb__row-main {
+  .daily-lb__row .daily-lb__row-main {
     grid-template-columns: 36px minmax(0, 1fr) auto;
     column-gap: 10px;
     row-gap: 2px;
@@ -383,4 +386,9 @@
     font-size: 0.78rem;
     color: var(--sd-muted);
   }
+}
+
+/* Less padding around a narrow board, so that the rows keep their width */
+@media (max-width: 640px) {
+  .daily-lb { padding: 16px; }
 }

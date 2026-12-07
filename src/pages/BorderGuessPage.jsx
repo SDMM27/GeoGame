@@ -1,6 +1,6 @@
 ﻿import React, { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { GeoJSON, MapContainer, useMap } from 'react-leaflet'
 import { ToastContainer } from 'react-toastify'
 import { getCountryName } from '../utils/getCountryName'
@@ -11,7 +11,8 @@ import useDesktopAutofocus from '../hooks/useDesktopAutofocus'
 import ShareScoreButton from '../components/ShareScoreButton'
 import ChallengeBanner from '../components/ChallengeBanner'
 import { resolveMode } from '../utils/challenge'
-import useBorderGuessState from '../hooks/useBorderGuessState'
+import useBorderGuessState, { BORDER_GUESS_COUNTRIES } from '../hooks/useBorderGuessState'
+import { practiceCountries } from '../utils/mistakes'
 import { getCountryStyle, getFocusCountry, getViewportSettings } from '../utils/borderGuessMap'
 import DailyForm from './DailyForm'
 import DailyLeaderboard from './DailyLeaderboard'
@@ -92,7 +93,12 @@ export function GuessHistory({ guesses, t, i18n }) {
 export default function BorderGuessPage() {
   const { t, i18n } = useTranslation()
   const location = useLocation()
-  const mode = resolveMode(location, 'daily')
+  const navigate = useNavigate()
+  // "Rejouer mes erreurs": the countries of the notebook one after another, not rated, not in the history
+  const [practice] = useState(() =>
+    location.state?.practice ? practiceCountries(GAME_TYPES.BORDER_GUESS, BORDER_GUESS_COUNTRIES) : null
+  )
+  const mode = practice ? 'infinite' : resolveMode(location, 'daily')
   const {
     currentCountry,
     currentCountryISO,
@@ -114,7 +120,12 @@ export default function BorderGuessPage() {
     elapsedTime,
     mapAssistUsed,
     markMapAssistUsed,
-  } = useBorderGuessState(mode)
+    practiceIndex,
+    practiceDone,
+  } = useBorderGuessState(mode, { practice })
+  useEffect(() => {
+    if (practice && !practice.length) navigate('/mistakes', { replace: true })
+  }, [practice, navigate])
   const elsewhere = useDailyPlayedElsewhere(useAccount(), {
     gameType: GAME_TYPES.BORDER_GUESS,
     dailyKey,
@@ -126,12 +137,12 @@ export default function BorderGuessPage() {
   useRecordGame(
     isComplete && mode === 'daily'
       ? { gameType: GAME_TYPES.BORDER_GUESS, mode: 'daily', dailyKey, solved: isSolved, attempts: guesses.length, elapsedTime }
-      : isComplete && mode === 'infinite'
+      : isComplete && mode === 'infinite' && !practice
         ? { gameType: GAME_TYPES.BORDER_GUESS, mode: 'infinite', solved: isSolved, attempts: guesses.length }
         : null
   )
 
-  const mistakesAdded = useMistakesAddedSince(GAME_TYPES.BORDER_GUESS, isComplete, mode === 'infinite')
+  const mistakesAdded = useMistakesAddedSince(GAME_TYPES.BORDER_GUESS, isComplete, mode === 'infinite' && !practice)
 
   const [mapAssistOn, setMapAssistOn] = useState(() => readMapAssistPref(GAME_TYPES.BORDER_GUESS))
   // The map displayed during the game is what puts a daily score in the map tier: turning it off afterwards does not remove it.
@@ -152,7 +163,9 @@ export default function BorderGuessPage() {
 
   const title = mode === 'daily' ? t('borderguess.daily_title') : t('borderguess.infinite_title')
   const subtitle =
-    mode === 'daily'
+    practice
+      ? `${t('mistakes.title')} · ${Math.min(practiceIndex + 1, practice.length)} / ${practice.length}`
+      : mode === 'daily'
       ? t('borderguess.daily_subtitle')
       : t('borderguess.infinite_subtitle')
   const trimmedInputValue = inputValue.trim()
@@ -173,6 +186,25 @@ export default function BorderGuessPage() {
   }
 
   const displayCountry = currentCountry ? getFocusCountry(currentCountry) : null
+
+  if (practice && (practiceDone || !practice.length)) {
+    return (
+      <div className="border-guess-page">
+        <NavBar />
+        <main className="border-guess-main">
+          <section className="border-guess-panel border-guess-practice-done">
+            <h1>{t('mistakes.done')}</h1>
+            <div className="border-guess-actions">
+              <button className="border-guess-secondary" onClick={goHome}>{t('buttons.return_home')}</button>
+              <button className="border-guess-primary border-guess-action-button" onClick={() => navigate('/mistakes', { replace: true })}>
+                {t('mistakes.back')}
+              </button>
+            </div>
+          </section>
+        </main>
+      </div>
+    )
+  }
 
   if (elsewhere.checking || elsewhere.game) {
     return (
@@ -308,7 +340,7 @@ export default function BorderGuessPage() {
 
             <GuessHistory guesses={guesses} t={t} i18n={i18n} />
 
-            {isComplete && (
+            {isComplete && !practice && (
               <ShareScoreButton
                 score={score}
                 gameType="BORDER_GUESS"

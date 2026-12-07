@@ -11,7 +11,10 @@ const REPLAY_ROUTES = {
   [GAME_TYPES.PLACEMENT]: '/game',
   [GAME_TYPES.HARDCORE]: '/game',
   [GAME_TYPES.FLAGS]: '/flag-game',
+  [GAME_TYPES.MISSING_FLAG]: '/missing-flag',
   [GAME_TYPES.CAPITALS]: '/capitals-game',
+  [GAME_TYPES.BORDER_GUESS]: '/border-guess',
+  [GAME_TYPES.SURVIVAL]: '/survival',
 }
 
 export default function MistakesNudge({ mode, count }) {

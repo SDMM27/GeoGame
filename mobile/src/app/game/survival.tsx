@@ -3,7 +3,7 @@
 // live rooms); each round is drawn in components/survival/SurvivalRounds.
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import { Image } from 'expo-image'
-import { useLocalSearchParams } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions } from 'react-native'
@@ -16,6 +16,7 @@ import useSurvivalSync from '@shared/hooks/useSurvivalSync'
 import { formatTime } from '@shared/utils/formatTime'
 import { GAME_TYPES } from '@shared/utils/gameTypes'
 import { progressForGame } from '@shared/utils/multiplayerRoom'
+import { getMistakes } from '@shared/utils/mistakes'
 import { loadSnapshot, snapshotKey } from '@shared/utils/multiplayerSnapshot'
 import { serverNow } from '@shared/utils/serverTime'
 import {
@@ -185,9 +186,11 @@ type RunProps = {
   play?: RoomPlay
   sync?: Sync | null
   onReplay?: () => void
+  // "Rejouer mes erreurs": the countries of the notebook, one round each, no lives (`lives` Infinity), not rated
+  practice?: string[] | null
 }
 
-function SurvivalRun({ modes, lives, timer, ramp, seed, snapshot = null, snapKey = null, play, sync = null, onReplay }: RunProps) {
+function SurvivalRun({ modes, lives, timer, ramp, seed, snapshot = null, snapKey = null, play, sync = null, onReplay, practice = null }: RunProps) {
   const { gameColors } = useTheme()
   const styles = useStyles()
   const colors = useColors()
@@ -210,9 +213,10 @@ function SurvivalRun({ modes, lives, timer, ramp, seed, snapshot = null, snapKey
     autoAdvance: !synced,
     deadline: shared.deadline,
     deadlineRound: shared.round,
+    practice,
   })
   const { round, roundIndex, totalRounds, score, errors, outcome, timedOut, isOver, isWon, elapsedMs, timeLeftMs, next, goTo } = state
-  const mistakesAdded = useMistakesAddedSince(GAME_TYPES.SURVIVAL, isOver, !play) as number
+  const mistakesAdded = useMistakesAddedSince(GAME_TYPES.SURVIVAL, isOver, !play && !practice) as number
 
   // Live room: everyone moves on together
   useEffect(() => {
@@ -271,7 +275,8 @@ function SurvivalRun({ modes, lives, timer, ramp, seed, snapshot = null, snapKey
   useEffect(() => {
     if (!outcome) return
     const parts = [outcome === 'correct' ? t('mobile.a11y.correct') : t('mobile.a11y.wrong_answer', { answer })]
-    parts.push(isOver ? t('mobile.a11y.game_over') : t('mobile.a11y.lives_left', { count: state.lives }))
+    if (isOver) parts.push(t('mobile.a11y.game_over'))
+    else if (!practice) parts.push(t('mobile.a11y.lives_left', { count: state.lives }))
     announce(parts.join('. '))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [outcome, roundIndex])
@@ -303,7 +308,7 @@ function SurvivalRun({ modes, lives, timer, ramp, seed, snapshot = null, snapKey
 
   const giveUpButton = !outcome && (
     <Button
-      label={t('survival.give_up')}
+      label={t(practice ? 'daily_challenge.skip' : 'survival.give_up')}
       variant="secondary"
       onPress={state.giveUp}
       icon={<MaterialCommunityIcons name="skip-next" size={18} color={colors.danger} />}
@@ -348,14 +353,16 @@ function SurvivalRun({ modes, lives, timer, ramp, seed, snapshot = null, snapKey
           <GameHud
             game="survival"
             title={t('games.survival.title')}
-            tag={`${modes.length} ${t('mobile.home.games_title')}`.toLocaleUpperCase()}
+            tag={(practice ? t('mistakes.title') : `${modes.length} ${t('mobile.home.games_title')}`).toLocaleUpperCase()}
             gate=""
             confirmQuit
             onQuit={play?.exit}
             right={play ? <RoomHudPill code={play.room.id} gameIndex={play.room.gameIndex} /> : undefined}
             cells={[
-              { label: t('mobile.flight.lives').toLocaleUpperCase(), value: hearts, color: colors.danger, accessibilityLabel: t('mobile.a11y.lives_left', { count: livesLeft }) },
-              { label: t('mobile.flight.round').toLocaleUpperCase(), value: String(roundIndex + 1), color: colors.gold },
+              ...(practice
+                ? []
+                : [{ label: t('mobile.flight.lives').toLocaleUpperCase(), value: hearts, color: colors.danger, accessibilityLabel: t('mobile.a11y.lives_left', { count: livesLeft }) }]),
+              { label: t('mobile.flight.round').toLocaleUpperCase(), value: practice ? `${roundIndex + 1}/${totalRounds}` : String(roundIndex + 1), color: colors.gold },
               {
                 label: clean(t('labels.time')).replace(/\s*:$/, '').toUpperCase(),
                 value: secondsLeft != null && !outcome ? `${secondsLeft} s` : formatTime(elapsedMs).slice(0, 5),
@@ -404,30 +411,39 @@ function SurvivalRun({ modes, lives, timer, ramp, seed, snapshot = null, snapKey
       {isOver && (
         <ResultsSheet
           game="survival"
-          ticketNote={`${modes.length} ${t('mobile.home.games_title')} · ${lives} ${t('mobile.flight.lives')}`}
+          ticketNote={practice ? t('mistakes.title') : `${modes.length} ${t('mobile.home.games_title')} · ${lives} ${t('mobile.flight.lives')}`}
           states={states}
-          title={isWon ? t(lastStanding ? 'survival.last_standing' : 'survival.victory') : t('survival.game_over')}
+          title={practice ? t('mistakes.done') : isWon ? t(lastStanding ? 'survival.last_standing' : 'survival.victory') : t('survival.game_over')}
           score={score}
-          scoreLabel={t('survival.rounds_survived')}
+          scoreLabel={practice ? t('labels.countries_found') : t('survival.rounds_survived')}
           accent={ACCENT}
-          stats={[
-            ...(isWon ? [] : [{ label: t('survival.missed_answer'), value: answer, color: colors.warning }]),
-            { label: t('mobile.game.time'), value: formatTime(elapsedMs).slice(0, 5) },
-            { label: t('survival.lives_at_start'), value: `${lives} ❤️` },
-          ]}
+          stats={
+            practice
+              ? [
+                  { label: t('labels.countries_found'), value: `${score}/${totalRounds}`, color: colors.success },
+                  { label: t('mobile.game.time'), value: formatTime(elapsedMs).slice(0, 5) },
+                ]
+              : [
+                  ...(isWon ? [] : [{ label: t('survival.missed_answer'), value: answer, color: colors.warning }]),
+                  { label: t('mobile.game.time'), value: formatTime(elapsedMs).slice(0, 5) },
+                  { label: t('survival.lives_at_start'), value: `${lives} ❤️` },
+                ]
+          }
           save={
-            play || score === 0 || !rampName
+            practice || play || score === 0 || !rampName
               ? null
               : { kind: 'survival', modes: modesKey, lives, timer, ramp: rampName, elapsedTime: Math.round(elapsedMs) }
           }
           record={
-            play
+            practice
+              ? null
+              : play
               ? { gameType: GAME_TYPES.SURVIVAL, mode: 'multi', roomCode: play.room.id, score, total: totalRounds, elapsedTime: elapsedMs }
               : { gameType: GAME_TYPES.SURVIVAL, mode: 'survival', score, total: totalRounds, errors, lives, elapsedTime: elapsedMs, difficulty: modesKey }
           }
-          onReplay={onReplay}
-          onHome={play?.exit ?? (() => navigate('/'))}
-          homeLabel={play ? t('mobile.multi.back_to_room') : undefined}>
+          onReplay={practice ? undefined : onReplay}
+          onHome={play?.exit ?? (practice ? () => router.replace('/mistakes') : () => navigate('/'))}
+          homeLabel={play ? t('mobile.multi.back_to_room') : practice ? t('mistakes.back') : undefined}>
           {spectating && (
             <Spectator
               round={state.rounds[shared.round] ?? null}
@@ -438,8 +454,8 @@ function SurvivalRun({ modes, lives, timer, ramp, seed, snapshot = null, snapKey
             />
           )}
           {play && <Standings code={play.room.id} gameIndex={play.room.gameIndex} />}
-          {!play && <MistakesNudge mode={GAME_TYPES.SURVIVAL} count={mistakesAdded} />}
-          {!play && !rampName && (
+          {!play && !practice && <MistakesNudge mode={GAME_TYPES.SURVIVAL} count={mistakesAdded} />}
+          {!play && !practice && !rampName && (
             <Text variant="caption" style={{ textAlign: 'center' }}>
               {t('survival.ramp_custom_hint')}
             </Text>
@@ -453,6 +469,26 @@ function SurvivalRun({ modes, lives, timer, ramp, seed, snapshot = null, snapKey
 function SoloRun({ modes, lives, timer, ramp }: { modes: string[]; lives: number; timer: number; ramp: Record<string, number> }) {
   const [seed, setSeed] = useState(newSeed)
   return <SurvivalRun key={seed} modes={modes} lives={lives} timer={timer} ramp={ramp} seed={seed} onReplay={() => setSeed(newSeed())} />
+}
+
+function PracticeRun() {
+  // Taken once: the notebook changes as the run goes, the rounds don't
+  const [names] = useState(() => getMistakes(GAME_TYPES.SURVIVAL).map(({ country }: { country: string }) => country))
+  const [seed] = useState(newSeed)
+  useEffect(() => {
+    if (!names.length) router.replace('/mistakes')
+  }, [names])
+  if (!names.length) return null
+  return (
+    <SurvivalRun
+      modes={SURVIVAL_ROUND_TYPES}
+      lives={Infinity}
+      timer={0}
+      ramp={normalizeSurvivalRamp(null)}
+      seed={seed}
+      practice={names}
+    />
+  )
 }
 
 function RoomRun({ play }: { play: RoomPlay }) {
@@ -494,8 +530,9 @@ function RoomRun({ play }: { play: RoomPlay }) {
 }
 
 export default function SurvivalScreen() {
-  const params = useLocalSearchParams<{ modes?: string; lives?: string; timer?: string; ramp?: string; room?: string }>()
+  const params = useLocalSearchParams<{ modes?: string; lives?: string; timer?: string; ramp?: string; room?: string; practice?: string }>()
   if (params.room) return <RoomGate code={params.room}>{(play) => <RoomRun play={play} />}</RoomGate>
+  if (params.practice) return <PracticeRun />
   const modes = parseSurvivalModes(params.modes)
   const lives = Number(params.lives)
   const timer = Number(params.timer ?? DEFAULT_SURVIVAL_TIMER)

@@ -1,5 +1,5 @@
 // "Mes erreurs": the countries missed in solo games, per mode, kept on this device (@shared/utils/mistakes), and the
-// practice game that replays them (map, flags and capitals for now).
+// practice game that replays them, in every mode.
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -19,11 +19,14 @@ import { makeStyles, radius, space, useColors } from '@/theme'
 
 type Entry = { country: string; misses: number; lastMissAt: number; cleared: number }
 
-const REPLAY_PATHS: Record<string, '/game/placement' | '/game/flags' | '/game/capitals'> = {
+const REPLAY_PATHS: Record<string, '/game/placement' | '/game/flags' | '/game/missing-flag' | '/game/capitals' | '/game/border-guess' | '/game/survival'> = {
   [GAME_TYPES.PLACEMENT]: '/game/placement',
   [GAME_TYPES.HARDCORE]: '/game/placement',
   [GAME_TYPES.FLAGS]: '/game/flags',
+  [GAME_TYPES.MISSING_FLAG]: '/game/missing-flag',
   [GAME_TYPES.CAPITALS]: '/game/capitals',
+  [GAME_TYPES.BORDER_GUESS]: '/game/border-guess',
+  [GAME_TYPES.SURVIVAL]: '/game/survival',
 }
 
 function CountryCard({ entry, language }: { entry: Entry; language: string }) {

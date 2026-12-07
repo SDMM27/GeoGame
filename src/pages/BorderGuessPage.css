@@ -25,6 +25,20 @@
   box-shadow: var(--gg-shadow);
 }
 
+/* End of a practice run ("Rejouer mes erreurs") */
+.border-guess-main .border-guess-practice-done {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 100%;
+  max-width: 520px;
+  margin: 48px auto 0;
+  padding: 32px 24px;
+  display: grid;
+  gap: 20px;
+  justify-items: center;
+  text-align: center;
+}
+
 .border-guess-panel--hero {
   margin-bottom: 20px;
   padding: 24px;

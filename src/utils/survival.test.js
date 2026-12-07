@@ -4,6 +4,7 @@ import {
   ALL_SURVIVAL_ROUND_TYPES,
   SURVIVAL_MAX_ROUNDS,
   SURVIVAL_ROUND_TYPES,
+  buildSurvivalPracticeRounds,
   buildSurvivalRounds,
   checkCapitalName,
   checkCountryName,
@@ -182,5 +183,26 @@ describe('livesLeft / sortSurvivalScores', () => {
       { name: 'c', score: 5, elapsedTime: 4000 },
     ])
     expect(sorted.map((s) => s.name)).toEqual(['b', 'c', 'a'])
+  })
+})
+
+describe('buildSurvivalPracticeRounds', () => {
+  const names = ['France', 'Japon', 'Brésil', 'Not a country']
+
+  it('plays each known country of the notebook once, in a game that has it', () => {
+    const rounds = buildSurvivalPracticeRounds(names, 42)
+    expect(rounds.map((round) => round.country.properties.ADMIN).sort()).toEqual(['Brésil', 'France', 'Japon'])
+    for (const round of rounds) {
+      expect(ALL).toContain(round.type)
+      expect(TIERS).toContain(round.difficulty)
+    }
+  })
+
+  it('gives the same rounds for the same seed', () => {
+    expect(buildSurvivalPracticeRounds(names, 7).map(roundKey)).toEqual(buildSurvivalPracticeRounds(names, 7).map(roundKey))
+  })
+
+  it('has no round for an empty notebook', () => {
+    expect(buildSurvivalPracticeRounds([], 1)).toEqual([])
   })
 })

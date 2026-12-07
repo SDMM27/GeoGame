@@ -11,7 +11,8 @@ import { GAME_TYPES } from '../utils/gameTypes'
 import { saveSnapshot } from '../utils/multiplayerSnapshot'
 import { reportEloAnswer, flushElo } from '../utils/eloReport'
 import { buildBorderGuess, findBorderGuessCountry } from './useBorderGuessState'
-import { buildSurvivalRounds, checkCapitalName, checkCountryName, livesLeft, normalizeSurvivalRamp, survivalModesKey } from '../utils/survival'
+import { recordAnswer } from '../utils/mistakes'
+import { buildSurvivalPracticeRounds, buildSurvivalRounds, checkCapitalName, checkCountryName, livesLeft, normalizeSurvivalRamp, survivalModesKey } from '../utils/survival'
 
 // How long the answer stays on screen before the next round (a quiz answer comes with a fact to read).
 const NEXT_DELAY_MS = { correct: 900, failed: 2200 }
@@ -105,6 +106,8 @@ function reducer(state, action) {
  * `maxRounds` / `distinctCountries`: see buildSurvivalRounds (the Daily Challenge: 12 rounds, all different countries).
  * `paused`: nothing runs (no clock, no timer, no answer) until it turns false, which then starts the run from `snapshot`
  * (a snapshot saved by the caller: { index, errors, score, results, elapsedMs }, outcome of its round null).
+ * `practice`: the countries of the mistakes notebook ("Rejouer mes erreurs", ADMIN names): one round each (see
+ * buildSurvivalPracticeRounds) instead of the rounds of `modes`. Not rated, but every answer updates the notebook.
  */
 export default function useSurvivalState({
   modes,
@@ -122,12 +125,16 @@ export default function useSurvivalState({
   clockStopsOnAnswer = false,
   deadline: sharedDeadline = null,
   deadlineRound = null,
+  practice = null,
 }) {
   const modesKey = survivalModesKey(modes)
   const rampKey = JSON.stringify(normalizeSurvivalRamp(ramp))
+  const practiceKey = practice ? JSON.stringify(practice) : null
   const rounds = useMemo(
-    () => buildSurvivalRounds(modesKey.split('+'), seed, maxRounds, JSON.parse(rampKey), { distinctCountries }),
-    [modesKey, seed, rampKey, maxRounds, distinctCountries]
+    () => practiceKey
+      ? buildSurvivalPracticeRounds(JSON.parse(practiceKey), seed)
+      : buildSurvivalRounds(modesKey.split('+'), seed, maxRounds, JSON.parse(rampKey), { distinctCountries }),
+    [practiceKey, modesKey, seed, rampKey, maxRounds, distinctCountries]
   )
   const [state, dispatch] = useReducer(reducer, null, () => initialState(rounds, lives, snapshot, Date.now()))
 
@@ -203,18 +210,18 @@ export default function useSurvivalState({
 
   // Elo: only the free solo run is rated (rooms are rated as duels, the Daily Challenge has its own rules).
   // One try per round: right is a win, anything else (wrong, give up, timeout) is found false with one error.
-  const rated = !snapshotKey && autoAdvance && !distinctCountries && maxRounds === undefined
+  const rated = !practice && !snapshotKey && autoAdvance && !distinctCountries && maxRounds === undefined
   const ratedRoundRef = useRef(-1)
   useEffect(() => {
     if (!state.outcome) ratedRoundRef.current = -1
-    if (!rated || !state.outcome || ratedRoundRef.current === state.index) return
+    if (!(rated || practice) || !state.outcome || ratedRoundRef.current === state.index) return
     ratedRoundRef.current = state.index
     const admin = round?.country?.properties?.ADMIN
     if (admin) {
       const found = state.outcome === 'correct'
-      reportEloAnswer(GAME_TYPES.SURVIVAL, admin, { found, errors: found ? 0 : 1 })
+      ;(rated ? reportEloAnswer : recordAnswer)(GAME_TYPES.SURVIVAL, admin, { found, errors: found ? 0 : 1 })
     }
-  }, [rated, state.outcome, state.index, round])
+  }, [rated, practice, state.outcome, state.index, round])
   useEffect(() => {
     if (rated && state.over) flushElo()
   }, [rated, state.over])
@@ -322,5 +329,7 @@ export default function useSurvivalState({
     win,
     // Every round of the run (a player out of lives keeps following the others' rounds in a live room)
     rounds,
+    // A practice run ("Rejouer mes erreurs"): no lives, so giving up a round is just skipping it
+    practice: Boolean(practice),
   }
 }

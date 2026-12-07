@@ -1,18 +1,19 @@
 // "Border Guess": name the country from its silhouette. Daily (shared country) or infinite.
 // Game rules come from the website hook (useBorderGuessState).
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
-import { useLocalSearchParams } from 'expo-router'
-import { useState } from 'react'
+import { router, useLocalSearchParams } from 'expo-router'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { KeyboardAvoidingView, Platform, ScrollView, View, useWindowDimensions } from 'react-native'
 import Animated, { FadeIn, LinearTransition, ZoomIn } from 'react-native-reanimated'
 
-import useBorderGuessState, { ROOM_MAX_ATTEMPTS, roomRoundErrors } from '@shared/hooks/useBorderGuessState'
+import useBorderGuessState, { BORDER_GUESS_COUNTRIES, ROOM_MAX_ATTEMPTS, roomRoundErrors } from '@shared/hooks/useBorderGuessState'
 import { useMistakesAddedSince } from '@shared/hooks/useMistakesAddedSince'
 import { formatTime } from '@shared/utils/formatTime'
 import { useDailyPlayedElsewhere } from '@shared/hooks/useDailyPlayedElsewhere'
 import { GAME_TYPES } from '@shared/utils/gameTypes'
 import { getCountryName } from '@shared/utils/getCountryName'
+import { practiceCountries } from '@shared/utils/mistakes'
 
 import { useAccount } from '@/account/auth'
 import { useRecordGame } from '@/account/history'
@@ -37,18 +38,24 @@ import { navigate } from '@/shims/react-router-dom'
 import { makeStyles, radius, space, useColors, useTheme } from '@/theme'
 
 export default function BorderGuessScreen() {
-  const { mode = 'daily', room } = useLocalSearchParams<{ mode?: string; room?: string }>()
+  const { mode = 'daily', room, practice } = useLocalSearchParams<{ mode?: string; room?: string; practice?: string }>()
   if (room) return <RoomGate code={room}>{(play) => <BorderGuessGame mode="daily" play={play} />}</RoomGate>
+  if (practice) return <BorderGuessGame mode="infinite" practice />
   return <BorderGuessGame mode={mode} />
 }
 
-function BorderGuessGame({ mode, play }: { mode: string; play?: RoomPlay }) {
+// `practice` ("Rejouer mes erreurs"): the countries of the notebook one after another, not rated, not in the history.
+function BorderGuessGame({ mode, play, practice = false }: { mode: string; play?: RoomPlay; practice?: boolean }) {
   const styles = useStyles()
   const colors = useColors()
   const ACCENT = useTheme().gameColors.border_guess
   const { t, i18n } = useTranslation()
   const isDaily = mode === 'daily' && !play
   const rounds = useRoomRounds(play)
+  const [practiceList] = useState(() => (practice ? practiceCountries(GAME_TYPES.BORDER_GUESS, BORDER_GUESS_COUNTRIES) : null))
+  useEffect(() => {
+    if (practiceList && !practiceList.length) router.replace('/mistakes')
+  }, [practiceList])
   const {
     currentCountry,
     currentCountryISO,
@@ -67,7 +74,9 @@ function BorderGuessGame({ mode, play }: { mode: string; play?: RoomPlay }) {
     startGame,
     startedAt,
     elapsedTime,
-  } = useBorderGuessState(mode, { overrideCountry: rounds.country, maxAttempts: play ? ROOM_MAX_ATTEMPTS : null })
+    practiceIndex,
+    practiceDone,
+  } = useBorderGuessState(mode, { overrideCountry: rounds.country, maxAttempts: play ? ROOM_MAX_ATTEMPTS : null, practice: practiceList })
   const elsewhere = useDailyPlayedElsewhere(useAccount(), {
     gameType: GAME_TYPES.BORDER_GUESS,
     dailyKey,
@@ -82,13 +91,13 @@ function BorderGuessGame({ mode, play }: { mode: string; play?: RoomPlay }) {
   })
   const [leaderboardVersion, setLeaderboardVersion] = useState(0)
   const elapsed = useElapsed(play ? rounds.startedAt : startedAt, (isDaily && hasStarted && !isComplete) || (!!play && rounds.endedAt == null))
-  const mistakesAdded = useMistakesAddedSince(GAME_TYPES.BORDER_GUESS, isComplete, !isDaily && !play) as number
+  const mistakesAdded = useMistakesAddedSince(GAME_TYPES.BORDER_GUESS, isComplete, !isDaily && !play && !practice) as number
   const locked = isComplete || (isDaily && !hasStarted)
   const answer = getCountryName(currentCountryISO, i18n.language) || answerName
   useAnnounceResult(isComplete, isSolved, answer)
   // Each country of the infinite mode is a game of the history (it counts for the "find N countries" missions).
   useRecordGame(
-    isComplete && !isDaily && !play
+    isComplete && !isDaily && !play && !practice
       ? { gameType: GAME_TYPES.BORDER_GUESS, mode: 'infinite', solved: isSolved, attempts: guesses.length }
       : null
   )
@@ -97,6 +106,16 @@ function BorderGuessGame({ mode, play }: { mode: string; play?: RoomPlay }) {
   const { height: windowHeight } = useWindowDimensions()
   const keyboardVisible = useKeyboardVisible()
   const mapHeight = Math.max(150, Math.round(windowHeight * (keyboardVisible ? 0.22 : 0.32)))
+
+  if (practiceList && (practiceDone || !practiceList.length)) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.bg, justifyContent: 'center', padding: space.xl, gap: space.md }}>
+        <Text variant="title" style={{ textAlign: 'center' }}>{t('mistakes.done')}</Text>
+        <Button label={t('mistakes.back')} color={ACCENT} onPress={() => router.replace('/mistakes')} />
+        <Button label={t('buttons.home')} variant="secondary" onPress={() => navigate('/')} />
+      </View>
+    )
+  }
 
   if (elsewhere.checking || elsewhere.game) {
     return (
@@ -125,6 +144,9 @@ function BorderGuessGame({ mode, play }: { mode: string; play?: RoomPlay }) {
           right={play ? <RoomHudPill code={play.room.id} gameIndex={play.room.gameIndex} /> : undefined}
           cells={[
             { label: t('units.attempt_other').toLocaleUpperCase(), value: play ? `${guesses.length}/${ROOM_MAX_ATTEMPTS}` : String(guesses.length), color: ACCENT },
+            ...(practiceList
+              ? [{ label: t('mobile.flight.round').toLocaleUpperCase(), value: `${Math.min(practiceIndex + 1, practiceList.length)}/${practiceList.length}`, color: colors.gold }]
+              : []),
             ...(play || (isDaily && hasStarted)
               ? [{ label: t('mobile.game.time').toLocaleUpperCase(), value: formatTime(play ? (rounds.elapsedTime ?? elapsed) : (elapsedTime ?? elapsed)).slice(0, 5), color: colors.accent }]
               : []),
@@ -182,7 +204,7 @@ function BorderGuessGame({ mode, play }: { mode: string; play?: RoomPlay }) {
                 icon={<MaterialCommunityIcons name="arrow-right" size={20} color={colors.onAccent} />}
                 style={{ alignSelf: 'stretch', marginTop: space.sm }}
               />
-              {!play && <MistakesNudge mode={GAME_TYPES.BORDER_GUESS} count={mistakesAdded} />}
+              {!play && !practice && <MistakesNudge mode={GAME_TYPES.BORDER_GUESS} count={mistakesAdded} />}
             </Animated.View>
           )}
 

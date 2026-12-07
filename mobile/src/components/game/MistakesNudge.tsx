@@ -10,11 +10,14 @@ import { REPLAY_MODES } from '@shared/utils/mistakes'
 import { Text, Touchable } from '@/components/ui'
 import { space, useColors } from '@/theme'
 
-const REPLAY_PATHS: Record<string, '/game/placement' | '/game/flags' | '/game/capitals'> = {
+const REPLAY_PATHS: Record<string, '/game/placement' | '/game/flags' | '/game/missing-flag' | '/game/capitals' | '/game/border-guess' | '/game/survival'> = {
   [GAME_TYPES.PLACEMENT]: '/game/placement',
   [GAME_TYPES.HARDCORE]: '/game/placement',
   [GAME_TYPES.FLAGS]: '/game/flags',
+  [GAME_TYPES.MISSING_FLAG]: '/game/missing-flag',
   [GAME_TYPES.CAPITALS]: '/game/capitals',
+  [GAME_TYPES.BORDER_GUESS]: '/game/border-guess',
+  [GAME_TYPES.SURVIVAL]: '/game/survival',
 }
 
 export function MistakesNudge({ mode, count }: { mode: string; count: number }) {

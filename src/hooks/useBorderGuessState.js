@@ -11,6 +11,7 @@ import { getGeographicCenter, hasCountryGeometry } from '../utils/countryArea'
 import useDailyKey from './useDailyKey'
 import { STABLE_DAILY_PICK_SINCE, pickDaily } from '../utils/dailyPick'
 import { GAME_TYPES } from '../utils/gameTypes'
+import { recordAnswer } from '../utils/mistakes'
 import { reportEloAnswer } from '../utils/eloReport'
 
 const DAILY_STORAGE_PREFIX = 'border-guess-daily'
@@ -352,8 +353,10 @@ export function buildBorderGuess(guessedCountry, normalizedInput, isCorrect, ans
   }
 }
 
+// `options.practice` ("Rejouer mes erreurs", with mode 'infinite'): the countries to play one after another (features of
+// BORDER_GUESS_COUNTRIES, see practiceCountries), then `practiceDone`. Not rated, but every answer updates the notebook.
 export default function useBorderGuessState(mode, options = {}) {
-  const { overrideCountry = null, initialGuesses = null, maxAttempts = null } = options
+  const { overrideCountry = null, initialGuesses = null, maxAttempts = null, practice = null } = options
   const navigate = useNavigate()
   const { t, i18n } = useTranslation()
   const [currentCountry, setCurrentCountry] = useState(null)
@@ -368,7 +371,14 @@ export default function useBorderGuessState(mode, options = {}) {
   const initialGuessesUsedRef = useRef(false)
   const todayKey = useDailyKey(mode === 'daily' && !overrideCountry)
   // Only the free mode is rated: the daily has one country for everyone, rooms are rated as duels.
-  const rated = mode === 'infinite' && !overrideCountry
+  const rated = mode === 'infinite' && !overrideCountry && !practice
+  const [practiceIndex, setPracticeIndex] = useState(0)
+  const practiceDone = Boolean(practice) && practiceIndex >= practice.length
+  // A practice answer: found at the first try without the map clears the country, anything else counts as a miss
+  const reportAnswer = (found, errors) => {
+    if (rated && !mapAssistUsed) reportEloAnswer(GAME_TYPES.BORDER_GUESS, answerName, { found, errors })
+    else if (practice) recordAnswer(GAME_TYPES.BORDER_GUESS, answerName, { found, errors: errors + (mapAssistUsed ? 1 : 0) })
+  }
 
   useEffect(() => {
     if (overrideCountry) return  // pas de redirect en mode multijoueur
@@ -431,7 +441,7 @@ export default function useBorderGuessState(mode, options = {}) {
     }
 
     setDailyKey(null)
-    setCurrentCountry(getRandomCountry())
+    setCurrentCountry(practice ? (practice[0] ?? null) : getRandomCountry())
     setGuesses([])
     setStatus('playing')
     setInputValue('')
@@ -525,7 +535,7 @@ export default function useBorderGuessState(mode, options = {}) {
       const finalElapsed = startedAt != null ? Date.now() - startedAt : null
       setElapsedTime(finalElapsed)
       setStatus('won')
-      if (rated && !mapAssistUsed) reportEloAnswer(GAME_TYPES.BORDER_GUESS, answerName, { found: true, errors: guesses.length })
+      reportAnswer(true, guesses.length)
       toast.success(t('toasts.country_was', { name: getCountryName(currentCountry.properties.ISO_A2, i18n.language) || answerName }), { containerId: 'topRightToast' })
       return
     }
@@ -539,7 +549,12 @@ export default function useBorderGuessState(mode, options = {}) {
 
   const startNextInfiniteRound = () => {
     if (mode !== 'infinite') return
-    const nextCountry = getRandomCountry(answerName)
+    if (practice) {
+      const next = practiceIndex + 1
+      setPracticeIndex(next)
+      if (next >= practice.length) return
+    }
+    const nextCountry = practice ? practice[practiceIndex + 1] : getRandomCountry(answerName)
     setCurrentCountry(nextCountry)
     setGuesses([])
     setStatus('playing')
@@ -551,7 +566,7 @@ export default function useBorderGuessState(mode, options = {}) {
     if (!currentCountry || isComplete) return
     setStatus('lost')
     setInputValue('')
-    if (rated && !mapAssistUsed) reportEloAnswer(GAME_TYPES.BORDER_GUESS, answerName, { found: false, errors: guesses.length })
+    reportAnswer(false, guesses.length)
     toast.info(t('toasts.answer_reveal', { name: getCountryName(currentCountry.properties.ISO_A2, i18n.language) || answerName }), { containerId: 'topRightToast' })
   }
 
@@ -568,6 +583,8 @@ export default function useBorderGuessState(mode, options = {}) {
     inputValue,
     setInputValue,
     guesses,
+    practiceIndex,
+    practiceDone,
     attemptsLeft: maxAttempts != null ? Math.max(0, maxAttempts - guesses.length) : null,
     status,
     isSolved,

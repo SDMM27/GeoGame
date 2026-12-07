@@ -24,7 +24,15 @@ export const MISTAKE_MODES = [
 ]
 
 // The modes with a "Rejouer mes erreurs" practice game.
-export const REPLAY_MODES = [GAME_TYPES.PLACEMENT, GAME_TYPES.HARDCORE, GAME_TYPES.FLAGS, GAME_TYPES.CAPITALS]
+export const REPLAY_MODES = [
+  GAME_TYPES.PLACEMENT,
+  GAME_TYPES.HARDCORE,
+  GAME_TYPES.FLAGS,
+  GAME_TYPES.MISSING_FLAG,
+  GAME_TYPES.CAPITALS,
+  GAME_TYPES.BORDER_GUESS,
+  GAME_TYPES.SURVIVAL,
+]
 
 const listeners = new Set()
 

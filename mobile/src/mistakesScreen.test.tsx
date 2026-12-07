@@ -69,10 +69,17 @@ describe('MistakesScreen', () => {
     expect(mockPush).toHaveBeenCalledWith({ pathname: '/game/placement', params: { practice: '1', gameType: 'HARDCORE' } })
   })
 
-  it('has no replay for the other modes', () => {
-    seed({ SURVIVAL: { France: { misses: 1, lastMissAt: Date.now(), cleared: 0 } } })
-    const tree = render()
-    expect(text(tree)).toContain('mistakes.soon')
-    expect(text(tree)).not.toContain('mistakes.replay')
+  it('replays the survival, border guess and missing flag mistakes', () => {
+    const cases = [['SURVIVAL', '/game/survival'], ['BORDER_GUESS', '/game/border-guess'], ['MISSING_FLAG', '/game/missing-flag']]
+    for (const [mode, pathname] of cases) {
+      globalThis.localStorage.clear()
+      mockPush.mockClear()
+      seed({ [mode]: { France: { misses: 1, lastMissAt: Date.now(), cleared: 0 } } })
+      const tree = render()
+      expect(text(tree)).not.toContain('mistakes.soon')
+      act(() => replay(tree)[0].props.onPress())
+      expect(mockPush).toHaveBeenCalledWith({ pathname, params: { practice: '1', gameType: mode } })
+      act(() => tree.unmount())
+    }
   })
 })

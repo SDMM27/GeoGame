@@ -68,3 +68,10 @@ describe('sortChallengeScores', () => {
     expect(scores[0].name).toBe('C')
   })
 })
+
+describe('shared ranks', () => {
+  it('ties daily scores with the same attempts and no time, and challenge scores with the same score and time', () => {
+    expect(sortDailyScores([{ attempts: 1 }, { attempts: 1 }, { attempts: 2 }]).map((s) => s.rank)).toEqual([1, 1, 3])
+    expect(sortChallengeScores([{ score: 3, elapsedTime: 5 }, { score: 3, elapsedTime: 5 }, { score: 3, elapsedTime: 6 }]).map((s) => s.rank)).toEqual([1, 1, 3])
+  })
+})

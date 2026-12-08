@@ -21,9 +21,9 @@ import { ChallengeRoundList } from './ChallengeRoundList'
 import { DecoratedName } from '../leaderboards/DecoratedName'
 import { ReportFlag } from '../leaderboards/ReportFlag'
 import { ExpandableRow } from './ExpandableRow'
-import { visibleRows } from './leaderboardRows'
+import { rankOf, visibleRows } from './leaderboardRows'
 
-type ChallengeScore = { id?: string; name: string; uid?: string; score: number; elapsedTime?: number | null; results?: boolean[] }
+type ChallengeScore = { id?: string; name: string; rank?: number; uid?: string; score: number; elapsedTime?: number | null; results?: boolean[] }
 
 const MEDALS = ['🥇', '🥈', '🥉']
 const DEFAULT_MAX_ROWS = 20
@@ -84,7 +84,7 @@ export function ChallengeLeaderboard({
         visibleRows(scores, account?.uid, maxRows).map(({ score, index }) => (
           <ExpandableRow
             key={score.id ?? `${score.name}-${index}`}
-            style={[styles.row, index < 3 && styles.rowTop, Boolean(score.uid) && score.uid === account?.uid && styles.rowMine]}
+            style={[styles.row, rankOf(score, index) <= 3 && styles.rowTop, Boolean(score.uid) && score.uid === account?.uid && styles.rowMine]}
             details={details(score)}
             report={
               score.id && !(score.uid && score.uid === account?.uid) ? (
@@ -92,7 +92,7 @@ export function ChallengeLeaderboard({
               ) : undefined
             }>
             <Text variant="bodyStrong" style={styles.rank}>
-              {MEDALS[index] ?? `${index + 1}`}
+              {MEDALS[rankOf(score, index) - 1] ?? `${rankOf(score, index)}`}
             </Text>
             <DecoratedName uid={score.uid} fill onPress={score.uid ? () => router.push({ pathname: '/player/[uid]', params: { uid: score.uid! } }) : undefined}>
               {score.name}

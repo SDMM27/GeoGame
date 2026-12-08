@@ -10,6 +10,7 @@ export type RankingScore = {
   totalError: number
   attemptsUsed?: number
   playerOrder?: string[]
+  rank?: number
 }
 
 export const fetchRankingScores = (dailyKey: string): Promise<RankingScore[]> => fetchShared(dailyKey)

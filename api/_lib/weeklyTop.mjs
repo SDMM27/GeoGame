@@ -56,10 +56,15 @@ export function computeWeeklyTop(scores) {
 
   const players = new Map()
   for (const { gameType, scores: board } of boards.values()) {
-    // The rules let an account save several scores for a board: only its best one counts, and ranks don't skip.
+    // The rules let an account save several scores for a board: only its best one counts, and its other ones take no rank.
     const seen = new Set()
-    const ranked = board.sort(ORDERS[gameType] ?? byDailyOrder).filter((score) => !seen.has(score.uid) && seen.add(score.uid))
-    ranked.forEach((score, rank) => {
+    const order = ORDERS[gameType] ?? byDailyOrder
+    const ranked = board.sort(order).filter((score) => !seen.has(score.uid) && seen.add(score.uid))
+    // Players the order can't tell apart share the rank and its points (1, 1, 3). Two missing times compare as NaN:
+    // they are a tie too.
+    let rank = 0
+    ranked.forEach((score, index) => {
+      if (index > 0 && order(ranked[index - 1], score) < 0) rank = index
       const player = players.get(score.uid) ?? { uid: score.uid, name: score.name, points: 0, played: 0, golds: 0 }
       player.name = score.name
       player.played += 1

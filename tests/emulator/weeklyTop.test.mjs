@@ -68,6 +68,19 @@ describe('computeWeeklyTop', () => {
     }
   })
 
+  it('gives the same rank and points to players it cannot tell apart, and skips the ranks they share', () => {
+    const top = computeWeeklyTop([
+      daily('a', 'RANKING', '2026-10-14', { score: 5, totalError: 0 }),
+      daily('b', 'RANKING', '2026-10-14', { score: 5, totalError: 0 }),
+      daily('c', 'RANKING', '2026-10-14', { score: 4, totalError: 0 }),
+      daily('d', 'QUIZ', '2026-10-14', { attempts: 1, elapsedTime: undefined }),
+      daily('e', 'QUIZ', '2026-10-14', { attempts: 1, elapsedTime: undefined }),
+      daily('f', 'QUIZ', '2026-10-14', { attempts: 2 }),
+    ])
+    const result = Object.fromEntries(top.map(({ uid, points, golds }) => [uid, [points, golds]]))
+    expect(result).toEqual({ a: [6, 1], b: [6, 1], c: [3, 0], d: [6, 1], e: [6, 1], f: [3, 0] })
+  })
+
   it('counts the best score of an account once per board, without skipping a rank', () => {
     const top = computeWeeklyTop([
       daily('a', 'QUIZ', '2026-10-14', { attempts: 1 }),

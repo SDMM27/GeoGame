@@ -15,7 +15,7 @@ import { makeStyles, radius, space, useColors } from '@/theme'
 import { Text } from '../ui'
 import { DecoratedName } from '../leaderboards/DecoratedName'
 import { AnswerList, ExpandableRow } from './ExpandableRow'
-import { visibleRows } from './leaderboardRows'
+import { rankOf, visibleRows } from './leaderboardRows'
 
 const MEDALS = ['🥇', '🥈', '🥉']
 const DEFAULT_MAX_ROWS = 20
@@ -63,10 +63,10 @@ export function RankingLeaderboard({
         visibleRows(scores, account?.uid, maxRows).map(({ score, index }) => (
           <ExpandableRow
             key={`${score.name}-${index}`}
-            style={[styles.row, index < 3 && styles.rowTop, Boolean(score.uid) && score.uid === account?.uid && styles.rowMine]}
+            style={[styles.row, rankOf(score, index) <= 3 && styles.rowTop, Boolean(score.uid) && score.uid === account?.uid && styles.rowMine]}
             details={rowDetails(score)}>
             <Text variant="bodyStrong" style={styles.rank}>
-              {MEDALS[index] ?? `${index + 1}`}
+              {MEDALS[rankOf(score, index) - 1] ?? `${rankOf(score, index)}`}
             </Text>
             <DecoratedName uid={score.uid} fill onPress={score.uid ? () => router.push({ pathname: '/player/[uid]', params: { uid: score.uid! } }) : undefined}>
               {score.name}

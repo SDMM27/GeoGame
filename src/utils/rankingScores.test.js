@@ -28,3 +28,15 @@ describe('sortRankingScores', () => {
     expect(scores).toEqual(original)
   })
 })
+
+describe('sortRankingScores ranks', () => {
+  it('gives the same rank to equal scores and skips the next one', () => {
+    const ranked = sortRankingScores([
+      { name: 'c', score: 4, totalError: 0 },
+      { name: 'a', score: 5, totalError: 0 },
+      { name: 'b', score: 5, totalError: 0 },
+    ])
+    expect(ranked.map((s) => s.rank)).toEqual([1, 1, 3])
+    expect(ranked[2].name).toBe('c')
+  })
+})

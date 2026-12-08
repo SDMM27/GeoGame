@@ -6,3 +6,6 @@ export function visibleRows<T extends { uid?: string }>(scores: T[], uid: string
   if (mine >= max) rows.push({ score: scores[mine], index: mine })
   return rows
 }
+
+// The rank to show for a row: the shared one the sort gave (ties share it), else its position.
+export const rankOf = (score: { rank?: number }, index: number) => score.rank ?? index + 1

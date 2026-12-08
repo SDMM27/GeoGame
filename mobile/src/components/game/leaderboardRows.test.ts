@@ -1,4 +1,4 @@
-import { visibleRows } from './leaderboardRows'
+import { rankOf, visibleRows } from './leaderboardRows'
 
 const scores = (n: number) => Array.from({ length: n }, (_, i) => ({ uid: `u${i}`, score: 100 - i }))
 
@@ -30,5 +30,12 @@ describe('visibleRows', () => {
     expect(visibleRows(scores(10), 'nobody', 3)).toHaveLength(3)
     expect(visibleRows(scores(2), 'u1', 5).map((row) => row.index)).toEqual([0, 1])
     expect(visibleRows([], 'u1', 5)).toEqual([])
+  })
+})
+
+describe('rankOf', () => {
+  it('shows the shared rank of a tie, else the position', () => {
+    expect(rankOf({ rank: 1 }, 1)).toBe(1)
+    expect(rankOf({}, 4)).toBe(5)
   })
 })

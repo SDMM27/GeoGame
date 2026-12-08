@@ -17,9 +17,9 @@ import { DecoratedName } from '../leaderboards/DecoratedName'
 import { ReportFlag } from '../leaderboards/ReportFlag'
 import { RoundItem, RoundList } from '../game/ChallengeRoundList'
 import { ExpandableRow } from '../game/ExpandableRow'
-import { visibleRows } from '../game/leaderboardRows'
+import { rankOf, visibleRows } from '../game/leaderboardRows'
 
-type Score = { id?: string; name: string; uid?: string; score: number; mode?: string; steps?: number[]; elapsedTime?: number | null }
+type Score = { id?: string; name: string; rank?: number; uid?: string; score: number; mode?: string; steps?: number[]; elapsedTime?: number | null }
 
 const MEDALS = ['🥇', '🥈', '🥉']
 const DEFAULT_MAX_ROWS = 20
@@ -66,7 +66,7 @@ export function CountryOfDayLeaderboard({ dailyKey, refreshKey, maxRows = DEFAUL
         visibleRows(scores, account?.uid, maxRows).map(({ score, index }) => (
           <ExpandableRow
             key={score.id ?? `${score.name}-${index}`}
-            style={[styles.row, index < 3 && styles.rowTop, Boolean(score.uid) && score.uid === account?.uid && styles.rowMine]}
+            style={[styles.row, rankOf(score, index) <= 3 && styles.rowTop, Boolean(score.uid) && score.uid === account?.uid && styles.rowMine]}
             details={details(score)}
             report={
               score.id && !(score.uid && score.uid === account?.uid) ? (
@@ -74,7 +74,7 @@ export function CountryOfDayLeaderboard({ dailyKey, refreshKey, maxRows = DEFAUL
               ) : undefined
             }>
             <Text variant="bodyStrong" style={styles.rank}>
-              {MEDALS[index] ?? `${index + 1}`}
+              {MEDALS[rankOf(score, index) - 1] ?? `${rankOf(score, index)}`}
             </Text>
             <DecoratedName uid={score.uid} fill onPress={score.uid ? () => router.push({ pathname: '/player/[uid]', params: { uid: score.uid! } }) : undefined}>
               {score.name}

@@ -42,9 +42,9 @@ export function flushElo() {
 
 // `country` is properties.ADMIN, `errors` the wrong answers on it before it was found or passed.
 // Also feeds the mistakes notebook (mistakes.js), kept on the device.
-export function reportEloAnswer(mode, country, { found, errors }) {
+export function reportEloAnswer(mode, country, { found, errors, type }) {
   if (!mode || !country) return
-  recordAnswer(mode, country, { found, errors })
+  recordAnswer(mode, country, { found, errors, type })
   const queue = queues.get(mode) ?? []
   queue.push({ country, found: Boolean(found), errors: Math.max(0, Math.floor(errors ?? 0)) })
   queues.set(mode, queue)

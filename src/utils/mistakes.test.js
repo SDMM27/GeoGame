@@ -30,6 +30,17 @@ describe('mistakes notebook', () => {
     ])
   })
 
+  it('keeps the game a country was last missed in', () => {
+    const { SURVIVAL, BORDER_GUESS } = GAME_TYPES
+    recordAnswer(SURVIVAL, 'Guam', { found: false, errors: 1, type: FLAGS }, 1000)
+    expect(getMistakes(SURVIVAL)[0].type).toBe(FLAGS)
+    recordAnswer(SURVIVAL, 'Guam', { found: false, errors: 1, type: BORDER_GUESS }, 2000)
+    expect(getMistakes(SURVIVAL)[0].type).toBe(BORDER_GUESS)
+    recordAnswer(SURVIVAL, 'Guam', { found: false, errors: 1 }, 3000)
+    recordAnswer(SURVIVAL, 'Guam', { found: true, errors: 0 }, 4000)
+    expect(getMistakes(SURVIVAL)[0]).toMatchObject({ misses: 3, cleared: 1, type: BORDER_GUESS })
+  })
+
   it('ignores first-try finds of countries not in the list', () => {
     recordAnswer(FLAGS, 'France', { found: true, errors: 0 })
     expect(getMistakes(FLAGS)).toEqual([])

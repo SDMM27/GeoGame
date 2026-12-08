@@ -3,9 +3,11 @@
 // Live rooms: a player out of lives keeps watching the others (Spectator) until they leave or the game ends.
 // `sync` (live rooms): { startAt, entries, playerId }, everyone plays the same round at the same time (useSurvivalSync);
 // the last player left wins once done with the round where the others ran out of lives.
+// `practice` ("Rejouer mes erreurs"): the countries of the mistakes notebook, one round each, no lives, not rated
+// (`lives` is then Infinity).
 import React, { useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ToastContainer, toast } from 'react-toastify'
 import useSurvivalState from '../../hooks/useSurvivalState'
 import useSurvivalSync from '../../hooks/useSurvivalSync'
@@ -53,8 +55,10 @@ export default function SurvivalGame({
   sync = null,
   onRestart,
   onHome,
+  practice = null,
 }) {
   const { t, i18n } = useTranslation()
+  const navigate = useNavigate()
   const synced = Boolean(sync)
   const shared = useSurvivalSync({ enabled: synced, startAt: sync?.startAt ?? 0, timer, entries: sync?.entries ?? NO_ENTRIES, playerId: sync?.playerId })
   const survival = useSurvivalState({
@@ -69,9 +73,10 @@ export default function SurvivalGame({
     autoAdvance: !synced,
     deadline: shared.deadline,
     deadlineRound: shared.round,
+    practice,
   })
   const { round, roundIndex, totalRounds, score, errors, outcome, timedOut, isOver, isWon, elapsedMs, timeLeftMs, submitText, giveUp, next, goTo, win } = survival
-  const mistakesAdded = useMistakesAddedSince(GAME_TYPES.SURVIVAL, isOver, !room)
+  const mistakesAdded = useMistakesAddedSince(GAME_TYPES.SURVIVAL, isOver, !room && !practice)
   const modesKey = survivalModesKey(modes)
   // Only the preset ramps are ranked
   const rampName = matchSurvivalRamp(ramp)
@@ -123,7 +128,7 @@ export default function SurvivalGame({
   const spectating = synced && isOver && !isWon && othersStillIn(sync.entries, sync.playerId)
 
   useRecordGame(
-    isOver && !room
+    isOver && !room && !practice
       ? { gameType: GAME_TYPES.SURVIVAL, mode: 'survival', score, total: totalRounds, errors, lives, elapsedTime: elapsedMs, difficulty: modesKey }
       : null
   )
@@ -146,7 +151,7 @@ export default function SurvivalGame({
     <div className={`survival-game${round?.type === GAME_TYPES.PLACEMENT ? ' survival-game--map' : ''}`}>
       <header className="survival-hud">
         <GameFlightTag game={GAME_TYPES.SURVIVAL} className="survival-hud-flight" />
-        <Hearts lives={survival.lives} maxLives={lives} />
+        {!practice && <Hearts lives={survival.lives} maxLives={lives} />}
         <div className="survival-hud-round">
           <span className="survival-hud-label">
             {t('survival.round', { n: roundIndex + 1 })}
@@ -191,7 +196,7 @@ export default function SurvivalGame({
         ) : (
           <>
             {!room && <button className="survival-btn survival-btn--ghost" onClick={onHome}>{t('buttons.home')}</button>}
-            <button className="survival-btn survival-btn--danger" onClick={giveUp} disabled={isOver}>{t('survival.give_up')}</button>
+            <button className="survival-btn survival-btn--danger" onClick={giveUp} disabled={isOver}>{t(practice ? 'daily_challenge.skip' : 'survival.give_up')}</button>
           </>
         )}
       </footer>
@@ -219,14 +224,25 @@ export default function SurvivalGame({
           <div className="game-over-content survival-over">
             <EndStamp tone={isWon ? 'success' : 'danger'} label={t(isWon ? 'carnet_games.stamp_landed' : 'carnet_games.stamp_diverted')} />
             <p className="gg-kicker">{t('carnet_games.kicker_end')}</p>
-            <h2>{isWon ? t(lastStanding ? 'survival.last_standing' : 'survival.victory') : t('survival.game_over')}</h2>
+            <h2>{practice ? t('mistakes.done') : isWon ? t(lastStanding ? 'survival.last_standing' : 'survival.victory') : t('survival.game_over')}</h2>
             {!isWon && round && <p className="survival-muted">{t('survival.answer_was', { answer: roundAnswer(round, i18n.language, t) })}</p>}
             <div className="survival-over-stats">
-              <div className="gg-field"><small>{t('survival.rounds_survived')}</small><strong>{score}</strong></div>
+              {practice ? (
+                <div className="gg-field"><small>{t('game_hud.countries')}</small><strong>{score} / {totalRounds}</strong></div>
+              ) : (
+                <div className="gg-field"><small>{t('survival.rounds_survived')}</small><strong>{score}</strong></div>
+              )}
               <div className="gg-field"><small>{t('survival.time')}</small><strong>{formatTime(elapsedMs)}</strong></div>
-              <div className="gg-field"><small>{t('survival.lives_at_start')}</small><strong>{lives} ❤️</strong></div>
+              {!practice && <div className="gg-field"><small>{t('survival.lives_at_start')}</small><strong>{lives} ❤️</strong></div>}
             </div>
-            {room ? (
+            {practice ? (
+              <>
+                <div className="game-over-actions">
+                  <button className="hud-btn hud-btn--restart" onClick={() => navigate('/mistakes', { replace: true })}>{t('mistakes.back')}</button>
+                  <button className="hud-btn hud-btn--home" onClick={onHome}>{t('buttons.home')}</button>
+                </div>
+              </>
+            ) : room ? (
               synced && room.onExit ? (
                 <button className="survival-btn" onClick={room.onExit}>{t('survival.back_to_room')}</button>
               ) : (

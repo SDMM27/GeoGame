@@ -34,6 +34,7 @@ export type SurvivalRound =
 
 // What useSurvivalState returns (shared JS hook)
 export type Survival = {
+  practice?: boolean
   round: SurvivalRound | null
   roundIndex: number
   guesses: unknown[]
@@ -185,7 +186,7 @@ export function TypedRound({ survival, onSubmit }: { survival: Survival; onSubmi
         />
         <Touchable
           accessibilityRole="button"
-          accessibilityLabel={t('survival.give_up')}
+          accessibilityLabel={t(survival.practice ? 'daily_challenge.skip' : 'survival.give_up')}
           onPress={giveUp}
           disabled={!isPlaying}
           style={[styles.iconButton, !isPlaying && { opacity: 0.4 }]}>
@@ -237,7 +238,7 @@ export function GuessRoundInput({ survival, pool, onSubmit }: { survival: Surviv
       locked={!survival.isPlaying}
       placeholder={t('placeholders.country_examples')}
       accent={gameColors.survival}
-      revealLabel={t('survival.give_up')}
+      revealLabel={t(survival.practice ? 'daily_challenge.skip' : 'survival.give_up')}
       revealIcon="skip-next"
     />
   )

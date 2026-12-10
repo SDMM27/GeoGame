@@ -74,9 +74,13 @@
 
 /* ── DailyLeaderboard ── */
 /* A size container: the compact row layout below follows the board's own width (a narrow side column on a wide
-   screen as well as a phone), not the window's */
+   screen as well as a phone), not the window's.
+   A size container no longer takes its width from its content: it fills its parent explicitly, or it collapses to
+   nothing in a parent that sizes its children to their content (the Voyage voyage results modal, a centered column) */
 .daily-lb {
   container-type: inline-size;
+  width: 100%;
+  box-sizing: border-box;
   margin-top: 20px;
   padding: 24px;
   background: var(--sd-surface);

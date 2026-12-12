@@ -25,3 +25,10 @@ describe('getAllCountryNames', () => {
     expect(names).toContain(normalize('Birmanie'))
   })
 })
+
+describe('getCountryName', () => {
+  it('shows Hong Kong and Macao by their short French names', () => {
+    expect(getCountryName('HK', 'fr')).toBe('Hong Kong')
+    expect(getCountryName('MO', 'fr')).toBe('Macao')
+  })
+})

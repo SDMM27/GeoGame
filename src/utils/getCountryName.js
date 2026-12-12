@@ -23,7 +23,7 @@ const nameOverrides = {
   PS: { es: 'Palestina', pt: 'Palestina', de: 'Palästina', it: 'Palestina', uk: 'Палестина', nl: 'Palestina' },
 }
 
-// Languages other than French, whose names are accepted as answers too (French: the dataset's ADMIN and aliases)
+// Languages other than French, whose capital names are accepted as answers too (French: the dataset's capital and aliases)
 const OTHER_LANGUAGES = LANGUAGE_CODES.filter((lang) => lang !== 'fr')
 
 function displayNames(locale) {
@@ -53,8 +53,9 @@ export function getCountryName(isoA2, lang) {
 // Returns all accepted names (FR admin + data aliases + every language + abbreviation aliases) for multi-language input matching
 export function getAllCountryNames(isoA2, frenchName, aliases = []) {
   const names = new Set([frenchName, ...aliases])
-  // Add Intl.DisplayNames for all supported languages
-  for (const lang of OTHER_LANGUAGES) {
+  // Every name getCountryName() can show, French included: the app's suggestions display it and submit it as typed
+  // (in French, Intl gives « Myanmar (Birmanie) » or « Macédoine du Nord » where ADMIN says « Myanmar » or « Macédoine »)
+  for (const lang of LANGUAGE_CODES) {
     const name = getCountryName(isoA2, lang)
     if (name) names.add(name)
   }
